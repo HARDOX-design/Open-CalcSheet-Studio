@@ -657,6 +657,15 @@
     "ingebedNietOpgenomen": "Įterptas turinys ({{soort}}): į šį dokumentą neįtrauktas.",
     "beeldNietOpgenomen": "[Paveikslas neįtrauktas]"
   },
+  "rtfUitvoer": {
+    "beeld": "Brėžinio ({{formaat}}, {{grootte}} kB) nepavyko parodyti.",
+    "object": "Įterpto objekto nepavyko parodyti.",
+    "objectMet": "Įterpto objekto ({{klasse}}) nepavyko parodyti.",
+    "kopvoet": "Failo antraštės ir poraštės neperkeltos.",
+    "voetnoten": "Failo išnašos neperkeltos.",
+    "kolommen": "Tekstas buvo išdėstytas {{aantal}} stulpeliais; čia jis viename stulpelyje.",
+    "pagina": "Puslapio lūžis"
+  },
   "koppeling": {
     "lezen": "Skaitomas šaltinis…",
     "ontbreekt": "Šaltinis nerastas ({{bestand}}). Tai išsaugota kopija, paskutinį kartą perskaityta {{datum}}.",

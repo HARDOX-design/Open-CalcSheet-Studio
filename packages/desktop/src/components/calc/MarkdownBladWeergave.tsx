@@ -9,7 +9,8 @@ import { usePapier } from "./afdrukTaal";
 import type { Maten } from "./paginering";
 import { IframeBeelden } from "./iframeBlok";
 import { exporteerMarkdown, kiesMarkdown } from "./markdownBlad";
-import { markdownVoorPapier, markdownVoorScherm } from "./markdownRegels";
+import type { TFunction } from "i18next";
+import { markdownVoorPapier, markdownVoorScherm, type RtfTekst } from "./markdownRegels";
 import { schoonUitwerking } from "./uitwerkingOpschonen";
 import { UitwerkingHtml } from "./UitwerkingHtml";
 import { KoppelingInfo, KoppelingMelding } from "./GekoppeldeBestanden";
@@ -28,6 +29,21 @@ import "./MarkdownBladWeergave.css";
  */
 
 const BASE_FONT_PX = 13;
+
+/** De meldingen in een blad uit een RTF-bestand (store/rtfLezer.ts), in de taal van de app. */
+function rtfTekstVan(t: TFunction): RtfTekst {
+  return (soort, w) => {
+    switch (soort) {
+      case "beeld": return t("rtfUitvoer.beeld", { formaat: w.formaat ?? "?", grootte: w.kb ?? "?" });
+      case "object": return w.klasse ? t("rtfUitvoer.objectMet", { klasse: w.klasse }) : t("rtfUitvoer.object");
+      case "kopvoet": return t("rtfUitvoer.kopvoet");
+      case "voetnoten": return t("rtfUitvoer.voetnoten");
+      case "kolommen": return t("rtfUitvoer.kolommen", { aantal: w.aantal ?? "2" });
+      case "pagina": return t("rtfUitvoer.pagina");
+      default: return undefined;
+    }
+  };
+}
 const INVOEGSELS = [markdown(), EditorView.lineWrapping];
 
 /** Werkruimte: de bron. Ongedaan maken loopt via de projectstore, net als bij een rekenblad (Editor.tsx). */
@@ -67,9 +83,13 @@ export function MarkdownWeergave({ ex }: { ex: Exemplaar }) {
   const { t } = useTranslation("rekentaal");
   const tRef = useRef(t);
   tRef.current = t;
+  const { t: tRapport } = useTranslation("rapport");
   const tekst = useDeferredValue(ex.md?.tekst ?? "");
   const beelden = ex.md?.beelden;
-  const inhoud = useMemo(() => ({ __html: markdownVoorScherm(tekst, beelden, schoonUitwerking) }), [tekst, beelden]);
+  const inhoud = useMemo(
+    () => ({ __html: markdownVoorScherm(tekst, beelden, schoonUitwerking, rtfTekstVan(tRapport)) }),
+    [tekst, beelden, tRapport],
+  );
   const wortel = useRef<HTMLDivElement>(null);
   const extern = useRef<IframeBeelden | null>(null);
   useEffect(() => {
@@ -159,8 +179,8 @@ export function MarkdownPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
   const wortel = useRef<HTMLDivElement>(null);
   const t = usePapier();
   const html = useMemo(
-    () => (ex.md ? markdownVoorPapier(ex.md, { id: ex.id, naam: ex.naam }, schoonUitwerking) : ""),
-    [ex.md, ex.id, ex.naam],
+    () => (ex.md ? markdownVoorPapier(ex.md, { id: ex.id, naam: ex.naam }, schoonUitwerking, rtfTekstVan(t)) : ""),
+    [ex.md, ex.id, ex.naam, t],
   );
   useLayoutEffect(() => {
     for (const img of wortel.current?.querySelectorAll("img") ?? []) {
