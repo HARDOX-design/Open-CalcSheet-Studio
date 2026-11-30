@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+## v2026.49.0 — 2026-11-30
+
 - RTF-rekenuitvoer als gekoppeld blad houdt zijn uitlijning: kolommen in een vast lettertype, met tabs of met spaties blijven onder elkaar staan, op het scherm, in het afdrukvoorbeeld en in de export naar DOCX en ODT. Een tab wordt spaties tot zijn tabstop, ook rechts, midden en op het decimaalteken, met puntjes als opvulling. Op papier krimpt de letter tot de breedste regel past (tussen 6 en 9 pt); pas boven ongeveer 130 tekens loopt een regel door. Echte tabellen blijven tabellen
 - RTF-rekenuitvoer: randen boven en onder een alinea worden scheidingslijnen, een pagina-einde begint in de afdruk een nieuw vel, en midden en rechts uitlijnen blijft staan. Kop- en voetteksten, voetnoten en kolommen in een sectie staan als melding bovenaan het blad
 - RTF-rekenuitvoer: tekeningen in WMF en EMF komen mee als SVG, een bitmap (DIB) als BMP, en bij een ingesloten object de afbeelding die het bestand erbij bewaart. Een tekening die niet om te zetten is, staat als plaatsaanduiding met formaat en grootte in het blad, zoals "Tekening (EMF, 12 kB) kon niet worden weergegeven", en verdwijnt nooit stil
