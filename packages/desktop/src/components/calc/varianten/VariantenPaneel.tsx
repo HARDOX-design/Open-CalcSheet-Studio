@@ -5,6 +5,7 @@ import { useProjectStore, type Exemplaar } from "../../../store/projectStore";
 import { nieuweVariant, plakBlok, zetVelden, type Variant, type Varianten } from "../../../store/varianten";
 import { useVariantUitkomsten } from "../../../rekenen/variantRekenen";
 import { leesBlad } from "../bladResultaat";
+import { bronVoorUitvoer } from "../../../templates/vertalingen";
 import { leesCel, variantVelden, type VariantVeld } from "./velden";
 import VeldKeuze from "./VeldKeuze";
 import VariantenTabel, { type VariantActie } from "./VariantenTabel";
@@ -17,18 +18,22 @@ type Dialoog = null | "velden" | "reeks" | "optimaliseren" | "uitkomst";
 
 /** De tab Varianten van een blad (docs/varianten.md). */
 export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
-  const { t } = useTranslation("werkruimte");
+  const { t, i18n } = useTranslation("werkruimte");
   const zetVarianten = useProjectStore((s) => s.zetVarianten);
   const neemVariantOver = useProjectStore((s) => s.neemVariantOver);
   const variantAlsBlad = useProjectStore((s) => s.variantAlsBlad);
+  // Koppen, labels en namen in de taal van de app, zoals het invoerpaneel ze toont; de namen
+  // waaronder de invoer is opgeslagen blijven die van de bron.
+  const uitvoer = useMemo(() => bronVoorUitvoer(ex.source, i18n.language), [ex.source, i18n.language]);
+  const toon = (naam: string) => uitvoer.namen?.[naam] ?? naam;
   const ast = useMemo(() => {
     try {
-      return leesBlad(ex.source);
+      return leesBlad(uitvoer.bron);
     } catch {
       return [];
     }
-  }, [ex.source]);
-  const alleVelden = useMemo(() => variantVelden(ast), [ast]);
+  }, [uitvoer]);
+  const alleVelden = useMemo(() => variantVelden(ast, uitvoer.namen), [ast, uitvoer]);
   const uitkomsten = useVariantUitkomsten(ex);
   const [dialoog, setDialoog] = useState<Dialoog>(null);
   const [bekijk, setBekijk] = useState<string | null>(null);
@@ -106,6 +111,7 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
         vs={vs}
         velden={velden}
         uitkomsten={uitkomsten}
+        toon={toon}
         gekozen={gekozen}
         kies={(rij, kolom) => setGekozen({ rij, kolom })}
         zet={zet}
@@ -156,6 +162,7 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
       {dialoog === "uitkomst" && (
         <UitkomstKeuze
           namen={beschikbaar}
+          toon={toon}
           teksten={uitkomsten.blad.uitkomst?.teksten ?? {}}
           onKies={(naam) => {
             zet({ ...vs, uitkomsten: [...vs.uitkomsten, naam] });
@@ -169,8 +176,9 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
 }
 
 /** Een uitkomst erbij: elke benoemde waarde uit de uitwerking van het blad, met zijn waarde. */
-function UitkomstKeuze({ namen, teksten, onKies, onSluit }: {
+function UitkomstKeuze({ namen, toon, teksten, onKies, onSluit }: {
   namen: string[];
+  toon: (naam: string) => string;
   teksten: Record<string, string>;
   onKies: (naam: string) => void;
   onSluit: () => void;
@@ -183,9 +191,9 @@ function UitkomstKeuze({ namen, teksten, onKies, onSluit }: {
       <div className="var-dialoog">
         <input className="var-zoek" autoFocus placeholder={t("varianten.zoekUitkomst")} value={zoek} onChange={(e) => setZoek(e.target.value)} />
         <div className="var-uitkomsten">
-          {namen.filter((n) => !z || n.toLowerCase().includes(z)).map((n) => (
+          {namen.filter((n) => !z || n.toLowerCase().includes(z) || toon(n).toLowerCase().includes(z)).map((n) => (
             <button key={n} className="var-uitkomst-keuze" onClick={() => onKies(n)}>
-              <span className="var-naam">{n}</span>
+              <span className="var-naam">{toon(n)}</span>
               <span className="var-huidig">{teksten[n]}</span>
             </button>
           ))}

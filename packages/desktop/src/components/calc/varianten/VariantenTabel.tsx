@@ -18,6 +18,8 @@ interface Props {
   vs: Varianten;
   velden: VariantVeld[];
   uitkomsten: VariantenUitkomst;
+  /** De naam van een uitkomst in de taal van de app. */
+  toon: (naam: string) => string;
   /** De gekozen cel: rij (index in velden) en kolom (index in de lijst varianten). */
   gekozen: { rij: number; kolom: number } | null;
   kies: (rij: number, kolom: number) => void;
@@ -34,7 +36,7 @@ export function bladTekst(veld: VariantVeld, waarden: Record<string, string>): s
 }
 
 /** De tabel: invoer bovenaan, uitkomst onderaan, het blad en de varianten naast elkaar. */
-export default function VariantenTabel({ ex, vs, velden, uitkomsten, gekozen, kies, zet, lees, actie }: Props) {
+export default function VariantenTabel({ ex, vs, velden, uitkomsten, toon, gekozen, kies, zet, lees, actie }: Props) {
   const { t, i18n } = useTranslation("werkruimte");
   const [concept, setConcept] = useState<{ cel: string; tekst: string; fout?: string } | null>(null);
   // Het menu van een variant staat vast op het scherm: de tabel schuift opzij en zou het afsnijden.
@@ -185,7 +187,7 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, gekozen, ki
           {velden.map((veld, rij) => (
             <tr key={veld.naam}>
               <th className="var-rij-kop">
-                <span className="var-naam">{veld.naam}</span>
+                <span className="var-naam">{veld.toonNaam}</span>
                 {veld.label && <span className="var-label"> — {veld.label}</span>}
                 {veld.eenheid && <span className="var-eenheid"> [{veld.eenheid}]</span>}
                 <button className="var-weg" title={t("varianten.veldWeg")} onClick={() => zet(zetVelden(vs, vs.velden.filter((n) => n !== veld.naam)))}>×</button>
@@ -256,14 +258,14 @@ export default function VariantenTabel({ ex, vs, velden, uitkomsten, gekozen, ki
           </tr>
           {ucNamen.map((naam) => (
             <tr key={naam}>
-              <th className="var-rij-kop"><span className="var-naam">{naam}</span></th>
+              <th className="var-rij-kop"><span className="var-naam">{toon(naam)}</span></th>
               {kolommen.map(({ v, k }) => <Fragment key={v?.id ?? "blad"}>{getalCel(k, naam, true)}</Fragment>)}
             </tr>
           ))}
           {vs.uitkomsten.map((naam) => (
             <tr key={`u-${naam}`}>
               <th className="var-rij-kop">
-                <span className="var-naam">{naam}</span>
+                <span className="var-naam">{toon(naam)}</span>
                 <button className="var-weg" title={t("varianten.uitkomstWeg")} onClick={() => zet({ ...vs, uitkomsten: vs.uitkomsten.filter((n) => n !== naam) })}>×</button>
               </th>
               {kolommen.map(({ v, k }) => <Fragment key={v?.id ?? "blad"}>{getalCel(k, naam, false)}</Fragment>)}

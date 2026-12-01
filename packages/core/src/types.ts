@@ -724,6 +724,8 @@ export interface EvaluatedIframe {
   scripts: boolean;
   titel?: string;
   meldingen: string[];
+  /** De taal van de vaste tekst in het kader (`nl` of `en`); standaard Nederlands. */
+  taal?: string;
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;
 }
@@ -763,6 +765,8 @@ export interface EvaluatedJsBlok {
   netwerk: string[];
   waarden: Record<string, JsWaarde>;
   meldingen: string[];
+  /** De taal van de vaste tekst in het kader (`nl` of `en`); standaard Nederlands. */
+  taal?: string;
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;
 }

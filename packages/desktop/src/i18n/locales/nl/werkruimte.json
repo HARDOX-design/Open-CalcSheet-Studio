@@ -482,7 +482,9 @@
       "voldoet_niet": "voldoet niet",
       "geen_oordeel": "geen oordeel",
       "niet_doorgerekend": "niet doorgerekend"
-    }
+    },
+    "typeRapport": "Rapport",
+    "typeFiguur": "Figuur"
   },
   "paneel": {
     "code": "Code",
@@ -1139,7 +1141,9 @@
     "geenDocs": "Er staan nog geen bestanden van deze app in deze map in Docs.",
     "kiesDocs": "Welk bestand openen? Typ het nummer.",
     "naamInDocs": "Naam in Docs",
-    "kopieInDocs": "Iemand anders had het bestand intussen gewijzigd. Je werk staat in een kopie: {{naam}}"
+    "kopieInDocs": "Iemand anders had het bestand intussen gewijzigd. Je werk staat in een kopie: {{naam}}",
+    "filterRekentekst": "Rekentekst",
+    "alleBestanden": "Alle bestanden"
   },
   "werkplek": {
     "nietHier": "{{wat}}: dat kan niet in de werkplek van de SuperCloud. Daar is er geen internet buiten de app.",

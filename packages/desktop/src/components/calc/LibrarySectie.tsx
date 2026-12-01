@@ -11,7 +11,7 @@ import { werkLibraryBij } from "../../store/libraryLaden";
 import { browserVoorkeur } from "../../werkplek/werkplek";
 import Icoon from "../Icoon";
 import FormuleVenster from "../ribbon/FormuleVenster";
-import { codeVan, type Formule, type Tekst } from "../ribbon/formules";
+import { bronInTaal, codeVan, type Formule, type Tekst } from "../ribbon/formules";
 import { formuleBeeld } from "../ribbon/formuleBeeld";
 import { nieuwBladMetFormule, voegFormuleIn } from "../ribbon/formuleInvoegen";
 import { schoonUitwerking } from "./uitwerkingOpschonen";
@@ -245,7 +245,7 @@ export default function LibrarySectie() {
                   <button key={f.id} data-library-rij type="button" aria-haspopup="dialog"
                     aria-expanded={gekozen?.f.id === f.id}
                     className={`pb-rij lib-rij${gekozen?.f.id === f.id ? " gekozen" : ""}`}
-                    title={`${taal(f.naam)}\n${f.bron ?? ""}`}
+                    title={`${taal(f.naam)}\n${bronInTaal(f.bron ?? "", i18n.language)}`}
                     onClick={(e) => {
                       const anker = e.currentTarget;
                       setGekozen((g2) => (g2?.f.id === f.id ? null : { f, anker }));

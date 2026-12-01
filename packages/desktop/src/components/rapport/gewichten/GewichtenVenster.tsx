@@ -33,6 +33,9 @@ import "../../settings/SettingsDialog.css";
 import "../../ThemedSelect.css";
 import "./GewichtenVenster.css";
 
+/** De titel van de bron van de regels die de app zelf samenstelde (library/gewichten); die tekst volgt de taal. */
+const EIGEN_BRON = "eigen gewichtenoverzicht";
+
 /** Zo veel rijen in één keer; meer rijen maken het typen in het zoekveld traag. */
 const STAP = 200;
 
@@ -319,6 +322,8 @@ function Rij({ regel: r, eigen, taal, getal, actie }: {
   actie: ReactNode;
 }) {
   const { t } = useTranslation("gewichten");
+  // De regels die de app zelf meelevert hebben geen uitgave als bron: die titel volgt de taal.
+  const bronTitel = r.bron.titel === EIGEN_BRON ? t("bronEigen") : r.bron.titel;
   const p = effectieveP(r);
   const punten = aandachtspunten(r);
   const aandacht = punten
@@ -345,10 +350,10 @@ function Rij({ regel: r, eigen, taal, getal, actie }: {
               e.preventDefault();
               void openBron(r.bron.url as string);
             }}>
-            {r.bron.titel}
+            {bronTitel}
           </a>
         ) : (
-          r.bron.titel
+          bronTitel
         )}
         {r.bron.datum && <span className="gew-datum">{r.bron.datum}</span>}
       </td>

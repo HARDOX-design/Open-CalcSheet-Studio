@@ -16,6 +16,7 @@
  */
 import { parse, evaluate, render, leesIfcx } from "../packages/core/dist/index.js";
 import { laadTemplate } from "./lib/refcheck.mjs";
+import { readFileSync } from "node:fs";
 
 const { doorloop, ontleed, vertaalBron, zichtbareTeksten, uitvoerBron } = await import("../packages/desktop/src/components/calc/uitvoerTaal.ts");
 const { vertalingVoor, bronVoorUitvoer } = await import("../packages/desktop/src/templates/vertalingen.ts");
@@ -26,6 +27,8 @@ const { rekentaalDemoEn } = await import("../packages/desktop/src/templates/reke
 const { tweepaalspoerEn } = await import("../packages/desktop/src/templates/tweepaalspoer.en.ts");
 const { meerpaalspoerEn } = await import("../packages/desktop/src/templates/meerpaalspoer.en.ts");
 const { doorsnedeSpanningenEn } = await import("../packages/desktop/src/templates/doorsnede-spanningen.en.ts");
+const { voorgespannenHeipaalEn } = await import("../packages/desktop/src/templates/voorgespannen-heipaal.en.ts");
+const { vloerOpPalenEn } = await import("../packages/desktop/src/templates/vloer-op-palen.en.ts");
 
 let fouten = 0;
 const meld = (ok, wat, detail = "") => {
@@ -45,7 +48,15 @@ const MODULES = [
   { naam: "tweepaalspoer", bron: blad("tweepaalspoer.ts", '"Tweepaalspoer —'), v: tweepaalspoerEn },
   { naam: "meerpaalspoer", bron: blad("meerpaalspoer.ts", '"Poer op drie of vier palen —'), v: meerpaalspoerEn },
   { naam: "doorsnede", bron: blad("doorsnede-spanningen.ts", '"Spanningen in een doorsnede —'), v: doorsnedeSpanningenEn },
+  { naam: "voorgespannen paal", bron: readFileSync("packages/desktop/src/templates/voorgespannen-heipaal.cpd", "utf8").replace(/\r\n/g, "\n"), v: voorgespannenHeipaalEn },
+  { naam: "vloer op palen", bron: readFileSync("packages/desktop/src/templates/vloer-op-palen.cpd", "utf8").replace(/\r\n/g, "\n"), v: vloerOpPalenEn },
 ];
+
+/**
+ * Modules die nog geen vertaaltabel hebben: hun rekentekst is alleen Nederlands. Een nieuwe
+ * module hoort hier niet bij te komen: die krijgt zijn vertaling mee. Nu leeg.
+ */
+const NOG_ZONDER_VERTALING = new Set([]);
 
 // ── 1. Het mechanisme ─────────────────────────────────────────────────────
 console.log("\n1. Het mechanisme");
@@ -117,13 +128,30 @@ for (const { naam, bron, v } of MODULES) {
   meld(!zonderMarker, `${naam}: de marker staat in de bladtekst`, v.marker);
 }
 
+console.log("\nElke module in de app heeft een vertaaltabel");
+{
+  // De tabel templates/index.ts laadt in Node niet (`?raw`); lees de bladtekst van elke module uit zijn bestand.
+  const index = readFileSync("packages/desktop/src/templates/index.ts", "utf8");
+  const bestandVan = new Map();
+  for (const m of index.matchAll(/import (\w+) from "\.\/([^"]+)\.cpd\?raw";/g)) bestandVan.set(m[1], `${m[2]}.cpd`);
+  for (const m of index.matchAll(/import \{ (\w+) \} from "\.\/([^"]+)";/g)) bestandVan.set(m[1], `${m[2]}.ts`);
+  const templates = {};
+  for (const m of index.matchAll(/^\s*"([\w-]+)": (\w+),/gm)) {
+    const bestand = bestandVan.get(m[2]);
+    templates[m[1]] = bestand.endsWith(".cpd") ? readFileSync(`packages/desktop/src/templates/${bestand}`, "utf8") : laadTemplate(bestand);
+  }
+  meld(Object.keys(templates).length >= 8, `${Object.keys(templates).length} modules gevonden in templates/index.ts`);
+  const { vertalingVoor } = await import("../packages/desktop/src/templates/vertalingen.ts");
+  const zonder = Object.entries(templates).filter(([id, bron]) => !NOG_ZONDER_VERTALING.has(id) && vertalingVoor(bron.replace(/\r\n/g, "\n"), "en") === null).map(([id]) => id);
+  meld(zonder.length === 0, `${Object.keys(templates).length - NOG_ZONDER_VERTALING.size} van ${Object.keys(templates).length} modules hebben een Engelse vertaling`, `zonder vertaling: ${zonder.join(", ")}`);
+  const overbodig = [...NOG_ZONDER_VERTALING].filter((id) => !(id in templates) || vertalingVoor(templates[id].replace(/\r\n/g, "\n"), "en") !== null);
+  meld(overbodig.length === 0, "de lijst met modules zonder vertaling is bijgewerkt", overbodig.join(", "));
+}
+
 // ── 3. De Engelse uitvoer ─────────────────────────────────────────────────
 console.log("\n3. De Engelse uitvoer, doorzocht op Nederlandse woorden");
-/**
- * Wat nog Nederlands is en niet uit de tabel komt: de plaatshouder van een `@js`-blok
- * in de kern. Staat hier bewust, zodat het zichtbaar blijft tot het is opgelost.
- */
-const BEKEND = /^JavaScript-blok, niet uitgevoerd$/;
+/** Wat nog Nederlands is en niet uit de tabel komt en bewust blijft. Nu niets. */
+const BEKEND = /^$/;
 function zoekNederlands(html) {
   const tekst = html
     .replace(/<annotation[\s\S]*?<\/annotation>/g, " ")
@@ -175,8 +203,37 @@ const LIGGER_GEVALLEN = [
     [...lig].map(([r, g]) => `${r}   (${g})`).join("\n         "));
 
   const u = bronVoorUitvoer(MODULES[2].bron, "en");
-  const demo = zoekNederlands(render(evaluate(parse(u.bron), {}, PROJECT), { namen: u.namen }));
+  const demo = zoekNederlands(render(evaluate(parse(u.bron), {}, PROJECT, { taal: "en" }), { namen: u.namen }));
   meld(demo.length === 0, "demoblad: geen Nederlandse woorden", demo.join("\n         "));
+
+  // De voorgespannen paal: elk profiel, met en zonder trektoets, en een ongeldige lengte.
+  const PAAL_GEVALLEN = [
+    { profiel: "1" }, { profiel: "2" }, { profiel: "3" }, { profiel: "4" }, { profiel: "5" }, { profiel: "6" },
+    { profiel: "1", T_Ed: "100", M_Ed: "5" }, { profiel: "6", T_Ed: "300", M_Ed: "10" }, { profiel: "2", T_Ed: "2000" }, { profiel: "3", T_Ed: "50", M_Ed: "40" },
+    { profiel: "1", L_in: "10" }, { profiel: "1", L_in: "3" }, { profiel: "1", L_in: "-2" }, { profiel: "1", T_Ed: "-5" },
+  ];
+  const paal = new Map();
+  const vp = bronVoorUitvoer(MODULES.find((m) => m.naam === "voorgespannen paal").bron, "en");
+  for (const invoer of PAAL_GEVALLEN) {
+    const html = render(evaluate(parse(vp.bron), invoer, PROJECT), { namen: vp.namen });
+    for (const r of zoekNederlands(html)) if (!paal.has(r)) paal.set(r, JSON.stringify(invoer));
+  }
+  meld(paal.size === 0, `voorgespannen paal: ${PAAL_GEVALLEN.length} gevallen, geen Nederlandse woorden`,
+    [...paal].map(([r, g]) => `${r}   (${g})`).join("\n         "));
+
+  // De bedrijfsvloer op palen: zonder antwoord van FEM Studio (alle meldingen) en met de keuzes die takken openen.
+  const VLOER_GEVALLEN = [
+    {}, { ponskop: "1" }, { stroken: "1" }, { stroken: "2" }, { stroken: "3", ponskop: "1" }, { krimp_verh: "1" }, { krachtsverdeling: "1" },
+    { krachtsverdeling: "1", duur: "1" }, { cement: "2" }, { cement: "3" }, { n_v: "3" }, { n_v: "5", L_x: "9" }, { punt_uit: "5" }, { h: "80", c_nom: "60" },
+  ];
+  const vloer = new Map();
+  const vv = bronVoorUitvoer(MODULES.find((m) => m.naam === "vloer op palen").bron, "en");
+  for (const invoer of VLOER_GEVALLEN) {
+    const html = render(evaluate(parse(vv.bron), invoer, PROJECT, { taal: "en" }), { namen: vv.namen });
+    for (const r of zoekNederlands(html)) if (!vloer.has(r)) vloer.set(r, JSON.stringify(invoer));
+  }
+  meld(vloer.size === 0, `vloer op palen: ${VLOER_GEVALLEN.length} gevallen, geen Nederlandse woorden`,
+    [...vloer].map(([r, g]) => `${r}   (${g})`).join("\n         "));
 
   // De tweepaalspoer in al zijn takken: voldoet, voldoet niet, niet getoetst, ongeldig, buiten het blad.
   const POER = {
@@ -274,6 +331,19 @@ console.log("\n4. In beide talen dezelfde uitkomsten");
   // De Nederlandse uitvoer blijft precies wat hij was.
   const zelfde = bronVoorUitvoer(MODULES[0].bron, "nl");
   meld(zelfde.bron === MODULES[0].bron && zelfde.namen === undefined, "in het Nederlands verandert er niets aan de bron");
+}
+
+// De voorgespannen paal: in elk profiel dezelfde getallen in beide talen.
+{
+  const paal = MODULES.find((m) => m.naam === "voorgespannen paal").bron;
+  const vp = bronVoorUitvoer(paal, "en");
+  for (const profiel of ["1", "2", "3", "4", "5", "6"]) {
+    const invoer = { profiel, T_Ed: "100", M_Ed: "5" };
+    const a = leesGetallen(evaluate(parse(paal), invoer, PROJECT));
+    const b = leesGetallen(evaluate(parse(vp.bron), invoer, PROJECT, { taal: "en" }));
+    const verschil = Object.keys({ ...a, ...b }).filter((k) => a[k] !== b[k]);
+    meld(verschil.length === 0 && Object.keys(a).length > 0, `voorgespannen paal, profiel ${profiel}: dezelfde getallen`, verschil.join(", "));
+  }
 }
 
 // ── 5. Het 3D-document ────────────────────────────────────────────────────

@@ -482,7 +482,9 @@
       "voldoet_niet": "fails",
       "geen_oordeel": "no verdict",
       "niet_doorgerekend": "not calculated"
-    }
+    },
+    "typeRapport": "Report",
+    "typeFiguur": "Figure"
   },
   "paneel": {
     "code": "Code",
@@ -1139,7 +1141,9 @@
     "geenDocs": "There are no files of this app in this Docs folder yet.",
     "kiesDocs": "Which file do you want to open? Type its number.",
     "naamInDocs": "Name in Docs",
-    "kopieInDocs": "Someone else changed the file in the meantime. Your work is in a copy: {{naam}}"
+    "kopieInDocs": "Someone else changed the file in the meantime. Your work is in a copy: {{naam}}",
+    "filterRekentekst": "Calculation text",
+    "alleBestanden": "All files"
   },
   "werkplek": {
     "nietHier": "{{wat}}: not possible in the SuperCloud workspace. There is no internet outside the app there.",

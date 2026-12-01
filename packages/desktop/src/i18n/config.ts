@@ -6,6 +6,7 @@ import { IN_WERKPLEK } from "../werkplek/werkplek";
 
 import { NAMESPACES, RESOURCES } from "./bundels";
 import { BRONTAAL, TALEN } from "./talen";
+import { zetIngebouwdeTaal } from "../templates/rekentaal-includes";
 
 /** De keuzes voor de taal van de app: automatisch, en dan de talen uit talen.ts. */
 export const LANGUAGES = [
@@ -39,8 +40,10 @@ export const STANDAARD_TAAL = "en";
     },
   });
 
+zetIngebouwdeTaal(STANDAARD_TAAL);
 i18next.on("languageChanged", (lng) => {
   document.documentElement.setAttribute("lang", lng);
+  zetIngebouwdeTaal(lng);
 });
 
 // Load saved language from Tauri store on startup
