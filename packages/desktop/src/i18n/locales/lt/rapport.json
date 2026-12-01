@@ -1,16 +1,16 @@
 {
   "paneel": {
     "titel": "Ataskaita",
-    "intro": "Konstrukcijų ataskaitos dokumento duomenys, tekstai, projektavimo prielaidos ir apkrovos. Visa tai priklauso projektui ir įtraukiama išsaugant bei atšaukiant veiksmus. Pilkos reikšmės paimtos iš projekto duomenų arba standarto.",
+    "intro": "Konstrukcijų ataskaitos dokumento duomenys, tekstai, projektavimo prielaidos ir apkrovos. Visa tai priklauso projektui ir įtraukiama išsaugant bei anuliuojant veiksmus. Pilkos reikšmės paimtos iš projekto duomenų arba standarto.",
     "navLabel": "Ataskaitos poskyriai",
-    "voet": "Biuro profilis – pavadinimas, logotipas, firminis stilius ir konstruktoriai – yra skiltyje Nustatymai → Biuras. Juostos mygtukas Ataskaita (PDF) spausdina visą ataskaitą; PDF lapas lieka vienas skaičiavimas."
+    "voet": "Biuro profilis – pavadinimas, logotipas, firminis stilius ir konstruktoriai – yra skiltyje Nustatymai → Biuras. Juostos mygtukas „Ataskaita (PDF)“ spausdina visą ataskaitą; „PDF lapas“ ir toliau spausdina vieną atskirą skaičiavimą."
   },
   "secties": {
     "document": "Dokumentas",
     "revisies": "Laidos",
     "opzet": "Ataskaitos struktūra",
-    "tekstenKort": "1–3 skyriai",
-    "teksten": "1–3 skyriai",
+    "tekstenKort": "{{van}}–{{tot}} skyriai",
+    "teksten": "{{van}}–{{tot}} skyriai",
     "hoofdstuk": "{{nummer}} skyrius",
     "hoofdstukken": "Skyriai",
     "uitgangspunten": "Projektavimo prielaidos",
@@ -22,9 +22,9 @@
   "opzet": {
     "intro": "Šios ataskaitos skyriai, poskyriai ir teksto blokai. Tai, ką čia pakeičiate, lieka šioje ataskaitoje. Išsaugokite ją kaip šabloną, kad kitą ataskaitą pradėtumėte taip pat arba kad pasidalintumėte savo ataskaitos formatu.",
     "indeling": "Skyriai, poskyriai ir teksto blokai",
-    "statusIngebouwd": "Ši ataskaita atitinka įdiegtą šabloną {{naam}}. To šablono perrašyti negalima: tai, ką čia pakeičiate, lieka šioje ataskaitoje.",
+    "statusIngebouwd": "Ši ataskaita atitinka įtaisytąjį šabloną {{naam}}. To šablono perrašyti negalima: tai, ką čia pakeičiate, lieka šioje ataskaitoje.",
     "statusEigen": "Ši ataskaita turi savo struktūrą, sukurtą pagal {{naam}}.",
-    "statusTemplate": "Ši ataskaita pradėta pagal šabloną {{naam}} ir turi savo kopiją: vėliau pakeitus šabloną, ši ataskaita nesikeičia.",
+    "statusTemplate": "Ši ataskaita pradėta pagal šabloną {{naam}} ir išlaiko savo kopiją: vėliau pakeitus šabloną, ši ataskaita nesikeičia.",
     "huisstijlUitTemplate": "Firminis stilius paimtas iš šablono.",
     "openen": "Atidaryti šabloną…",
     "openenUitleg": "Pritaiko šablono failą šiai ataskaitai ir išsaugo jį tarp jūsų šablonų. Įvestas tekstas lieka.",
@@ -35,9 +35,9 @@
     "bewarenTitel": "Išsaugoti ataskaitos šabloną",
     "standaardInstellen": "Nustatyti kaip numatytąjį",
     "standaardUitleg": "Išsaugo šios ataskaitos struktūrą ir tekstus kaip šabloną kiekvienai naujai ataskaitai.",
-    "terug": "Grįžti prie įdiegto",
-    "terugUitleg": "Vėl pritaiko šiai ataskaitai įdiegtą šabloną. Įvestas tekstas lieka.",
-    "terugVraag": "Grįžti prie įdiegto šablono {{naam}}? Įvestas tekstas lieka ataskaitoje, o iškritusias dalis galima atkurti.",
+    "terug": "Grįžti prie įtaisytojo",
+    "terugUitleg": "Vėl pritaiko šiai ataskaitai įtaisytąjį šabloną. Įvestas tekstas lieka.",
+    "terugVraag": "Grįžti prie įtaisytojo šablono {{naam}}? Įvestas tekstas lieka ataskaitoje, o iškritusias dalis galima atkurti.",
     "naam": "Šablono pavadinimas",
     "eigenNaam": "Mano ataskaitos formatas",
     "geopend": "Šablonas {{naam}} pritaikytas šiai ataskaitai.",
@@ -45,12 +45,12 @@
     "bewaard": "Išsaugota kaip {{bestand}}.",
     "alsStandaard": "{{naam}} dabar yra numatytasis naujoms ataskaitoms.",
     "standaardVoorNieuw": "Numatytasis naujoms ataskaitoms",
-    "standaardHint": "Esamos ataskaitos turi savo kopiją ir nesikeičia.",
+    "standaardHint": "Esamos ataskaitos išlaiko savo kopiją ir nesikeičia.",
     "eigenTemplates": "Mano šablonai",
     "toepassen": "Pritaikyti",
     "toepassenUitleg": "Pritaiko šį šabloną šiai ataskaitai. Įvestas tekstas lieka.",
     "templateVerwijderen": "Pašalinti šabloną",
-    "templateVerwijderenVraag": "Pašalinti šabloną {{naam}}? Jį naudojusios ataskaitos turi savo kopiją.",
+    "templateVerwijderenVraag": "Pašalinti šabloną {{naam}}? Jį naudojusios ataskaitos išlaiko savo kopiją.",
     "geenBerekeningen": "Šioje ataskaitoje nėra skyriaus „Skaičiavimai“, todėl visi lapai pateikiami A priede. Pridėkite bloką „Skaičiavimai“, kad skyrius vėl atsirastų.",
     "titel": "Pavadinimas",
     "pagina": "naujas puslapis",
@@ -150,7 +150,7 @@
       "TO": "techninis projektas",
       "UO": "darbo projektas"
     },
-    "normen": "Taikyti standartai",
+    "normen": "Taikomi standartai",
     "verantwoordelijk": "Projekto dalies vadovas",
     "uitvoerend": "Projektuotojas",
     "geenConstructeurs": "Šioje ataskaitoje dar nėra konstruktorių. Pridėkite juos skiltyje Nustatymai → Biuras ir atnaujinkite ataskaitą apačioje esančiame poskyryje Biuras.",
@@ -177,7 +177,7 @@
     "status": "Būsena",
     "statussen": {
       "concept": "juodraštis",
-      "terGoedkeuring": "derinimui",
+      "terGoedkeuring": "teikiama tvirtinti",
       "definitief": "galutinė"
     },
     "toevoegen": "Pridėti laidą",
@@ -194,12 +194,12 @@
     "geenBeeld": "{{naam}} nėra PNG ar JPEG failas."
   },
   "teksten": {
-    "intro": "Kiekvienai daliai – vienas tekstas. Standartinis tekstas ▾ parenka įdiegtą arba savo variantą. Tuščias neprivalomas blokas į ataskaitą neįtraukiamas.",
+    "intro": "Kiekvienai daliai – vienas tekstas. Standartinis tekstas ▾ parenka su programa pateiktą arba savą variantą. Tuščias neprivalomas blokas į ataskaitą neįtraukiamas.",
     "optioneelLeeg": "Palikite tuščią, jei šios dalies nereikia.",
     "rolHint": "Poskyrio pirmasis sakinys; po juo lentele pateikiami trys toliau nurodyti duomenys.",
     "nieuwbouwKop": "Naujai statybai naudoti antraštę „{{titel}}“",
     "nieuwbouwAan": "Nauja statyba: skiltyje Projektavimo prielaidos išjungta „Įtraukti esamą būklę“, o aukščiau esantis blokas „{{bestaand}}“ tuščias. Kitu atveju blokas vadinasi „{{titel}}“.",
-    "nieuwbouwUit": "Išjungta: blokas visada vadinasi „{{titel}}“. Taip atidaroma ankstesnės versijos ataskaita, kad jos spausdinys nepasikeistų.",
+    "nieuwbouwUit": "Išjungta: blokas visada vadinasi „{{titel}}“. Taip atidaroma ankstesnės versijos ataskaita, kad jos spaudinys nepasikeistų.",
     "rol": "Vaidmuo",
     "architect": "Statybos konsultantas / architektas",
     "datumOnderlegger": "Architektūrinių pagrindo brėžinių data"
@@ -211,7 +211,7 @@
     "eigenVariantNummer": "Savas variantas {{nummer}}",
     "bewaard": "Išsaugota kaip savas variantas „{{label}}“; jį rasite skiltyje Standartinis tekstas.",
     "vervangVraag": "Pakeisti dabartinį tekstą variantu „{{label}}“?",
-    "meegeleverd": "Įdiegti",
+    "meegeleverd": "Pateikti su programa",
     "eigenVarianten": "Savi variantai",
     "verwijderTitel": "Pašalinti savą variantą",
     "verwijderVraag": "Pašalinti savą variantą „{{label}}“?",
@@ -228,16 +228,16 @@
     "nuLeeg": "Dabar tuščia: ataskaitoje rodoma „–“",
     "uitleg": "Įterpiamas laukas ataskaitoje pakeičiamas jo reikšme; tuščias laukas tampa „–“. Eilutė, prasidedanti „-“, yra sąrašo punktas; tuščia eilutė pradeda naują pastraipą.",
     "subkoppen": "Paantraštės tekstuose",
-    "subkoppenUitleg": "Trumpa eilutė (ne daugiau kaip {{aantal}} žodžiai), besibaigianti „:“, pavyzdžiui „Pamatai:“, ataskaitoje spausdinama paryškintai – visuose tekstuose ir lapų pastabose.",
-    "subkoppenUit": "Išjungta: tokios eilutės lieka paprastu tekstu. Taip atidaroma ankstesnės versijos ataskaita, kad jos spausdinys nepasikeistų."
+    "subkoppenUitleg": "Trumpa eilutė (žodžių – ne daugiau kaip {{aantal}}), besibaigianti „:“, pavyzdžiui, „Pamatai:“, ataskaitoje spausdinama paryškintai – visuose tekstuose ir lapų pastabose.",
+    "subkoppenUit": "Išjungta: tokios eilutės lieka paprastu tekstu. Taip atidaroma ankstesnės versijos ataskaita, kad jos spaudinys nepasikeistų."
   },
   "uitgangspunten": {
-    "intro": "Pilkos reikšmės išplaukia iš projekto duomenų ir standarto; jos apskaičiuojamos maketuojant ataskaitą ir neišsaugomos.",
+    "intro": "Pilkos reikšmės nustatomos pagal projekto duomenis ir standartą; jos apskaičiuojamos maketuojant ataskaitą ir neišsaugomos.",
     "soortBouwwerk": "Statinio tipas",
     "soortHint": "Pasirinkite iš sąrašo arba įveskite savo aprašymą.",
     "gevolgklasse": "Pasekmių klasė",
     "betrouwbaarheidsklasse": "Patikimumo klasė",
-    "ontwerplevensduur": "Projektinis naudojimo laikas",
+    "ontwerplevensduur": "Projektinis eksploatavimo laikas",
     "levensduurWaarde": "{{jaren}} m. – {{klasse}} kategorija",
     "betrouwbaarheidsindex": "Patikimumo indeksas β",
     "betaBron": "B2 lentelė, 50 metų",
@@ -261,7 +261,7 @@
     "systeem": "Sistema",
     "regelToevoegen": "Pridėti eilutę",
     "slotzin": "Baigiamasis sakinys",
-    "factorenHint": "Daliniai koeficientai ir poveikių deriniai išplaukia iš pasekmių klasės CC{{cc}} pagal NEN-EN 1990 NB.3, NB.4 ir NB.5 lenteles. Čia nieko pildyti nereikia; lentelė rodoma spaudinio peržiūroje.",
+    "factorenHint": "Daliniai koeficientai ir poveikių deriniai nustatomi pagal pasekmių klasę CC{{cc}} ir NEN-EN 1990 NB.3, NB.4 ir NB.5 lenteles. Čia nieko pildyti nereikia; lentelė rodoma spaudinio peržiūroje.",
     "bestaandOpnemen": "Įtraukti esamą būklę",
     "bestaandHint": "Naujai statybai išjungta: poskyris tada neįtraukiamas, o numeracija pasislenka aukštyn.",
     "bouwjaar": "Statybos metai",
@@ -278,7 +278,7 @@
     "vorigeNaam": "Šiame tekste minimas ankstesnis programos pavadinimas ({{naam}}). Standartinis tekstas ▾ turi tekstą su dabartiniu pavadinimu Open CalcSheet Studio."
   },
   "belastingen": {
-    "intro": "Pilkos reikšmės išplaukia iš projekto duomenų ir standarto. Apkrovų klasės ir nuolatinių apkrovų blokai turi simbolį: šiuo simboliu jų reikšmė pasiekiama kiekviename lape.",
+    "intro": "Pilkos reikšmės nustatomos pagal projekto duomenis ir standartą. Apkrovų klasės ir nuolatinių apkrovų blokai turi simbolį: šiuo simboliu jų reikšmė pasiekiama kiekviename lape.",
     "platDak": "Plokščias stogas",
     "platDakKlein": "plokščias stogas",
     "sneeuwHint": "Tekstas po sniego apkrova.",
@@ -286,7 +286,7 @@
     "terreincategorie": "Vietovės kategorija",
     "terrein": {
       "zee": "0 (jūra arba pakrantė)",
-      "onbebouwd": "II (kaimo vietovė)",
+      "onbebouwd": "II (neužstatyta vietovė)",
       "bebouwd": "III (užstatyta vietovė)"
     },
     "omschrijvingRapport": "Aprašymas ataskaitoje",
@@ -309,14 +309,14 @@
     "onbekend": "{{waarde}} (nežinoma)",
     "klasseVerwijderen": "Pašalinti naudojimo kategoriją",
     "onbekendeCategorie": "Nežinoma kategorija: pasirinkite iš sąrašo.",
-    "lichteScheidingswanden": "Kilnojamos pertvaros (K.P.)",
+    "lichteScheidingswanden": "Kilnojamosios pertvaros (K.P.)",
     "leegIsGeen": "tuščia = nėra",
     "lsHint": "0,5 / 0,8 / 1,2 kN/m², kai sienos svoris iki 1,0 / 2,0 / 3,0 kN/m, žr. 6.3.1.2(8).",
     "dakhelling": "Stogo nuolydis α",
     "qlast": "Stogo q apkrova",
     "bijAlfa": "esant α",
     "dakhellingInvullen": "– (įveskite stogo nuolydį)",
-    "qkDirect": "{{qk}}; tiesiai po stogo pakloto {{direct}}",
+    "qkDirect": "{{qk}}; tiesiai po stogo paklotu {{direct}}",
     "zelfInvullen": "– (įveskite reikšmę)",
     "verplicht": "įveskite reikšmę",
     "leegIsTabel": "tuščia = lentelė",
@@ -349,7 +349,7 @@
     "aantalLagen_many": "{{count}} sluoksnio",
     "aantalLagen_other": "{{count}} sluoksnių",
     "symboolLabel": "Simbolis lapuose",
-    "symboolUitleg": "Šiuo simboliu šio bloko suma pasiekiama kiekviename lape, pavyzdžiui g_v1",
+    "symboolUitleg": "Šiuo simboliu šio bloko suma pasiekiama kiekviename lape, pavyzdžiui, g_v1",
     "symboolOngeldig": "Netinkamas simbolis: pradėkite raide, ne mažiau kaip du ženklai, po pabraukimo brūkšnio ne daugiau kaip viena dalis (g_v1).",
     "symboolBestaat": "Simbolis {{symbool}} jau priklauso kitai apkrovai.",
     "symboolDubbel": "Simbolis {{symbool}} pasitaiko du kartus: lapuose naudojamas pirmasis. Suteikite šiam blokui savą simbolį.",
@@ -365,15 +365,15 @@
     "zoekWand": "Ieškoti kaip sienos…",
     "zoekUitleg": "svorių bibliotekos eilutė kaip naujas blokas",
     "rangschik": "Išdėstyti",
-    "rangschikUitleg": "Vėl tvarkingai išdėstyti visus blokus vieną po kito; jų savos padėtys atmetamos",
+    "rangschikUitleg": "Vėl tvarkingai išdėstyti visus blokus vieną po kito; rankiniu būdu parinktos jų padėtys panaikinamos",
     "leeg": "Apkrovų dar nėra. Pridėkite jas aukščiau esančiais mygtukais.",
-    "blokUitleg": "Dukart spustelėkite redaguoti, vilkite perkelti, dešiniuoju mygtuku – daugiau",
+    "blokUitleg": "Dukart spustelėkite, kad redaguotumėte, vilkite, kad perkeltumėte, spustelėkite dešiniuoju mygtuku – daugiau veiksmų",
     "bewerken": "Redaguoti",
     "inBladen": "Lapuose: {{symbool}}"
   },
   "berekeningen": {
     "intro": "Kiekvienas projekto lapas gauna poskyrį su santrauka ir jūsų pastabomis. Visa išvestis pateikiama A priede, nebent ją įtrauktumėte į patį skyrių.",
-    "geenBladen": "Šiame projekte dar nėra lapų, todėl ataskaitoje nėra skyriaus Skaičiavimai (projektavimo prielaidų dokumentas). Pridėkite lapų projekto medyje; tada skyrius vėl atsiras, o kiekvienas lapas čia automatiškai gaus poskyrį.",
+    "geenBladen": "Šiame projekte dar nėra lapų, todėl ataskaitoje nėra skyriaus „Skaičiavimai“ (projektavimo prielaidų dokumentas). Pridėkite lapų projekto medyje; tada skyrius vėl atsiras, o kiekvienas lapas čia automatiškai gaus poskyrį.",
     "voldoet": "tenkina",
     "voldoetNiet": "netenkina",
     "nietDoorgerekend": "Šio lapo nepavyko apskaičiuoti: {{fout}}",
@@ -413,7 +413,7 @@
     "afgekapt_one": "Spausdinamas tik pirmasis {{count}} popieriaus lapas; darbaknygė yra ilgesnė.",
     "afgekapt_few": "Spausdinami tik pirmieji {{count}} popieriaus lapai; darbaknygė yra ilgesnė.",
     "afgekapt_many": "Spausdinama tik {{count}} popieriaus lapo; darbaknygė yra ilgesnė.",
-    "afgekapt_other": "Spausdinami tik pirmieji {{count}} popieriaus lapų; darbaknygė yra ilgesnė."
+    "afgekapt_other": "Spausdinama tik {{count}} pirmųjų popieriaus lapų; darbaknygė yra ilgesnė."
   },
   "graafBlad": {
     "soort": "Grafo lapas",
@@ -442,7 +442,7 @@
     "intro": "Biuro duomenys ir firminis stilius, kaip jie išsaugoti šioje ataskaitoje.",
     "bijwerkenVraag": "Atnaujinti šios ataskaitos biuro duomenis pagal dabartinį biuro profilį?",
     "geenProfiel": "Biuro profilio dar nėra. Užpildykite jį skiltyje Nustatymai → Biuras ir atnaujinkite šią ataskaitą čia.",
-    "nietVastgelegd": "Šioje ataskaitoje dar nėra išsaugotų biuro duomenų; iki tol spausdinyje naudojamas biuro profilis iš nustatymų.",
+    "nietVastgelegd": "Šioje ataskaitoje dar nėra išsaugotų biuro duomenų; iki tol spaudinyje naudojamas biuro profilis iš nustatymų.",
     "profielLeeg": "Biuro profilis nustatymuose tuščias; ši ataskaita išlaiko savo išsaugotus duomenis.",
     "gelijk": "Sutampa su biuro profiliu nustatymuose.",
     "wijktAf": "Biuro profilis nustatymuose skiriasi nuo išsaugoto šioje ataskaitoje. Atnaujinimas paveikia tik šią ataskaitą.",
@@ -470,7 +470,7 @@
   "marimoBlad": {
     "soort": "Marimo",
     "ontbreekt": "Trūksta šio lapo užrašų knygelės.",
-    "nogNietGedraaid": "Ši užrašų knygelė dar nebuvo paleista, todėl nėra išvesties spausdinti. Atidarykite lapą ir paspauskite Paleisti."
+    "nogNietGedraaid": "Ši užrašų knygelė dar nebuvo paleista, todėl nėra ką spausdinti. Atidarykite lapą ir paspauskite Paleisti."
   },
   "afdruk": {
     "voorblad": {
@@ -479,7 +479,7 @@
       "adviseur": "Konsultantas",
       "verantwoordelijk": "Projekto dalies vadovas",
       "uitvoerend": "Projektuotojas",
-      "normen": "Taikyti standartai",
+      "normen": "Taikomi standartai",
       "documentgegevens": "Dokumento duomenys",
       "eersteDatumVoor": "Pirmosios",
       "eersteDatumSup": "",
@@ -536,8 +536,8 @@
       "soort": "Statinio tipas",
       "gevolgklasse": "Pasekmių klasė",
       "betrouwbaarheidsklasse": "Patikimumo klasė",
-      "levensduurklasse": "Naudojimo laiko kategorija",
-      "levensduur": "Projektinis naudojimo laikas (t)",
+      "levensduurklasse": "Eksploatavimo laiko kategorija",
+      "levensduur": "Projektinis eksploatavimo laikas (t)",
       "supervisie": "Projektavimo priežiūros lygis",
       "inspectie": "Kontrolės lygis"
     },
@@ -622,7 +622,7 @@
   },
   "lokaal": {
     "invullen": "Įveskite, kas galioja vietoje ({{land}}), ir nurodykite šaltinį. Reikšmės neatsisiunčiamos ir iš anksto neužpildomos: jos imamos iš standarto žemėlapio ar lentelės.",
-    "teBevestigen": "Dar nepatvirtinta oficialiame šaltinyje: patikrinkite šį dydį standarte.",
+    "teBevestigen": "Dar nepatvirtinta pagal oficialų šaltinį: patikrinkite šį dydį standarte.",
     "bron": "Šių reikšmių šaltinis",
     "bronVoorbeeld": "pvz., nacionalinis priedas, žemėlapis ar lentelė, data",
     "bronHint": "Rodoma ataskaitoje po šiomis reikšmėmis.",
@@ -639,13 +639,13 @@
     "combinatiesUitleg": "Čia Eurokodai netaikomi ({{land}}): įveskite apkrovų derinius taip, kaip jie užrašyti standarte.",
     "combinatieToevoegen": "Pridėti derinį",
     "formuleVoorbeeld": "pvz., 1.2D + 1.6L",
-    "vervormingen": "Už Nyderlandų ribų šie apribojimai iš anksto neužpildomi: įveskite šioje šalyje galiojančius apribojimus.",
+    "vervormingen": "Už Nyderlandų ribų šie reikalavimai iš anksto neužpildomi: įveskite šioje šalyje galiojančius reikalavimus.",
     "levensduur": "{{jaren}} m.",
     "veiligheidHint": "Čia galiojančio standarto klasė ({{land}}), pavyzdžiui, rizikos ar svarbos kategorija. Tuščia – ataskaitoje nerodoma.",
     "alleenVerwijzing": "Čia ({{land}}) programa turi tik nuorodas į standartus, ir ne viską pavyko patvirtinti. Žr. projekto duomenis."
   },
   "documentExport": {
-    "momentopname": "{{project}} momentinė kopija, laida {{revisie}}, sukurta {{moment}} su Open CalcSheet Studio. Šio dokumento skaičiai, formulės ir patikros neperskaičiuojami: čia atlikti pakeitimai neperskaičiuojami ir negrįžta į skaičiavimą.",
+    "momentopname": "{{project}} momentinė kopija, laida {{revisie}}, sukurta {{moment}} programa Open CalcSheet Studio. Šio dokumento skaičiai, formulės ir patikrinimai neperskaičiuojami: čia atlikti pakeitimai neperskaičiuojami ir negrįžta į skaičiavimą.",
     "voet": "{{project}} · laida {{revisie}} · momentinė kopija {{moment}}",
     "zonderRevisie": "be laidos",
     "pdfNietOpgenomen_one": "Priedas: {{bestand}} ({{count}} puslapis), į šį dokumentą neįtrauktas.",
@@ -685,8 +685,8 @@
   },
   "alsBlad": {
     "maak": "Kaip lapas su skaičiavimo tekstu",
-    "maakUitleg": "Šią dalį paverčia lapu su skaičiavimo tekstu, įvestimi ir rezultatu, kaip modulį. Simboliai tada yra #global bloke ir lieka pasiekiami kiekviename lape. Ataskaita čia rodo to lapo rezultatą. Atšaukimas viską grąžina.",
-    "uitBlad": "Ši dalis paimta iš lapo {{naam}}: skaičiavimo tekstas, kurį galite keisti patys, su simboliais #global bloke. Ataskaita čia rodo to lapo rezultatą.",
+    "maakUitleg": "Šią dalį paverčia lapu su skaičiavimo tekstu, įvestimi ir išvestimi, kaip modulį. Simboliai tada yra #global bloke ir lieka pasiekiami kiekviename lape. Ataskaita čia rodo to lapo išvestį. Anuliavus viskas atkuriama.",
+    "uitBlad": "Ši dalis paimta iš lapo {{naam}}: skaičiavimo tekstas, kurį galite keisti patys, su simboliais #global bloke. Ataskaita čia rodo to lapo išvestį.",
     "open": "Atidaryti lapą",
     "los": "Grįžti į formą",
     "losUitleg": "Ataskaita čia vėl rodo formą. Lapas lieka ir pereina prie skaičiavimų; reikšmės yra lape, ne formoje.",
@@ -695,17 +695,17 @@
   },
   "uitBladen": {
     "keuze": "Sudaryti ataskaitą iš lapų",
-    "uitleg": "Ataskaitos skyriai tada yra projekto medžio lapai ta pačia tvarka, kiekvienas su kodu, įvestimi ir rezultatu. Forma su fiksuotais skyriais išnyksta; jos turinys išsaugomas ir grįžta, jei tai vėl išjungsite.",
-    "uitlegAan_one": "Ataskaitą sudaro projekto medžio lapai: {{count}} lapas yra skyrius arba poskyris, kiti yra A priede. Prie kiekvieno lapo, virš jo rezultato, pasirinkite, kas jis yra ataskaitoje.",
-    "uitlegAan_few": "Ataskaitą sudaro projekto medžio lapai: {{count}} lapai yra skyrius arba poskyris, kiti yra A priede. Prie kiekvieno lapo, virš jo rezultato, pasirinkite, kas jis yra ataskaitoje.",
-    "uitlegAan_many": "Ataskaitą sudaro projekto medžio lapai: {{count}} lapo yra skyrius arba poskyris, kiti yra A priede. Prie kiekvieno lapo, virš jo rezultato, pasirinkite, kas jis yra ataskaitoje.",
-    "uitlegAan_other": "Ataskaitą sudaro projekto medžio lapai: {{count}} lapų yra skyrius arba poskyris, kiti yra A priede. Prie kiekvieno lapo, virš jo rezultato, pasirinkite, kas jis yra ataskaitoje."
+    "uitleg": "Ataskaitos skyriai tada yra projekto medžio lapai ta pačia tvarka, kiekvienas su kodu, įvestimi ir išvestimi. Forma su fiksuotais skyriais išnyksta; jos turinys išsaugomas ir grįžta, jei tai vėl išjungsite.",
+    "uitlegAan_one": "Ataskaitą sudaro projekto medžio lapai: {{count}} lapas yra skyrius arba poskyris, kiti yra A priede. Prie kiekvieno lapo, virš jo išvesties, pasirinkite, kas jis yra ataskaitoje.",
+    "uitlegAan_few": "Ataskaitą sudaro projekto medžio lapai: {{count}} lapai yra skyriai arba poskyriai, kiti yra A priede. Prie kiekvieno lapo, virš jo išvesties, pasirinkite, kas jis yra ataskaitoje.",
+    "uitlegAan_many": "Ataskaitą sudaro projekto medžio lapai: {{count}} lapo yra skyriai arba poskyriai, kiti yra A priede. Prie kiekvieno lapo, virš jo išvesties, pasirinkite, kas jis yra ataskaitoje.",
+    "uitlegAan_other": "Ataskaitą sudaro projekto medžio lapai: {{count}} lapų yra skyriai arba poskyriai, kiti yra A priede. Prie kiekvieno lapo, virš jo išvesties, pasirinkite, kas jis yra ataskaitoje."
   },
   "alsBladen": {
     "knop": "Skyriai kaip lapai",
     "uitleg": "Kiekvieną šios ataskaitos skyrių paverčia lapu, kurio kodas yra tiksliai tai, ką ataskaita rodo dabar.",
     "geenVoorbeeld": "Ataskaitos peržiūra dar neparengta. Palaukite, kol ji bus paruošta dešinėje, ir bandykite dar kartą.",
     "blijvendTitel": "Nuolatinės apkrovos",
-    "voorblad": "Titulinis puslapis"
+    "voorblad": "Titulinis lapas"
   }
 }
