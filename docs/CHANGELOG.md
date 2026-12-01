@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+## v2026.49.1 — 2026-12-01
+
 - Bedrijfsvloer op palen: de pons bij de binnen-, rand- en hoekpaal staat nu in het blad (NEN-EN 1992-1-1 6.4). ρ_l is de bovenwapening gemiddeld over de paalkop plus 3d aan weerszijden, en met deuvelrails toetst het blad ook de ponswapening. De bijleg boven de paal loopt minstens tot voorbij de controleomtrek. Met de controle fysisch niet-lineair staat er per zone de benodigde tegen de gekozen wapening, en de benutting telt met γ_s = 1,15. Op papier drie tot vier pagina's
 - De Litouwse vertaling is nagelezen en verbeterd: de vaktermen volgen de Litouwse uitgaven van de Eurocodes, knoppen en meldingen gebruiken overal dezelfde woorden, en de teksten over de normen per land zeggen hetzelfde als de Nederlandse en Engelse. De gekozen woorden staan in `docs/woordenlijst-lt.md`. Een Litouwse constructeur moet de vertaling nog nalopen
 
