@@ -5,6 +5,7 @@ import { BIJLAGE_A } from "../../rapport/opzet";
 import { inTaal } from "../../rapport/meertalig";
 import { useProjectStore } from "../../store/projectStore";
 import { koppenUitBron } from "../../rapport/uitBladen";
+import { bladSoortVan } from "./bladSoorten";
 
 /**
  * De uitwerking van een blad met de inhoudsopgave erin, als het blad de plek ervoor heeft
@@ -20,7 +21,7 @@ export function useInhoudsopgave(html: string): string {
     if (!exemplaren) return html;
     const t = i18next.getFixedT(taal, "rapport");
     // De ankers van de bladen zoals de afdruk van het project ze zet (PrintDocument.tsx).
-    const regels = inhoudVanBladen(exemplaren, inTaal(BIJLAGE_A, taal), (id) => `blad-${id}`, koppenUitBron);
-    return html.replace(INHOUD_PLEK, inhoudHtml(regels, t("afdruk.inhoud.titel")));
+    const regels = inhoudVanBladen(exemplaren, inTaal(BIJLAGE_A, taal), (id) => `blad-${id}`, koppenUitBron, (b) => !!bladSoortVan(b));
+    return html.replace(INHOUD_PLEK, inhoudHtml(regels, t("afdruk.inhoud.titel"), t("afdruk.inhoud.bijlage")));
   }, [html, exemplaren, taal]);
 }

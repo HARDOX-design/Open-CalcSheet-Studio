@@ -7,6 +7,9 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Rapport uit de bladen: de uitdraai van een project met een Voorblad en de hoofdstukken als bladen is nu gelijk aan die van het rapport waar ze uit zijn gemaakt. De hoofdstukken staan in de opmaak van het rapport, zonder de marges en lijnen van een rekenblad; H5 Belastingen loopt door zoals in het rapport en de invoervelden staan niet meer op papier. Getallen houden de decimalen waarmee ze getypt zijn (0,30 blijft 0,30), en een paragraafnummer of een boutkwaliteit krijgt geen komma
+- Rapport uit de bladen: de inhoudsopgave noemt Bijlage A met alle bladen daarin, ook een PDF-blad, met A.1, A.2 en het paginanummer. De bijlage begint met een eigen vel, en een blad dat al in hoofdstuk 6 staat, komt er niet nog eens in. De uitdraai volgt de taal van het rapport
+
 ## v2026.49.1 — 2026-12-01
 
 - Bedrijfsvloer op palen: de pons bij de binnen-, rand- en hoekpaal staat nu in het blad (NEN-EN 1992-1-1 6.4). ρ_l is de bovenwapening gemiddeld over de paalkop plus 3d aan weerszijden, en met deuvelrails toetst het blad ook de ponswapening. De bijleg boven de paal loopt minstens tot voorbij de controleomtrek. Met de controle fysisch niet-lineair staat er per zone de benodigde tegen de gekozen wapening, en de benutting telt met γ_s = 1,15. Op papier drie tot vier pagina's
