@@ -8,6 +8,7 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 ## Nog niet uitgebracht
 
 - Rapport uit de bladen: de uitdraai van een project met een Voorblad en de hoofdstukken als bladen is nu gelijk aan die van het rapport waar ze uit zijn gemaakt. De hoofdstukken staan in de opmaak van het rapport, zonder de marges en lijnen van een rekenblad; H5 Belastingen loopt door zoals in het rapport en de invoervelden staan niet meer op papier. Getallen houden de decimalen waarmee ze getypt zijn (0,30 blijft 0,30), en een paragraafnummer of een boutkwaliteit krijgt geen komma
+- Het blad Voorblad haalt zijn gegevens uit het project: projectnaam, nummer en opdrachtgever uit de projectgegevens, en titel, adres, kenmerk, fase, constructeurs en revisies uit de documentgegevens van het rapport. Een wijziging of een nieuwe revisie staat meteen op het voorblad, op het scherm en op papier. Het invoerscherm van het blad toont die documentgegevens en de revisies, met de weg naar de projectgegevens. Een Voorblad dat eerder is gemaakt, blijft een kopie: maak het opnieuw
 - Rapport uit de bladen: de inhoudsopgave noemt Bijlage A met alle bladen daarin, ook een PDF-blad, met A.1, A.2 en het paginanummer. De bijlage begint met een eigen vel, en een blad dat al in hoofdstuk 6 staat, komt er niet nog eens in. De uitdraai volgt de taal van het rapport
 
 ## v2026.49.1 — 2026-12-01

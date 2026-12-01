@@ -15,6 +15,8 @@ import { bouwOpzet, bijlagen, bladenInBijlage, inhoudsopgave, inhoudVoorPaneel, 
 import { standaardRapport, normaliseerRapport } from "../packages/desktop/src/rapport/model.ts";
 import { plekVanBlad } from "../packages/desktop/src/rapport/plek.ts";
 import { INHOUD_PLEK, bijlageBladen, heeftEigenVoorblad, ingebedInHoofdstuk, inhoudHtml, inhoudVanBladen } from "../packages/desktop/src/rapport/inhoudVanBladen.ts";
+import { VOORBLAD_PLEK, heeftVoorbladPlek, voorbladInvul, vulVoorblad } from "../packages/desktop/src/rapport/voorbladPlek.ts";
+import { VOORBLAD, hoofdstukkenUitAfdruk } from "../packages/desktop/src/rapport/hoofdstukkenAlsBladen.ts";
 import { NIEUW_VEL, sectiesVanRapportBlad } from "../packages/desktop/src/rapport/rapportBladSecties.ts";
 
 let fouten = 0;
@@ -128,6 +130,32 @@ console.log("\nDe secties van een blad in de opmaak van het rapport");
   gelijk("een canvasblad: de blokken lopen door in één sectie, tot een blok op een nieuw vel",
     canvas, `<section class="rpa-sectie"><h1>Kop</h1><p>een</p></section><section class="rpa-sectie" ${NIEUW_VEL}=""><p>twee</p><p>drie</p></section>`);
   gelijk("zonder blad in de opmaak van het rapport: niets", sectiesVanRapportBlad(["<p>los</p>"], lezer), "");
+}
+
+console.log("\nHet voorblad: een plek die uit de projectgegevens wordt gevuld");
+{
+  const { JSDOM } = await import("jsdom");
+  // Het rapport zoals de afdruk het opmaakt: voorblad, inhoud en één hoofdstuk.
+  const dom = new JSDOM(`<div class="rpa-wortel" style="--rpa-hoofd: #123456">
+    <section class="rpa-sectie rpa-voorblad"><div class="rpa-vlak"><h1 class="rpa-vb-titel">Constructieberekening</h1><p>Voorbeeldproject</p></div></section>
+    <section class="rpa-sectie rpa-inhoud"><div class="rpa-vlak"><h1 class="rpa-h1">Inhoud</h1></div></section>
+    <section class="rpa-sectie"><div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1><p class="rpa-tekst">Algemeen <span></span></p></div></section>
+  </div>`);
+  const [voorblad, h1] = hoofdstukkenUitAfdruk(dom.window.document.querySelector(".rpa-wortel"));
+  meld(voorblad.anker === VOORBLAD && voorblad.bron.includes(`'<section class="rpa-sectie rpa-voorblad">\n'${VOORBLAD_PLEK}\n'</section>`),
+    "het blad Voorblad krijgt de plek, in de sectie van het voorblad", voorblad.bron);
+  meld(!voorblad.bron.includes("Voorbeeldproject") && !voorblad.bron.includes("Constructieberekening"), "en geen kopie van wat het rapport toonde");
+  meld(voorblad.bron.includes(INHOUD_PLEK) && heeftVoorbladPlek(voorblad.bron) && !heeftVoorbladPlek(h1.bron), "met daarna de plek voor de inhoudsopgave; een hoofdstuk heeft geen plek");
+  const sectie = (naam) => `<section class="rpa-sectie rpa-voorblad"><div class="rpa-vlak"><p>${naam}</p></div></section>`;
+  const blad = `<div class="rpa-wortel rpa-in-blad"><section class="rpa-sectie rpa-voorblad">${VOORBLAD_PLEK}</section></div>`;
+  gelijk("de plek gevuld: alleen de inhoud van de sectie", vulVoorblad(blad, sectie("Voorbeeldproject")),
+    '<div class="rpa-wortel rpa-in-blad"><section class="rpa-sectie rpa-voorblad"><div class="rpa-vlak"><p>Voorbeeldproject</p></div></section></div>');
+  meld(vulVoorblad(blad, sectie("Andere naam")).includes("Andere naam"), "een andere projectnaam staat er meteen: het blad zelf houdt alleen de plek");
+  gelijk("een blad zonder plek blijft zoals het is", vulVoorblad("<p>x</p>", sectie("a")), "<p>x</p>");
+  const rapportGegevens = { verantwoordelijk: "A. Voorbeeld", uitvoerend: "B. Voorbeeld" };
+  gelijk("de waarden uit de projectgegevens", voorbladInvul({ project_nummer: "1234", project_naam: "Voorbeeldproject", opdrachtgever: "Opdrachtgever X" }, "Bestandsnaam", rapportGegevens, "Bureau Y"),
+    { adviseur: "Bureau Y", projectnummer: "1234", projectnaam: "Voorbeeldproject", opdrachtgever: "Opdrachtgever X", locatie: "", verantwoordelijk: "A. Voorbeeld", uitvoerend: "B. Voorbeeld" });
+  gelijk("zonder projectnaam in de gegevens: de naam van het project", voorbladInvul({}, "Bestandsnaam", rapportGegevens, "").projectnaam, "Bestandsnaam");
 }
 
 console.log(fouten ? `\n${fouten} fout(en)` : "\nAlles in orde");

@@ -6,6 +6,7 @@ import { inTaal } from "../../rapport/meertalig";
 import { useProjectStore } from "../../store/projectStore";
 import { koppenUitBron } from "../../rapport/uitBladen";
 import { bladSoortVan } from "./bladSoorten";
+import { useVoorbladPlek } from "./VoorbladBlad";
 
 /**
  * De uitwerking van een blad met de inhoudsopgave erin, als het blad de plek ervoor heeft
@@ -13,7 +14,9 @@ import { bladSoortVan } from "./bladSoorten";
  * (rapport/inhoudVanBladen.ts), in de taal van het rapport. Op het scherm (Preview.tsx) en
  * op papier (UitwerkingHtml.tsx) hetzelfde.
  */
-export function useInhoudsopgave(html: string): string {
+export function useInhoudsopgave(bron: string): string {
+  // Het voorblad op zijn plek (VoorbladBlad.tsx), uit de gegevens van het project.
+  const html = useVoorbladPlek(bron);
   const metInhoud = html.includes(INHOUD_PLEK);
   const exemplaren = useProjectStore((s) => (metInhoud ? s.exemplaren : null));
   const taal = useProjectStore((s) => s.rapport.taal);

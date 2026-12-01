@@ -20,6 +20,7 @@ import type { Belastingen, Opbouw } from "./model.ts";
 import { categorie, klasseWaarden } from "./normwaarden.ts";
 import { leesVulling } from "./opbouw.ts";
 import { NIEUW_VEL } from "./rapportBladSecties.ts";
+import { VOORBLAD_PLEK } from "./voorbladPlek.ts";
 
 /** Het hoofdstuk dat een canvasblad wordt. */
 export const CANVAS_HOOFDSTUK = "belastingen";
@@ -259,6 +260,12 @@ export function hoofdstukkenUitAfdruk(wortel: HTMLElement, invoer: RapportInvoer
       // De inhoudsopgave wordt niet overgenomen maar gemaakt uit de bladen (inhoudVanBladen.ts).
       if (sectie.classList.contains("rpa-inhoud")) {
         v.stukken.push({ html: INHOUD_PLEK, hoogte: 0, nieuweSectie: true, klasse: sectie.className });
+        continue;
+      }
+      // Het voorblad zelf ook niet: het blad krijgt een plek die uit de projectgegevens en de
+      // documentgegevens wordt gevuld (voorbladPlek.ts), zodat een wijziging daar doorwerkt.
+      if (sectie.classList.contains("rpa-voorblad")) {
+        v.stukken.push({ html: VOORBLAD_PLEK, hoogte: 0, nieuweSectie: true, klasse: sectie.className });
         continue;
       }
       Array.from(sectie.children).forEach((stuk, i) =>
