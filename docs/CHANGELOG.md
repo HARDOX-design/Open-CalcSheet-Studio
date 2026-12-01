@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- De Litouwse vertaling is nagelezen en verbeterd: de vaktermen volgen de Litouwse uitgaven van de Eurocodes, knoppen en meldingen gebruiken overal dezelfde woorden, en de teksten over de normen per land zeggen hetzelfde als de Nederlandse en Engelse. De gekozen woorden staan in `docs/woordenlijst-lt.md`. Een Litouwse constructeur moet de vertaling nog nalopen
+
 ## v2026.49.0 — 2026-11-30
 
 - RTF-rekenuitvoer als gekoppeld blad houdt zijn uitlijning: kolommen in een vast lettertype, met tabs of met spaties blijven onder elkaar staan, op het scherm, in het afdrukvoorbeeld en in de export naar DOCX en ODT. Een tab wordt spaties tot zijn tabstop, ook rechts, midden en op het decimaalteken, met puntjes als opvulling. Op papier krimpt de letter tot de breedste regel past (tussen 6 en 9 pt); pas boven ongeveer 130 tekens loopt een regel door. Echte tabellen blijven tabellen

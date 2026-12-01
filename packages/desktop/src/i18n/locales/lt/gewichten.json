@@ -11,7 +11,7 @@
   "sluiten": "Uždaryti",
   "annuleren": "Atšaukti",
   "invoegen": "Įterpti",
-  "invoegenUitleg": "Pridėti šį įrašą prie sudėties. Skaičiai nukopijuojami: ataskaita nepasikeis, jei biblioteka vėliau pasikeis.",
+  "invoegenUitleg": "Pridėti šį įrašą į sudėtį. Skaičiai nukopijuojami: ataskaita nepasikeis, jei biblioteka vėliau pasikeis.",
   "invoegenIn": "Įterpiama į: {{doel}}",
   "nietInvoegbaar": "Fasado sudėčiai reikia svorio vienam m². Šis įrašas turi tik tūrinį svorį.",
   "verwijderen": "Pašalinti iš mano bibliotekos",
@@ -44,8 +44,8 @@
     "alleCategorieen": "Visos kategorijos",
     "alleLeveranciers": "Visi tiekėjai",
     "alleRegios": "Visi regionai",
-    "alleHerkomst": "Pateikti ir savi",
-    "meegeleverd": "Pateikti",
+    "alleHerkomst": "Pateikti su programa ir savi",
+    "meegeleverd": "Pateikti su programa",
     "eigen": "Savi"
   },
   "categorie": {
@@ -67,16 +67,16 @@
   },
   "knop": {
     "invoegen": "+ Svorių biblioteka",
-    "laagUitleg": "Rasti svorį svorių bibliotekoje ir pridėti jį prie šios sudėties",
+    "laagUitleg": "Rasti svorį svorių bibliotekoje ir pridėti jį į šią sudėtį",
     "opbouwUitleg": "Rasti svorį svorių bibliotekoje ir pradėti su juo naują sudėtį",
     "openen": "Atidaryti…",
     "openenUitleg": "Atidaryti .weightlibrary failą kaip savo biblioteką",
     "samenvoegen": "Sujungti…",
-    "samenvoegenUitleg": "Pridėti .weightlibrary failo įrašus prie savo bibliotekos",
+    "samenvoegenUitleg": "Pridėti .weightlibrary failo įrašus į savo biblioteką",
     "opslaan": "Išsaugoti kaip…",
     "opslaanUitleg": {
-      "alles": "Išsaugoti pateiktą biblioteką ir savo įrašus viename faile",
-      "meegeleverd": "Išsaugoti pateiktą biblioteką kaip failą",
+      "alles": "Išsaugoti su programa pateiktą biblioteką ir savo įrašus viename faile",
+      "meegeleverd": "Išsaugoti su programa pateiktą biblioteką kaip failą",
       "eigen": "Išsaugoti savo biblioteką kaip failą"
     },
     "regelToevoegen": "Pridėti įrašą…",
@@ -101,7 +101,7 @@
     "bronUrl": "Nuoroda į šaltinį",
     "bronDatum": "Šaltinio data",
     "datumVoorbeeld": "MMMM-MM-DD",
-    "toevoegen": "Pridėti prie mano bibliotekos"
+    "toevoegen": "Pridėti į mano biblioteką"
   },
   "formulierFout": {
     "naam": "Įveskite pavadinimą.",
@@ -144,13 +144,13 @@
     "geenBibliotheek": "Šis failas nėra svorių biblioteka. Niekas nepakeista.",
     "teNieuw": "Šiai bibliotekai reikia naujesnės programos versijos (formatas {{versie}}). Niekas nepakeista.",
     "dubbelId": "Id {{id}} šiame faile pasitaiko du kartus. Niekas nepakeista.",
-    "regel": "Įrašas {{nummer}} {{id}}: {{veld}} trūksta arba yra netinkamas. Niekas nepakeista.",
+    "regel": "Įrašas {{nummer}} {{id}}: {{veld}} – nenurodyta arba netinkama. Niekas nepakeista.",
     "bestand": "Nepavyko perskaityti ar įrašyti failo: {{fout}}"
   },
   "aandacht": {
     "kort": "patikrinti",
     "tegenstrijdig": "p skiriasi nuo d × ρ, kuris duoda {{waarde}} kN/m². Programa naudoja p.",
-    "ordeVanGrootte": "Laukas „{{veld}}“ šiai kategorijai neįprastas. Patikrinkite vienetus (kg ar kN, mm ar m).",
+    "ordeVanGrootte": "Reikšmė „{{veld}}“ šiai kategorijai neįprasta. Patikrinkite vienetą (kg ar kN, mm ar m).",
     "inBestand_one": "{{count}} įrašą reikia patikrinti: žr. žymą sąraše.",
     "inBestand_few": "{{count}} įrašus reikia patikrinti: žr. žymas sąraše.",
     "inBestand_many": "{{count}} įrašo reikia patikrinti: žr. žymas sąraše.",
@@ -166,7 +166,7 @@
     "bewaard_few": "Išsaugoti {{count}} įrašai.",
     "bewaard_many": "Išsaugota {{count}} įrašo.",
     "bewaard_other": "Išsaugota {{count}} įrašų.",
-    "toegevoegd": "Pridėta prie savo bibliotekos: {{naam}}.",
+    "toegevoegd": "Pridėta į jūsų biblioteką: {{naam}}.",
     "ingevoegd": "Įterpta: {{naam}}."
   }
 }
