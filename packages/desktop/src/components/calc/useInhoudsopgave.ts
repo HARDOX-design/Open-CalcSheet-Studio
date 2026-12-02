@@ -7,7 +7,7 @@ import { useProjectStore } from "../../store/projectStore";
 import { koppenUitBron } from "../../rapport/uitBladen";
 import { bladSoortVan } from "./bladSoorten";
 import { useVoorbladPlek } from "./VoorbladBlad";
-import { bladenMetHoofdstukken, useHoofdstukPlekken, useWeergaveInvoer } from "./HoofdstukBlad";
+import { bladenMetHoofdstukken, inBerekeningen, useHoofdstukPlekken, useWeergaveInvoer } from "./HoofdstukBlad";
 
 /**
  * De uitwerking van een blad met de inhoudsopgave erin, als het blad de plek ervoor heeft
@@ -23,6 +23,7 @@ export function useInhoudsopgave(bron: string): string {
   const metInhoud = html.includes(INHOUD_PLEK);
   const exemplaren = useProjectStore((s) => (metInhoud ? s.exemplaren : null));
   const taal = useProjectStore((s) => s.rapport.taal);
+  const rapport = useProjectStore((s) => s.rapport);
   // De koppen van een blad met de plek van een hoofdstuk staan niet in zijn rekentekst.
   const invoer = useWeergaveInvoer(metInhoud);
   return useMemo(() => {
@@ -30,7 +31,7 @@ export function useInhoudsopgave(bron: string): string {
     const t = i18next.getFixedT(taal, "rapport");
     const bladen = invoer ? bladenMetHoofdstukken(exemplaren, invoer) : exemplaren;
     // De ankers van de bladen zoals de afdruk van het project ze zet (PrintDocument.tsx).
-    const regels = inhoudVanBladen(bladen, inTaal(BIJLAGE_A, taal), (id) => `blad-${id}`, koppenUitBron, (b) => !!bladSoortVan(b));
+    const regels = inhoudVanBladen(bladen, inTaal(BIJLAGE_A, taal), (id) => `blad-${id}`, koppenUitBron, (b) => !!bladSoortVan(b), inBerekeningen(rapport, exemplaren));
     return html.replace(INHOUD_PLEK, inhoudHtml(regels, t("afdruk.inhoud.titel"), t("afdruk.inhoud.bijlage")));
-  }, [html, exemplaren, taal, invoer]);
+  }, [html, exemplaren, taal, invoer, rapport]);
 }

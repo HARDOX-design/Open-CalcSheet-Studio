@@ -143,10 +143,13 @@ function Berekening({ blad, w }: { blad: Blad; w: RapportWeergave }) {
       {toelichting.trim() && <Tekst tekst={toelichting} invul={w.invul} subkoppen={w.rapport.opmaak.subkoppen} />}
       {inHoofdstuk && b && soort ? (
         <soort.Afdruk ex={b.ex} maten={MATEN.rapport} />
+      ) : inHoofdstuk && !b ? (
+        // Zonder doorgerekende bladen (de koppen voor de inhoudsopgave): alleen waar de uitwerking komt.
+        <Vlak klasse="print-blad rpa-inline" van={blad.id} />
       ) : inHoofdstuk && b ? (
         // `print-blad` geeft de uitwerking dezelfde compacte opmaak als een
         // los blad; `rpa-inline` haalt de paginasprong van een los blad weg.
-        <Vlak klasse="print-blad rpa-inline">
+        <Vlak klasse="print-blad rpa-inline" van={blad.id}>
           {(isCanvasBlad(b.ex) || heeftEenheden(b.ex.source)) && b.eenheden
             ? <CanvasVellen eenheden={b.eenheden} bladId={b.ex.id} />
             : <UitwerkingHtml html={html} bladId={b.ex.id} />}

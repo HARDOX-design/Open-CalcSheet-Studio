@@ -17,6 +17,7 @@ import { plekVanBlad } from "../packages/desktop/src/rapport/plek.ts";
 import { INHOUD_PLEK, bijlageBladen, heeftEigenVoorblad, ingebedInHoofdstuk, inhoudHtml, inhoudVanBladen } from "../packages/desktop/src/rapport/inhoudVanBladen.ts";
 import { VOORBLAD_PLEK, heeftVoorbladPlek, voorbladInvul, vulVoorblad } from "../packages/desktop/src/rapport/voorbladPlek.ts";
 import { VOORBLAD, hoofdstukkenUitAfdruk } from "../packages/desktop/src/rapport/hoofdstukkenAlsBladen.ts";
+import { BEREKENINGEN, HOOFDSTUKKEN_MET_FORMULIER, UIT_PLEK, UITWERKING_VAN, hoofdstukPlek, vulHoofdstukPlekken } from "../packages/desktop/src/rapport/hoofdstukPlek.ts";
 import { NIEUW_VEL, sectiesVanRapportBlad } from "../packages/desktop/src/rapport/rapportBladSecties.ts";
 
 let fouten = 0;
@@ -112,6 +113,35 @@ console.log("\nEen project met een eigen Voorblad: inhoudsopgave en bijlage A");
   meld(html.includes('<div class="rpa-rij rpa-voor"><span class="rpa-cel rpa-vet"') && html.includes('data-inhoud-doel="bijlage-A"'), "met een lege regel ervoor en een paginanummer");
   meld(inhoudHtml(regels, "Contents", "Appendix").includes('<span class="rpa-cel rpa-vet rpa-rechts" style="grid-column: 1 / span 2">Appendix A</span>'), "een langer woord staat rechts tegen de titel");
   meld(html.includes('style="grid-column: 2 / span 1">2.1</span>'), "een paragraafnummer houdt zijn punt");
+}
+
+console.log("\nH6 Berekeningen met een plek: welke bladen niet nog eens in bijlage A komen");
+{
+  const wortel = (binnen) => `'<div class="rpa-wortel rpa-in-blad">\n${binnen}\n'</div>\n`;
+  const bladen = [
+    { id: "v", naam: "Voorblad", source: wortel(`'<section class="rpa-sectie rpa-inhoud">\n'${INHOUD_PLEK}\n'</section>`) },
+    { id: "h6", naam: "H6 Berekeningen", source: wortel(`'${hoofdstukPlek(BEREKENINGEN)}`) },
+    { id: "ligger", naam: "Ligger", source: "q = 5 kN/m" },
+    { id: "kolom", naam: "Kolom", source: "N = 100 kN" },
+  ];
+  // Volgens het rapport staat de ligger in het hoofdstuk, de kolom in de bijlage.
+  const inH6 = (id) => id === "ligger";
+  meld(HOOFDSTUKKEN_MET_FORMULIER.includes(BEREKENINGEN), "H6 heeft een formulier: zijn blad krijgt een plek");
+  gelijk("de plek: de bladen die volgens het rapport in het hoofdstuk staan", [...ingebedInHoofdstuk(bladen, inH6)], ["ligger"]);
+  gelijk("zonder die keuze: geen", [...ingebedInHoofdstuk(bladen)], []);
+  gelijk("bijlage A: de kolom", bijlageBladen(bladen, () => false, inH6).map((b) => [b.nummer, b.blad.id]), [["A.1", "kolom"]]);
+  // Gevuld: elk blad heeft een paragraaf, alleen de ligger zijn uitwerking.
+  const stukken = [
+    { sleutel: "berekeningen", nieuwePagina: true, html: '<div class="rpa-vlak" data-stuk="berekeningen"><h1 class="rpa-h1" data-inhoud="berekeningen">6 Berekeningen</h1></div>' },
+    { sleutel: "ligger", nieuwePagina: false, html: `<div class="rpa-vlak" data-stuk="ligger"><h2 class="rpa-hb" data-inhoud="ligger">6.1 Ligger</h2><div class="rpa-vlak print-blad rpa-inline" ${UITWERKING_VAN}="ligger"><p>q = 5</p></div></div>` },
+    { sleutel: "kolom", nieuwePagina: false, html: '<div class="rpa-vlak" data-stuk="kolom"><h2 class="rpa-hb" data-inhoud="kolom">6.2 Kolom</h2><p class="rpa-tekst">Zie bijlage A.1</p></div>' },
+  ];
+  const gevuld = bladen.map((b) => (b.id === "h6" ? { ...b, source: vulHoofdstukPlekken(b.source, (a) => (a === BEREKENINGEN ? stukken : undefined)) } : b));
+  meld(gevuld[1].source.includes(`${UIT_PLEK}="${BEREKENINGEN}"`), "gevuld draagt elke sectie het hoofdstuk");
+  gelijk("gevuld: alleen het blad met zijn uitwerking erin, niet het blad dat naar de bijlage wijst", [...ingebedInHoofdstuk(gevuld)], ["ligger"]);
+  gelijk("de inhoudsopgave van het gevulde blad: de paragrafen, en de kolom in de bijlage",
+    inhoudVanBladen(gevuld, "Uitwerking", (id) => `blad-${id}`, () => [], () => false, inH6).map((r) => `${r.nummer} ${r.titel}`),
+    ["6 Berekeningen", "6.1 Ligger", "6.2 Kolom", "A Uitwerking", "A.1 Kolom"]);
 }
 
 console.log("\nDe secties van een blad in de opmaak van het rapport");

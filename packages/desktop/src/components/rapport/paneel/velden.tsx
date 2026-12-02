@@ -85,7 +85,9 @@ export function OpzetBron({ children }: { children: ReactNode }) {
         loop(k.kinderen);
       }
     };
-    loop(bouwOpzet(rapport, exemplaren.map(bladVoorOpzet)));
+    // Een blad in de opmaak van het rapport (Voorblad, H1 … H6) is geen berekening: het telt
+    // niet mee in Berekeningen en bijlage A, net als op papier (useRapportWeergave.ts).
+    loop(bouwOpzet(rapport, exemplaren.filter((ex) => !ex.source?.includes("rpa-in-blad")).map(bladVoorOpzet)));
     return {
       nummer: (id) => nummers.get(id) ?? "",
       valtWeg: (id) => !nummers.has(id),

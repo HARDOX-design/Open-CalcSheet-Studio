@@ -1,16 +1,23 @@
 import { useEffect, useMemo } from "react";
 import { renderToString } from "react-dom/server";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
+import type { ReactNode } from "react";
 import {
-  alsPlekBlad, alsPlekCanvas, blokkenVan, heeftHoofdstukPlek, hoofdstukMetFormulier, vulHoofdstukPlekken, zelfdeBlokken, zelfdeInhoud,
-  type PlekStuk,
+  alsPlekBlad, alsPlekCanvas, BEREKENINGEN, blokkenVan, heeftHoofdstukPlek, hoofdstukMetFormulier, vulHoofdstukPlekken, zelfdeBlokken,
+  zelfdeInhoud, type PlekStuk,
 } from "../../rapport/hoofdstukPlek";
+import { staatInHoofdstuk } from "../../rapport/opzet";
+import { projectScope } from "../../store/projectGegevens";
+import { evalOptiesVan } from "../../store/projectEenheden";
+import { metToetsingen, toetsVersie } from "../../rekenen/toetsCache";
+import { rekenBladDoor, type DoorgerekendBlad } from "./bladDoorrekenen";
+import { bladVoorOpzet } from "./bladSoorten";
 import { heeftEenheden } from "../../store/canvasBlad";
 import { invoerVan, verwachteInvoer } from "../../rapport/hoofdstukkenAlsBladen";
 import type { Rapport } from "../../rapport/model";
 import { stukkenPerHoofdstuk } from "../rapport/afdruk/Knopen";
 import { VasteEenheden } from "../rapport/afdruk/raster";
-import { useRapportBureau, weergaveZonderBladen, type WeergaveInvoer } from "../rapport/afdruk/useRapportWeergave";
+import { useRapportBureau, weergaveZonderBladen, type RapportWeergave, type WeergaveInvoer } from "../rapport/afdruk/useRapportWeergave";
 import { useBeeldEenheden } from "./useBeeldEenheden";
 
 /**
@@ -28,24 +35,92 @@ function zelfde(a: WeergaveInvoer, b: WeergaveInvoer): boolean {
     && a.exemplaren === b.exemplaren && a.bureau === b.bureau && a.eenheden === b.eenheden;
 }
 
-/** De stukken van elk hoofdstuk als html, op het anker van het hoofdstuk. */
+/** De stukken van een hoofdstuk als html (Knopen.tsx, stukkenPerHoofdstuk). */
+function alsHtml(w: RapportWeergave, stukken: readonly { sleutel: string; nieuwePagina: boolean; inhoud: ReactNode }[]): PlekStuk[] {
+  return stukken.map((s) => ({
+    sleutel: s.sleutel,
+    nieuwePagina: s.nieuwePagina,
+    // Buiten de app om leest een haak op de store de beginstand: het stelsel gaat mee.
+    // Tussen twee stukken tekst die los van elkaar staan ("[" en "kN/m") zet renderToString een
+    // commentaar; renderToStaticMarkup voegt ze samen. Een lege span houdt ze los zoals in het
+    // rapport (hoofdstukkenAlsBladen.ts, metNaden); anders schuift een woord een fractie op.
+    html: renderToString(<VasteEenheden.Provider value={w.eenheden}>{s.inhoud}</VasteEenheden.Provider>).replace(/<!-- -->/g, "<span></span>"),
+  }));
+}
+
+/**
+ * De stukken van elk hoofdstuk als html, op het anker van het hoofdstuk. Hoofdstuk
+ * Berekeningen zonder de uitwerking en de uitkomst van de bladen: genoeg voor zijn koppen
+ * (de inhoudsopgave). Met de bladen doorgerekend: berekeningenHtml.
+ */
 export function hoofdstukStukkenHtml(invoer: WeergaveInvoer): Map<string, PlekStuk[]> {
   if (laatst && zelfde(laatst.invoer, invoer)) return laatst.stukken;
   const w = weergaveZonderBladen(invoer);
   const uit = new Map<string, PlekStuk[]>();
-  for (const [anker, stukken] of stukkenPerHoofdstuk(w)) {
-    uit.set(anker, stukken.map((s) => ({
-      sleutel: s.sleutel,
-      nieuwePagina: s.nieuwePagina,
-      // Buiten de app om leest een haak op de store de beginstand: het stelsel gaat mee.
-      // Tussen twee stukken tekst die los van elkaar staan ("[" en "kN/m") zet renderToString een
-      // commentaar; renderToStaticMarkup voegt ze samen. Een lege span houdt ze los zoals in het
-      // rapport (hoofdstukkenAlsBladen.ts, metNaden); anders schuift een woord een fractie op.
-      html: renderToString(<VasteEenheden.Provider value={w.eenheden}>{s.inhoud}</VasteEenheden.Provider>).replace(/<!-- -->/g, "<span></span>"),
-    })));
-  }
+  for (const [anker, stukken] of stukkenPerHoofdstuk(w)) uit.set(anker, alsHtml(w, stukken));
   laatst = { invoer, stukken: uit };
   return uit;
+}
+
+/**
+ * Per blad de laatste doorrekening, met waar ze van uitging. Een blad dat niet veranderde, in
+ * een project dat niet veranderde, rekent niet opnieuw (zoals PrintDocument.tsx). Een blad
+ * dat een waarde uit een ander blad leest (#1.R_paal), rekent opnieuw als een ander blad
+ * verandert.
+ */
+const doorgerekend = new WeakMap<object, { alle: readonly unknown[]; gegevens: unknown; taal: string; toetsV: number; blad: DoorgerekendBlad }>();
+const LEEST_ANDER_BLAD = /#\d+\./;
+
+let laatstH6: { invoer: WeergaveInvoer; toetsV: number; stukken: PlekStuk[] } | null = null;
+
+/**
+ * Hoofdstuk Berekeningen (H6) met de bladen doorgerekend: per blad de uitkomst, de
+ * toelichting en, als het blad in het hoofdstuk staat, zijn uitwerking. Zoals het rapport
+ * het toont (Knopen.tsx), in de taal van het rapport. Alleen als een blad dit hoofdstuk op
+ * zijn plek heeft: het rekent alle bladen door.
+ */
+export function berekeningenHtml(invoer: WeergaveInvoer): PlekStuk[] {
+  const toetsV = toetsVersie();
+  if (laatstH6 && laatstH6.toetsV === toetsV && zelfde(laatstH6.invoer, invoer)) return laatstH6.stukken;
+  const { exemplaren, gegevens, rapport } = invoer;
+  const { taal } = rapport;
+  const scope = projectScope(gegevens);
+  // In het eenhedenstelsel van het project; een @toets-blok zonder antwoord staat er als niet getoetst.
+  const evalOpties = metToetsingen(evalOptiesVan(gegevens), "lezen", taal);
+  // Een blad in de opmaak van het rapport (Voorblad, H1 ... H6) is geen berekening.
+  const bladen = exemplaren.filter((ex) => !ex.source?.includes("rpa-in-blad")).map((ex) => {
+    const vorig = doorgerekend.get(ex);
+    const andere = LEEST_ANDER_BLAD.test(ex.source ?? "");
+    if (vorig && vorig.gegevens === gegevens && vorig.taal === taal && vorig.toetsV === toetsV && (!andere || vorig.alle === exemplaren)) {
+      return { ex, ...vorig.blad };
+    }
+    const blad = rekenBladDoor(ex, scope, taal, evalOpties, exemplaren);
+    doorgerekend.set(ex, { alle: exemplaren, gegevens, taal, toetsV, blad });
+    return { ex, ...blad };
+  });
+  const w = { ...weergaveZonderBladen(invoer), bladen };
+  const stukken = alsHtml(w, stukkenPerHoofdstuk(w).get(BEREKENINGEN) ?? []);
+  laatstH6 = { invoer, toetsV, stukken };
+  return stukken;
+}
+
+/**
+ * De stukken van een hoofdstuk voor een plek: H6 met de bladen doorgerekend, de andere uit de
+ * gegevens van het rapport.
+ */
+function stukkenVoorPlek(invoer: WeergaveInvoer): (anker: string) => PlekStuk[] | undefined {
+  return (anker) => (anker === BEREKENINGEN ? berekeningenHtml(invoer) : hoofdstukStukkenHtml(invoer).get(anker));
+}
+
+/**
+ * Staat de uitwerking van dit blad volgens het rapport in hoofdstuk Berekeningen? Dan staat hij
+ * in het blad van H6 en niet nog eens in bijlage A (inhoudVanBladen.ts, ingebedInHoofdstuk).
+ */
+export function inBerekeningen(rapport: Rapport, exemplaren: readonly Exemplaar[]): (id: string) => boolean {
+  return (id) => {
+    const ex = exemplaren.find((e) => e.id === id);
+    return !!ex && staatInHoofdstuk(rapport, bladVoorOpzet(ex));
+  };
 }
 
 /** De stand van het project voor de hoofdstukken; null zolang `nodig` onwaar is. */
@@ -80,10 +155,9 @@ export function useHoofdstukPlekken(html: string): string {
   const invoer = useWeergaveInvoer(metPlek);
   return useMemo(() => {
     if (!invoer) return html;
-    const stukken = hoofdstukStukkenHtml(invoer);
     // Wat de blokken van alle canvasbladen samen tonen: een blok wordt op het scherm los getekend.
     const blokken = blokkenVan(invoer.exemplaren.map((e) => e.source));
-    return vulHoofdstukPlekken(html, (a) => stukken.get(a), blokken);
+    return vulHoofdstukPlekken(html, stukkenVoorPlek(invoer), blokken);
   }, [html, invoer]);
 }
 
