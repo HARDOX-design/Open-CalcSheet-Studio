@@ -706,6 +706,7 @@
     "uitleg": "Kiekvieną šios ataskaitos skyrių paverčia lapu, kurio kodas yra tiksliai tai, ką ataskaita rodo dabar.",
     "geenVoorbeeld": "Ataskaitos peržiūra dar neparengta. Palaukite, kol ji bus paruošta dešinėje, ir bandykite dar kartą.",
     "blijvendTitel": "Nuolatinės apkrovos",
-    "voorblad": "Titulinis lapas"
+    "voorblad": "Titulinis lapas",
+    "voorbladIntro": "Tituliniame lape rodomi projekto duomenys ir toliau pateikti dokumento duomenys bei pakeitimai. Pakeitimas iš karto matomas tituliniame lape."
   }
 }

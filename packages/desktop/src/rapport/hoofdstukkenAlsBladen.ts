@@ -19,6 +19,8 @@ import { INHOUD_PLEK } from "./inhoudVanBladen.ts";
 import type { Belastingen, Opbouw } from "./model.ts";
 import { categorie, klasseWaarden } from "./normwaarden.ts";
 import { leesVulling } from "./opbouw.ts";
+import { NIEUW_VEL } from "./rapportBladSecties.ts";
+import { VOORBLAD_PLEK } from "./voorbladPlek.ts";
 
 /** Het hoofdstuk dat een canvasblad wordt. */
 export const CANVAS_HOOFDSTUK = "belastingen";
@@ -176,7 +178,16 @@ function rekenregels(anker: string, invoer: RapportInvoer): string[] {
  */
 function metRekenwaarden(html: string, bekend: ReadonlySet<string>): string {
   return html.replace(/<span data-reken="([^"]+)"(?: data-format="([^"]*)")?>([^<]*)<\/span>/g, (_heel, naam: string, format: string | undefined, tekst: string) =>
-    bekend.has(naam) ? `'${naam}${format ? `:${format}` : ""}'` : tekst);
+    bekend.has(naam) ? `'${naam}${format || zoalsGetoond(tekst) ? `:${format || zoalsGetoond(tekst)}` : ""}'` : tekst);
+}
+
+/**
+ * De opmaak van een getal zonder eigen opmaak: met de decimalen waarmee het in het rapport
+ * staat. Wat als "0,30" is getypt, staat zo ook in het blad, en niet als 0,3.
+ */
+function zoalsGetoond(tekst: string): string {
+  const m = tekst.trim().match(/^-?\d+(?:[.,](\d+))?$/);
+  return m ? `F${m[1]?.length ?? 0}` : "";
 }
 
 /** De namen die de rekenregels uitrekenen, en wat de projectgegevens al geven. */
@@ -193,6 +204,21 @@ function namenVan(regels: readonly string[]): Set<string> {
 function regel(html: string, bekend: ReadonlySet<string> = new Set()): string {
   const tekst = html.replace(/\s*\n\s*/g, " ").replace(/'/g, "&#39;").replace(/\$/g, "&#36;");
   return "'" + metRekenwaarden(tekst, bekend);
+}
+
+/**
+ * De HTML van een stuk, met een lege `span` tussen twee stukken tekst die in het rapport los
+ * van elkaar staan ("Algemeen" en " q" voor een index). Als HTML zouden ze één stuk tekst
+ * worden, en dat meet de browser een fractie van een punt anders: dan staat een woord op
+ * papier net niet op dezelfde plek als in het rapport.
+ */
+function metNaden(stuk: Element): string {
+  const kopie = stuk.cloneNode(true) as Element;
+  const loper = kopie.ownerDocument.createTreeWalker(kopie, 4 /* NodeFilter.SHOW_TEXT */);
+  const naden: Node[] = [];
+  for (let n = loper.nextNode(); n; n = loper.nextNode()) if (n.nextSibling?.nodeType === 3) naden.push(n);
+  for (const n of naden) n.parentNode?.insertBefore(kopie.ownerDocument.createElement("span"), n.nextSibling);
+  return kopie.outerHTML;
 }
 
 /** Begint met dit stuk een hoofdstuk? Dan zijn kop: een h1 met een anker voor de inhoud. */
@@ -236,8 +262,14 @@ export function hoofdstukkenUitAfdruk(wortel: HTMLElement, invoer: RapportInvoer
         v.stukken.push({ html: INHOUD_PLEK, hoogte: 0, nieuweSectie: true, klasse: sectie.className });
         continue;
       }
+      // Het voorblad zelf ook niet: het blad krijgt een plek die uit de projectgegevens en de
+      // documentgegevens wordt gevuld (voorbladPlek.ts), zodat een wijziging daar doorwerkt.
+      if (sectie.classList.contains("rpa-voorblad")) {
+        v.stukken.push({ html: VOORBLAD_PLEK, hoogte: 0, nieuweSectie: true, klasse: sectie.className });
+        continue;
+      }
       Array.from(sectie.children).forEach((stuk, i) =>
-        v!.stukken.push({ html: stuk.outerHTML, hoogte: (stuk as HTMLElement).offsetHeight * MM, nieuweSectie: i === 0, klasse: sectie.className }));
+        v!.stukken.push({ html: metNaden(stuk), hoogte: (stuk as HTMLElement).offsetHeight * MM, nieuweSectie: i === 0, klasse: sectie.className }));
       continue;
     }
     let eerste = true;
@@ -251,7 +283,7 @@ export function hoofdstukkenUitAfdruk(wortel: HTMLElement, invoer: RapportInvoer
       }
       const h = hoofdstukken[hoofdstukken.length - 1];
       if (!h) continue;
-      h.stukken.push({ html: stuk.outerHTML, hoogte: (stuk as HTMLElement).offsetHeight * MM, nieuweSectie: eerste });
+      h.stukken.push({ html: metNaden(stuk), hoogte: (stuk as HTMLElement).offsetHeight * MM, nieuweSectie: eerste });
       eerste = false;
     }
   }
@@ -263,7 +295,9 @@ export function hoofdstukkenUitAfdruk(wortel: HTMLElement, invoer: RapportInvoer
       // rekenregels staan in de eerste: die rekent als eerste, en de rest ziet ze.
       const eenheden: Eenheid[] = stukken.map((s, i) => ({
         id: `h${i + 1}`, x: 0, y: 0,
-        tekst: [open, regel('<section class="rpa-sectie">'), regel(s.html, bekend), regel("</section>"), sluit].join("\n"),
+        // Een stuk dat in het rapport op een nieuw vel begint (WANDEN), doet dat hier ook
+        // (rapportBladSecties.ts).
+        tekst: [open, regel(`<section class="rpa-sectie"${s.nieuweSectie && i > 0 ? ` ${NIEUW_VEL}` : ""}>`), regel(s.html, bekend), regel("</section>"), sluit].join("\n"),
       }));
       const hoogte = new Map(eenheden.map((e, i) => [e.id, stukken[i].hoogte]));
       const gestapeld = stapelOnderElkaar(eenheden, (e) => hoogte.get(e.id));

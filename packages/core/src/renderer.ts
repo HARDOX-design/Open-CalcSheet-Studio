@@ -296,7 +296,8 @@ function maakHtml(nodes: EvaluatedNode[]): string {
     // zonder alinea eromheen. Zo kan een blad de opmaak van het rapport precies overnemen.
     if (node.type === 'text' && node.html && !node.inline && BLOKREGEL_RE.test(node.text)) {
       open = [];
-      parts.push(node.text);
+      // Een ingevuld getal staat ook hier in een `calc-waarde`, voor het decimaalteken op papier.
+      parts.push(metWaarden(node));
       continue;
     }
     if (node.type === 'text' && node.html && !node.inline) {
@@ -367,7 +368,8 @@ function renderNode(node: EvaluatedNode): string {
       }
       // prose lines (`'…`) come through with `html: true` and may contain
       // inline tags like <i>, <b>, <hr/>, <sub>. Pass them through unescaped.
-      if (node.html && BLOKREGEL_RE.test(node.text)) return node.text;
+      // Ook daar staat een ingevuld getal in een `calc-waarde`, voor het decimaalteken op papier.
+      if (node.html && BLOKREGEL_RE.test(node.text)) return metWaarden(node);
       return node.html
         ? `<p class="calc-text">${metWaarden(node)}</p>`
         : `<p class="calc-text">${escapeHtml(node.text)}</p>`;

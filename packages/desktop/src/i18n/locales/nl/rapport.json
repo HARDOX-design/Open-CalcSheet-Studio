@@ -694,6 +694,7 @@
     "uitleg": "Maakt van elk hoofdstuk van dit rapport een blad, met als code precies wat het rapport nu toont.",
     "geenVoorbeeld": "Het voorbeeld van het rapport is nog niet opgemaakt. Wacht tot het rechts klaar is en probeer het opnieuw.",
     "blijvendTitel": "Blijvende belastingen",
-    "voorblad": "Voorblad"
+    "voorblad": "Voorblad",
+    "voorbladIntro": "Wat op het voorblad staat, komt uit de projectgegevens en uit de documentgegevens en revisies hieronder. Een wijziging staat meteen op het voorblad."
   }
 }

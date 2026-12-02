@@ -16,6 +16,12 @@ import "katex/dist/katex.min.css";
 import "./JupyterBlad.css";
 import { MATEN, type Maten } from "./paginering";
 import { UitwerkingHtml } from "./UitwerkingHtml";
+import { metDecimaalKomma, taalMetKomma } from "@ifc-calc/core";
+import { useMemo } from "react";
+import { useAfdrukTaal } from "./afdrukTaal";
+import { useInhoudsopgave } from "./useInhoudsopgave";
+import { schoonUitwerking } from "./uitwerkingOpschonen";
+import { RAPPORTBLAD_SCHEIDING, sectiesVanRapportBlad } from "../../rapport/rapportBladSecties";
 import VariantenAfdruk from "./varianten/VariantenAfdruk";
 import { BladNormenRegel, NbKeuzesTabel } from "./BladNormen";
 import { ControleKop } from "./ControlePaneel";
@@ -72,6 +78,26 @@ export function CanvasVellen({ eenheden, bladId }: { eenheden: CanvasUitwerking[
       ))}
     </div>
   );
+}
+
+/**
+ * Een blad in de opmaak van het rapport (Voorblad, H1 … H6) op papier: zijn secties staan
+ * rechtstreeks in een wortel van het rapport, net als in het rapport zelf
+ * (RapportAfdruk.tsx). Zo gelden dezelfde opmaak en dezelfde verdeling over de vellen: elke
+ * sectie begint op een nieuw vel. De wikkels van een rekenblad (`.ifc-calc`) vervallen; die
+ * zouden de koppen en de marges van de rekenkern meebrengen.
+ */
+function RapportBladAfdruk({ htmls, anker }: { htmls: string[]; anker?: string }) {
+  const komma = taalMetKomma(useAfdrukTaal());
+  // Alleen de getallen die het blad uitrekent krijgen het decimaalteken van de taal: de tekst
+  // staat al zoals het rapport hem schreef. Vóór de inhoudsopgave, die er daarna in komt.
+  const bron = useMemo(() => htmls.map((h) => (komma ? metDecimaalKomma(h, { alleenWaarden: true }) : h)).join(RAPPORTBLAD_SCHEIDING), [htmls, komma]);
+  const metOpgave = useInhoudsopgave(bron);
+  const inhoud = useMemo(
+    () => ({ __html: sectiesVanRapportBlad(metOpgave.split(RAPPORTBLAD_SCHEIDING).map(schoonUitwerking)) }),
+    [metOpgave],
+  );
+  return <div className="rpa-wortel rpa-blad-wortel" data-inhoud={anker} dangerouslySetInnerHTML={inhoud} />;
 }
 
 /** Het oordeel als klein label: groen, rood of neutraal. */
@@ -146,9 +172,16 @@ export function PrintBlad({ ex, html, nummer, resultaat, projectregel, titelInKo
   // kopmarges) zou de opmaak van het rapport overschrijven.
   const canvas = (isCanvasBlad(ex) || heeftEenheden(ex.source)) && !!eenheden;
   if (canvas ? eenheden!.some((e) => e.html.includes("rpa-in-blad")) : html.includes("rpa-in-blad")) {
+    // Een canvasblad waarvan de blokken nog onder elkaar staan (H5), loopt door zoals het
+    // hoofdstuk in het rapport. Staat er een blok naast een ander, dan gelden de plekken.
+    const delen = canvas ? eenheden!.filter((e) => e.html.includes("rpa-in-blad")) : [];
+    if (!canvas || delen.every((e) => e.x === 0)) {
+      const htmls = canvas ? [...delen].sort((a, b) => a.y - b.y).map((e) => e.html) : [html];
+      return <RapportBladAfdruk htmls={htmls} anker={anker} />;
+    }
     return (
       <section className="rpa-blad" data-inhoud={anker}>
-        {canvas ? <CanvasVellen eenheden={eenheden!} bladId={ex.id} /> : <UitwerkingHtml html={html} bladId={ex.id} />}
+        <CanvasVellen eenheden={eenheden!} bladId={ex.id} />
       </section>
     );
   }

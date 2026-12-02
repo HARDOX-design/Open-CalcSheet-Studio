@@ -694,6 +694,7 @@
     "uitleg": "Turns each chapter of this report into a sheet whose code is exactly what the report shows now.",
     "geenVoorbeeld": "The report preview is not ready yet. Wait until it is done on the right and try again.",
     "blijvendTitel": "Permanent loads",
-    "voorblad": "Cover page"
+    "voorblad": "Cover page",
+    "voorbladIntro": "The cover shows the project details and the document details and revisions below. A change appears on the cover at once."
   }
 }

@@ -7,6 +7,7 @@
  *
  * Puur en zonder React: de controlescripts laden dit bestand.
  */
+import { tekstBreedte } from "./materialen.ts";
 import { bijlageBladAnker } from "./opzet.ts";
 
 export const INHOUD_PLEK = '<div data-inhoudsopgave></div>';
@@ -17,6 +18,39 @@ export interface InhoudRegel {
   anker: string;
   /** 1 hoofdstuk, 2 paragraaf of blad, 3 kop in een blad. */
   niveau: 1 | 2 | 3;
+  /** De kop van een bijlage: het nummer is de letter, en in de inhoudsopgave staat "Bijlage A". */
+  bijlage?: true;
+}
+
+/** Een blad in de opmaak van het rapport (Voorblad, H1 … H6: hoofdstukkenAlsBladen.ts). */
+export const isRapportBlad = (bron: string | undefined) => !!bron && bron.includes("rpa-in-blad");
+
+/** Heeft het project een eigen Voorblad-blad? Dan is het project zelf het rapport. */
+export const heeftEigenVoorblad = (bladen: readonly { source?: string }[]) =>
+  bladen.some((b) => (b.source ?? "").includes(INHOUD_PLEK));
+
+/**
+ * De bladen waarvan de uitwerking al in een hoofdstukblad staat (een paragraaf van H6, met
+ * het blad als anker): die komen niet nog eens in bijlage A.
+ */
+export function ingebedInHoofdstuk(bladen: readonly { id: string; source?: string }[]): Set<string> {
+  const rapport = bladen.filter((b) => isRapportBlad(b.source)).map((b) => b.source ?? "");
+  return new Set(bladen.filter((b) => !isRapportBlad(b.source) && rapport.some((r) => r.includes(`data-inhoud="${b.id}"`))).map((b) => b.id));
+}
+
+/**
+ * De bladen van bijlage A in een project met een eigen Voorblad: alles wat geen blad in de
+ * opmaak van het rapport is en niet al in een hoofdstuk staat, met zijn nummer (A.1, A.2, …).
+ * Een leeg rekenblad telt niet mee; een blad van een eigen soort (een PDF, een werkmap) wel.
+ */
+export function bijlageBladen<B extends { id: string; source?: string; templateId?: string }>(
+  bladen: readonly B[],
+  eigenSoort: (b: B) => boolean = () => false,
+): { blad: B; nummer: string }[] {
+  const ingebed = ingebedInHoofdstuk(bladen);
+  return bladen
+    .filter((b) => !isRapportBlad(b.source) && !ingebed.has(b.id) && ((b.source ?? "").trim() !== "" || eigenSoort(b)))
+    .map((blad, i) => ({ blad, nummer: `A.${i + 1}` }));
 }
 
 /** Een kop in de opmaak van het rapport: hoofdstuk (h1), paragraaf (h2) of een blad in hoofdstuk 6 (rpa-hb). */
@@ -32,46 +66,56 @@ const lees = (s: string) => s.replace(/&#39;/g, "'").replace(/&#36;/g, "$").repl
  * De regels van de inhoudsopgave: de koppen van de bladen met de opmaak van het rapport, in
  * de volgorde van de projectboom, en de andere rekenbladen als bijlage A.1, A.2, …
  */
-export function inhoudVanBladen(
-  bladen: readonly { id: string; naam: string; source?: string }[],
+export function inhoudVanBladen<B extends { id: string; naam: string; source?: string; templateId?: string }>(
+  bladen: readonly B[],
   bijlageTitel: string,
   /** Het anker van een blad in de afdruk; standaard dat van een blad in bijlage A van het rapport. */
   bladAnker: (id: string) => string = bijlageBladAnker,
   /** De koppen van het eerste niveau in de rekentekst van een blad (uitBladen.ts, koppenUitBron). */
   koppenVan: (bron: string) => readonly string[] = () => [],
+  /** Is dit een blad van een eigen soort (een PDF, een werkmap)? Dat heeft geen rekentekst. */
+  eigenSoort: (b: B) => boolean = () => false,
 ): InhoudRegel[] {
   const uit: InhoudRegel[] = [];
-  const bijlage: InhoudRegel[] = [];
   for (const b of bladen) {
     const bron = b.source ?? "";
     if (bron.includes("data-inhoudsopgave")) continue;
-    const koppen = [...bron.matchAll(KOP_RE)];
-    if (koppen.length) {
-      for (const [, niveau, anker, tekst] of koppen) {
-        const t = lees(tekst).trim();
-        const m = t.match(/^(\d+(?:\.\d+)*)\s+(.*)$/);
-        uit.push({ nummer: m ? m[1] : "", titel: m ? m[2] : t, anker, niveau: niveau === "1" ? 1 : 2 });
-      }
-    } else if (bron.trim()) {
-      const eigen = bijlage.filter((r) => r.nummer).length + 1;
-      bijlage.push({ nummer: `A.${eigen}`, titel: b.naam, anker: bladAnker(b.id), niveau: 2 });
-      // De koppen in het blad zelf, zonder nummer, onder de naam van het blad.
-      for (const kop of koppenVan(bron)) bijlage.push({ nummer: "", titel: kop, anker: bladAnker(b.id), niveau: 3 });
+    for (const [, niveau, anker, tekst] of bron.matchAll(KOP_RE)) {
+      const t = lees(tekst).trim();
+      const m = t.match(/^(\d+(?:\.\d+)*)\s+(.*)$/);
+      uit.push({ nummer: m ? m[1] : "", titel: m ? m[2] : t, anker, niveau: niveau === "1" ? 1 : 2 });
     }
   }
-  if (bijlage.length) uit.push({ nummer: "A", titel: bijlageTitel, anker: "bijlage-A", niveau: 1 }, ...bijlage);
+  const bijlage = bijlageBladen(bladen, eigenSoort);
+  if (bijlage.length) uit.push({ nummer: "A", titel: bijlageTitel, anker: BIJLAGE_ANKER, niveau: 1, bijlage: true });
+  for (const { blad, nummer } of bijlage) {
+    uit.push({ nummer, titel: blad.naam, anker: bladAnker(blad.id), niveau: 2 });
+    // De koppen in het blad zelf, zonder nummer, onder de naam van het blad.
+    for (const kop of koppenVan(blad.source ?? "")) uit.push({ nummer: "", titel: kop, anker: bladAnker(blad.id), niveau: 3 });
+  }
   return uit;
 }
 
+/** Het anker van de kop van bijlage A (opzet.ts, bijlageAnker). */
+export const BIJLAGE_ANKER = "bijlage-A";
+
 /** De inhoudsopgave als HTML in de opmaak van het rapport (Inhoud.tsx, raster.tsx). */
-export function inhoudHtml(regels: readonly InhoudRegel[], titel: string): string {
+export function inhoudHtml(regels: readonly InhoudRegel[], titel: string, bijlageWoord = "Bijlage"): string {
   const cel = (k: number, n: number, inhoud: string, klasse = "") =>
     `<span class="rpa-cel${klasse ? ` ${klasse}` : ""}" style="grid-column: ${k} / span ${n}">${inhoud}</span>`;
+  const pagina = (anker: string) => cel(10, 1, `<span data-inhoud-doel="${ontsnap(anker)}"></span>`, "rpa-io-pagina");
   const rijen = regels.map((r, i) => {
+    // De kop van een bijlage: "Bijlage A" vet in de kolom van de nummers, zoals in het rapport
+    // (Inhoud.tsx). Een langer woord ("Appendix A") staat rechts tegen de titel, over de kolom ervoor.
+    if (r.bijlage) {
+      const label = `${bijlageWoord} ${r.nummer}`;
+      const nummer = tekstBreedte(label) * 1.08 * 10 <= 51 ? cel(2, 1, ontsnap(label), "rpa-vet") : cel(1, 2, ontsnap(label), "rpa-vet rpa-rechts");
+      return `<div class="rpa-rij rpa-voor">${nummer}${cel(3, 7, ontsnap(r.titel), "rpa-io-titel")}${pagina(r.anker)}</div>`;
+    }
     const klasse = r.niveau === 1 ? (i === 0 ? "rpa-rij rpa-io1" : "rpa-rij rpa-io1 rpa-voor") : "rpa-rij";
     // Een kop in een blad: kleiner, zonder eigen paginanummer (dat van het blad staat erboven).
     if (r.niveau === 3) return `<div class="rpa-rij">${cel(3, 7, ontsnap(r.titel), "rpa-io-titel rpa-io-kop3")}</div>`;
-    return `<div class="${klasse}">${cel(2, 1, ontsnap(r.nummer))}${cel(3, 7, ontsnap(r.titel), "rpa-io-titel")}${cel(10, 1, `<span data-inhoud-doel="${ontsnap(r.anker)}"></span>`, "rpa-io-pagina")}</div>`;
+    return `<div class="${klasse}">${cel(2, 1, ontsnap(r.nummer))}${cel(3, 7, ontsnap(r.titel), "rpa-io-titel")}${pagina(r.anker)}</div>`;
   });
   return `<div class="rpa-vlak"><h1 class="rpa-h1">${ontsnap(titel)}</h1>${rijen.join("")}</div>`;
 }
