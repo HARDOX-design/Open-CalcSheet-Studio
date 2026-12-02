@@ -20,6 +20,7 @@ import {
 } from "../packages/desktop/src/rapport/hoofdstukPlek.ts";
 import { hoofdstukkenUitAfdruk } from "../packages/desktop/src/rapport/hoofdstukkenAlsBladen.ts";
 import { leesEenheden } from "../packages/desktop/src/store/canvasBlad.ts";
+import { andereTaalVan, metTekst, taalVanTekst } from "../packages/desktop/src/rapport/taalwissel.ts";
 
 let fouten = 0;
 const meld = (ok, wat, detail = "") => {
@@ -78,6 +79,22 @@ console.log("\nEen blad van vóór de plek: de opmaak als kopie");
   meld(zelfdeInhoud(kopie, zelfde, lezer), "dezelfde tekst, beelden en vellen: zelfde inhoud");
   meld(!zelfdeInhoud(kopie.replace("Tekst van", "Met de hand aangepaste tekst van"), zelfde, lezer), "een met de hand aangepaste kopie niet");
   meld(!zelfdeInhoud(kopie, [...zelfde, { sleutel: "x", nieuwePagina: true, html: "<p>meer</p>" }], lezer), "een hoofdstuk dat meer toont niet");
+}
+
+console.log("\nDe melding over de taal van een tekst");
+{
+  const nl = "{adviseur} treedt op als hoofdconstructeur en verzorgt de berekeningen en de tekeningen van het project.";
+  const en = "{adviseur} acts as the structural engineer and provides the calculations and the drawings for this project.";
+  gelijk("een Nederlandse alinea", taalVanTekst(nl), "nl");
+  gelijk("een Engelse alinea", taalVanTekst(en), "en");
+  gelijk("een Litouwse alinea", taalVanTekst("Projektas yra pagal standartą ir apima skaičiavimus bei brėžinius."), "lt");
+  gelijk("te weinig tekst: geen oordeel", taalVanTekst("Hoofdconstructeur"), null);
+  // Getypt toen het rapport Engels was, maar de tekst is Nederlands: in een Nederlands rapport geen melding.
+  const rapport = { taal: "nl", teksten: { rol: nl, ander: en }, tekstTaal: { rol: "en", ander: "en" } };
+  gelijk("een Nederlandse tekst in een Nederlands rapport: geen melding, ook al is hij getypt in een Engels rapport", andereTaalVan(rapport, "rol"), null);
+  gelijk("een Engelse tekst in een Nederlands rapport: wel", andereTaalVan(rapport, "ander"), "en");
+  const getypt = metTekst({ taal: "en", teksten: {}, tekstTaal: {}, template: null }, "rol", nl);
+  gelijk("Nederlands typen in een Engels rapport: vastgelegd als Nederlands", getypt.tekstTaal.rol, "nl");
 }
 
 console.log("\nOmzetten: een hoofdstuk met een formulier krijgt een plek");
