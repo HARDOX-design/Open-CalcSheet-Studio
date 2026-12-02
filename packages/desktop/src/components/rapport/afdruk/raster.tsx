@@ -1,5 +1,6 @@
-import { Fragment, type ReactNode } from "react";
+import { Fragment, createContext, useContext, type ReactNode } from "react";
 import { useBeeldEenheden } from "../../calc/useBeeldEenheden";
+import type { BeeldEenheden } from "../../calc/beeldEenheden";
 import { tekstRegels, vulIn, type Invulwaarden } from "../../../rapport/invullen";
 
 /*
@@ -22,8 +23,13 @@ export function R({ naam, format, children }: { naam: string; format?: string; c
   return <span data-reken={naam} data-format={format}>{children}</span>;
 }
 
-export function Vlak({ klasse, children }: { klasse?: string; children?: ReactNode }) {
-  return <div className={klasse ? `rpa-vlak ${klasse}` : "rpa-vlak"}>{children}</div>;
+export function Vlak({ klasse, stuk, children }: {
+  klasse?: string;
+  /** De sleutel van het stuk van een hoofdstuk (Knopen.tsx): een blok van een canvasblad wijst ermee naar zijn stuk. */
+  stuk?: string;
+  children?: ReactNode;
+}) {
+  return <div className={klasse ? `rpa-vlak ${klasse}` : "rpa-vlak"} data-stuk={stuk}>{children}</div>;
 }
 
 /**
@@ -110,11 +116,19 @@ export function Index({ t }: { t: string }) {
 type Eenheidnaam = "kN/m2" | "kN/m1" | "kN/m3" | "kN" | "m" | "min";
 
 /**
+ * Het eenhedenstelsel voor een hoofdstuk dat buiten de app om tot html wordt gemaakt
+ * (components/calc/HoofdstukBlad.tsx). Daar leest een haak op de store de beginstand, niet
+ * het project; dit geeft het stelsel van het project door.
+ */
+export const VasteEenheden = createContext<BeeldEenheden | null>(null);
+
+/**
  * Een eenheid tussen haken, met de macht als echte exponent: [kN/m²]. In het eenhedenstelsel
  * van het project de eenheid van het stelsel ([psf]); de waarde ernaast rekent mee om (`fe`, `ne`).
  */
 export function Eenheid({ e }: { e: Eenheidnaam }) {
-  const eenheden = useBeeldEenheden();
+  const live = useBeeldEenheden();
+  const eenheden = useContext(VasteEenheden) ?? live;
   if (eenheden.doel(e)) return <>[{eenheden.eenheid(e)}]</>;
   const [basis, macht] = e.split(/(?=\d$)/);
   return (

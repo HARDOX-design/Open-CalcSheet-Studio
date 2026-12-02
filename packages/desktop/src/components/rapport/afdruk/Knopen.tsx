@@ -236,7 +236,7 @@ function voegToe(knoop: Rapportknoop, w: RapportWeergave, plaats: Plaats, uit: S
       sleutel: knoop.id,
       nieuwePagina: plaats.begin,
       inhoud: (
-        <Vlak>
+        <Vlak stuk={knoop.id}>
           {kop}
           {vloerenDaken.length > 0 && (
             <Groep titel={w.t("afdruk.belastingen.vloerDaken")} opbouwen={vloerenDaken} direct inspringen={inspringen} groep="v" w={w} />
@@ -252,7 +252,7 @@ function voegToe(knoop: Rapportknoop, w: RapportWeergave, plaats: Plaats, uit: S
         sleutel: `${knoop.id}-wanden`,
         nieuwePagina: true,
         inhoud: (
-          <Vlak>
+          <Vlak stuk={`${knoop.id}-wanden`}>
             <Groep titel={w.t("afdruk.belastingen.wanden")} opbouwen={wanden} direct={false} inspringen={inspringen} groep="w" w={w} />
           </Vlak>
         ),
@@ -270,7 +270,7 @@ function voegToe(knoop: Rapportknoop, w: RapportWeergave, plaats: Plaats, uit: S
     sleutel: knoop.id,
     nieuwePagina: plaats.begin,
     inhoud: (
-      <Vlak>
+      <Vlak stuk={knoop.id}>
         {kop}
         {eigen && (inspringen ? <Vlak klasse="rpa-in">{eigen}</Vlak> : eigen)}
       </Vlak>
@@ -297,5 +297,20 @@ export function hoofdstukStukken(w: RapportWeergave): Stuk[] {
   w.knopen.forEach((knoop, i) =>
     voegToe(knoop, w, { begin: i === 0 || knoop.nieuwePagina, direct: false, inspringen: 0 }, uit),
   );
+  return uit;
+}
+
+/**
+ * De stukken per hoofdstuk, op het anker van het hoofdstuk: dezelfde stukken als
+ * hoofdstukStukken, met dezelfde plaats. Voor een blad met de plek van een hoofdstuk
+ * (rapport/hoofdstukPlek.ts).
+ */
+export function stukkenPerHoofdstuk(w: RapportWeergave): Map<string, Stuk[]> {
+  const uit = new Map<string, Stuk[]>();
+  w.knopen.forEach((knoop, i) => {
+    const stukken: Stuk[] = [];
+    voegToe(knoop, w, { begin: i === 0 || knoop.nieuwePagina, direct: false, inspringen: 0 }, stukken);
+    uit.set(knoop.id, stukken);
+  });
   return uit;
 }
