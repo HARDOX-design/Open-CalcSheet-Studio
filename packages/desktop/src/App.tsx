@@ -15,6 +15,7 @@ import Preview from "./components/calc/Preview";
 import SplitPane from "./components/calc/SplitPane";
 import ProjectBrowser from "./components/calc/ProjectBrowser";
 import { designerVoor } from "./components/calc/designerKeuze";
+import { useHoofdstukOpwaardering } from "./components/calc/HoofdstukBlad";
 import { invoerSchermVoor } from "./components/calc/invoer/invoerScherm";
 import ProjectGegevensPanel from "./components/calc/ProjectGegevensPanel";
 import RapportPanel from "./components/rapport/RapportPanel";
@@ -107,6 +108,8 @@ let startbestandGeopend = false;
 
 export default function App() {
   const { t } = useTranslation("werkruimte");
+  // Een hoofdstukblad van vóór de plek wordt stil een blad met een plek (HoofdstukBlad.tsx).
+  useHoofdstukOpwaardering();
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState("general");

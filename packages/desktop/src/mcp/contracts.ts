@@ -19,6 +19,7 @@ import type { IfcxVreemd } from "@ifc-calc/core";
 import type { TekenVel } from "../store/tekenBlad.ts";
 
 import type { Graaf } from "../graaf/model.ts";
+import type { BureauProfiel } from "../rapport/model.ts";
 
 /** Het PDF-bestand van een PDF-blad (zie store/pdfBijlage.ts). */
 export interface McpPdf {
@@ -119,6 +120,8 @@ export interface McpOmgeving {
   groepNaam(id: string, label: string): string;
   /** De vaste ids van de niet-bladen in de projectboom. */
   speciaal: { project: string; rapport: string };
+  /** Het bureauprofiel uit Instellingen → Bureau; ontbreekt waar geen profiel is (de rekendienst). */
+  bureauProfiel?(): BureauProfiel;
   acties: {
     /** Voegt een blad toe en selecteert het; geeft de nieuwe id. */
     voegToe(templateId: string, basisNaam: string, source: string): string;

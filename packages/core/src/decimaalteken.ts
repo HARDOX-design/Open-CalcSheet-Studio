@@ -9,6 +9,10 @@
  * van een blok (`td.getal`, `td.uc`) verandert ook een getal met zijn eenheid erachter, en
  * in een tekstregel het getal dat de rekentaal er invult (`'naam'`, `calc-waarde`).
  *
+ * Met `alleenWaarden` veranderen alleen die ingevulde getallen: voor een blad waarvan de
+ * tekst al in de notatie van het rapport staat (een hoofdstuk als blad), en waar `8.8` een
+ * boutkwaliteit is en `2.1` een paragraafnummer.
+ *
  * Zuiver: tekst in, tekst uit. Wat tussen `<` en `>` staat, blijft ongemoeid.
  */
 
@@ -23,7 +27,7 @@ const WAARDE_RE = /^<span class="calc-waarde"/;
 /** Hierbinnen staat geen tekst voor de lezer. */
 const OVERSLAAN_RE = /^<(script|style|annotation|textarea)\b/i;
 
-export function metDecimaalKomma(html: string): string {
+export function metDecimaalKomma(html: string, opties: { alleenWaarden?: boolean } = {}): string {
   const stukken = html.split(/(<[^>]*>)/);
   let cel = false;
   let vul = false;
@@ -49,7 +53,7 @@ export function metDecimaalKomma(html: string): string {
     if (overslaan || s === '') continue;
     if (vul) stukken[i] = s.replace('.', ',');
     else if (cel || waarde) stukken[i] = s.replace(IN_CEL_RE, '$1,$2');
-    else stukken[i] = s.replace(GETAL_RE, '$1,$2');
+    else if (!opties.alleenWaarden) stukken[i] = s.replace(GETAL_RE, '$1,$2');
   }
   return stukken.join('');
 }

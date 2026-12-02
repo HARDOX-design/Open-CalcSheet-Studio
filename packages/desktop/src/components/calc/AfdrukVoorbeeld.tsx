@@ -358,7 +358,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
       if (eigenVel) {
         vel.append(inhoud);
         // In het rapport loopt de nummering ook over een vel op eigen formaat door.
-        if (rapport) {
+        if (rapportOpmaak) {
           const nr = document.createElement("div");
           nr.className = "av-rapport-nummer";
           nr.textContent = String(i + 1);
