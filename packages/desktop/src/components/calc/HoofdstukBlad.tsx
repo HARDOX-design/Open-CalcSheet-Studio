@@ -1,9 +1,13 @@
 import { useEffect, useMemo } from "react";
-import { renderToStaticMarkup } from "react-dom/server";
+import { renderToString } from "react-dom/server";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import {
-  alsPlekBlad, blokkenVan, heeftHoofdstukPlek, hoofdstukMetFormulier, vulHoofdstukPlekken, zelfdeInhoud, type PlekStuk,
+  alsPlekBlad, alsPlekCanvas, blokkenVan, heeftHoofdstukPlek, hoofdstukMetFormulier, vulHoofdstukPlekken, zelfdeBlokken, zelfdeInhoud,
+  type PlekStuk,
 } from "../../rapport/hoofdstukPlek";
+import { heeftEenheden } from "../../store/canvasBlad";
+import { invoerVan, verwachteInvoer } from "../../rapport/hoofdstukkenAlsBladen";
+import type { Rapport } from "../../rapport/model";
 import { stukkenPerHoofdstuk } from "../rapport/afdruk/Knopen";
 import { VasteEenheden } from "../rapport/afdruk/raster";
 import { useRapportBureau, weergaveZonderBladen, type WeergaveInvoer } from "../rapport/afdruk/useRapportWeergave";
@@ -34,7 +38,10 @@ export function hoofdstukStukkenHtml(invoer: WeergaveInvoer): Map<string, PlekSt
       sleutel: s.sleutel,
       nieuwePagina: s.nieuwePagina,
       // Buiten de app om leest een haak op de store de beginstand: het stelsel gaat mee.
-      html: renderToStaticMarkup(<VasteEenheden.Provider value={w.eenheden}>{s.inhoud}</VasteEenheden.Provider>),
+      // Tussen twee stukken tekst die los van elkaar staan ("[" en "kN/m") zet renderToString een
+      // commentaar; renderToStaticMarkup voegt ze samen. Een lege span houdt ze los zoals in het
+      // rapport (hoofdstukkenAlsBladen.ts, metNaden); anders schuift een woord een fractie op.
+      html: renderToString(<VasteEenheden.Provider value={w.eenheden}>{s.inhoud}</VasteEenheden.Provider>).replace(/<!-- -->/g, "<span></span>"),
     })));
   }
   laatst = { invoer, stukken: uit };
@@ -84,6 +91,28 @@ export function useHoofdstukPlekken(html: string): string {
 export { useWeergaveInvoer };
 
 /**
+ * Heeft een kopie (H5) dezelfde invoer als het rapport nu zou geven? Een veld dat in het blad
+ * is veranderd (de gebouwhoogte, een q_k), geeft andere getallen dan het rapport: dan blijft
+ * de kopie staan. Zonder invoer (H1 … H4) altijd.
+ */
+function invoerAlsHetRapport(bron: string, waarden: Readonly<Record<string, string>> | undefined, anker: string, rapport: Rapport): boolean {
+  const { wind } = rapport.belastingen;
+  const verwacht = verwachteInvoer(anker, { gebouwhoogte: wind.gebouwhoogte, coefficienten: wind.coefficienten.map((c) => c.c), belastingen: rapport.belastingen });
+  const kopie = invoerVan(bron);
+  const getal = (s: string | undefined) => Number((s ?? "").trim().replace(",", "."));
+  const namen = new Set([...Object.keys(verwacht), ...Object.keys(kopie)]);
+  return [...namen].every((n) => getal(waarden?.[n] ?? kopie[n]) === getal(verwacht[n]));
+}
+
+/**
+ * Een hoofdstukblad met een kopie als blad met een plek: een gewoon blad één plek, een
+ * canvasblad (H5) een plek per blok, met de blokken op hun plek.
+ */
+export function gekoppeld(bron: string, anker: string, stukken: readonly PlekStuk[]): string {
+  return heeftEenheden(bron) ? alsPlekCanvas(bron, anker, stukken.map((s) => s.sleutel)) : alsPlekBlad(bron, anker);
+}
+
+/**
  * Stille opwaardering van een geopend project: een hoofdstukblad van vóór de plek (de opmaak
  * van het hoofdstuk als kopie in zijn tekst) wordt een blad met een plek, als de kopie precies
  * toont wat het hoofdstuk uit de gegevens van het rapport toont (zelfdeInhoud). Dan gaat er
@@ -101,14 +130,16 @@ export function useHoofdstukOpwaardering(): void {
     const s = useProjectStore.getState();
     const kopieen = s.exemplaren.flatMap((e) => {
       const h = hoofdstukMetFormulier(e.source);
-      return h?.letterlijk ? [{ id: e.id, anker: h.anker, source: e.source }] : [];
+      return h?.letterlijk && invoerAlsHetRapport(e.source, e.waarden, h.anker, s.rapport) ? [{ id: e.id, anker: h.anker, source: e.source }] : [];
     });
     if (kopieen.length === 0) return;
     const stukken = hoofdstukStukkenHtml({ rapport: s.rapport, gegevens: s.gegevens, projectNaam: s.projectNaam, exemplaren: s.exemplaren, bureau, eenheden });
     const nieuw = new Map<string, string>();
     for (const k of kopieen) {
       const eigen = stukken.get(k.anker);
-      if (eigen?.length && zelfdeInhoud(k.source, eigen)) nieuw.set(k.id, alsPlekBlad(k.source, k.anker));
+      if (!eigen?.length) continue;
+      const gelijk = heeftEenheden(k.source) ? zelfdeBlokken(k.source, eigen) : zelfdeInhoud(k.source, eigen);
+      if (gelijk) nieuw.set(k.id, gekoppeld(k.source, k.anker, eigen));
     }
     if (nieuw.size === 0) return;
     useProjectStore.setState((st) => ({ exemplaren: st.exemplaren.map((e) => (nieuw.has(e.id) && e.source === kopieen.find((k) => k.id === e.id)?.source ? { ...e, source: nieuw.get(e.id)! } : e)) }));

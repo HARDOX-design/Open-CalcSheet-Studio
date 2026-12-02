@@ -15,11 +15,11 @@
  */
 import { JSDOM } from "jsdom";
 import {
-  HOOFDSTUKKEN_MET_FORMULIER, alsPlekBlad, blokkenVan, heeftHoofdstukPlek, hoofdstukMetFormulier, hoofdstukPlek,
+  HOOFDSTUKKEN_MET_FORMULIER, alsPlekBlad, alsPlekCanvas, zelfdeBlokken, blokkenVan, heeftHoofdstukPlek, hoofdstukMetFormulier, hoofdstukPlek,
   htmlVanTekstregels, letterlijkHoofdstuk, plekkenIn, sectiesVan, vulHoofdstukPlekken, zelfdeInhoud,
 } from "../packages/desktop/src/rapport/hoofdstukPlek.ts";
-import { hoofdstukkenUitAfdruk } from "../packages/desktop/src/rapport/hoofdstukkenAlsBladen.ts";
-import { leesEenheden } from "../packages/desktop/src/store/canvasBlad.ts";
+import { hoofdstukkenUitAfdruk, invoerVan, verwachteInvoer } from "../packages/desktop/src/rapport/hoofdstukkenAlsBladen.ts";
+import { leesEenheden, schrijfEenheden } from "../packages/desktop/src/store/canvasBlad.ts";
 import { andereTaalVan, metTekst, taalVanTekst } from "../packages/desktop/src/rapport/taalwissel.ts";
 import { bureauVerschil } from "../packages/desktop/src/rapport/bureau.ts";
 
@@ -39,7 +39,7 @@ console.log("De plek van een hoofdstuk");
   gelijk("de plekken in een blad", plekkenIn(bron), [{ anker: "inleiding" }]);
   meld(heeftHoofdstukPlek(bron) && !heeftHoofdstukPlek("q = 5"), "een blad met een plek, een rekenblad zonder");
   gelijk("het formulier van het blad", hoofdstukMetFormulier(bron), { anker: "inleiding", letterlijk: false });
-  meld(["inleiding", "projectgegevens", "constructie", "uitgangspunten"].every((a) => HOOFDSTUKKEN_MET_FORMULIER.includes(a)), "H1 tot en met H4 hebben een formulier");
+  meld(["inleiding", "projectgegevens", "constructie", "uitgangspunten", "belastingen"].every((a) => HOOFDSTUKKEN_MET_FORMULIER.includes(a)), "H1 tot en met H5 hebben een formulier");
 
   const stukken = [
     { sleutel: "inleiding", html: '<div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1></div>', nieuwePagina: true },
@@ -88,6 +88,38 @@ console.log("\nEen blad van vóór de plek: de opmaak als kopie");
   meld(!zelfdeInhoud(h4.replace("'K_FI:F2'", "'β:F1'"), h4Stuk("1,00"), lezer), "een ander getal niet");
   gelijk("koppelen laat de rekenregels weg: het hoofdstuk rekent zelf", alsPlekBlad(h4, "uitgangspunten"),
     `'<div class="rpa-wortel rpa-in-blad">\n'${hoofdstukPlek("uitgangspunten")}\n'</div>\n`);
+}
+
+console.log("\nH5 als canvasblad: een plek per blok");
+{
+  const wortel = `'<div class="rpa-wortel rpa-in-blad" style="--x: 1">`;
+  const blok = (inhoud) => [wortel, `'<section class="rpa-sectie">`, `'${inhoud}`, "'</section>", "'</div>"].join("\n");
+  const kopie = schrijfEenheden([
+    { id: "invoer", x: 0, y: 0, tekst: "#pre\nqk1 = ?{5}\n#post\n#hide\n#global\nq_k1 = qk1\n#end global\n#show" },
+    { id: "h1", x: 0, y: 30, tekst: blok('<div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="belastingen">5 Belastingen</h1></div>') },
+    { id: "h2", x: 0, y: 60, tekst: blok('<div class="rpa-vlak"><p class="rpa-tekst">q = \'qk1:F2\'</p></div>') },
+    { id: "last", x: 100, y: 60, tekst: "@last\nq_k1\n@end" },
+  ]) + "\n";
+  const stukken = [
+    { sleutel: "belastingen", nieuwePagina: true, html: '<div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="belastingen">5 Belastingen</h1></div>' },
+    { sleutel: "veranderlijk", nieuwePagina: false, html: '<div class="rpa-vlak"><p class="rpa-tekst">q = <span data-reken="qk1" data-format="F2">5,00</span></p></div>' },
+  ];
+  gelijk("een kopie van H5 heeft het formulier van H5", hoofdstukMetFormulier(kopie), { anker: "belastingen", letterlijk: true });
+  meld(zelfdeBlokken(kopie, stukken, lezer), "elk blok toont zijn stuk: zelfde inhoud");
+  meld(!zelfdeBlokken(kopie, stukken.slice(0, 1), lezer), "een stuk minder: niet gelijk");
+  const nieuw = leesEenheden(alsPlekCanvas(kopie, "belastingen", stukken.map((s) => s.sleutel)));
+  gelijk("koppelen: de blokken op hun plek, met een plek per stuk; de invoer vervalt, een lastblok blijft",
+    nieuw.map((e) => [e.id, e.x, e.y, plekkenIn(e.tekst).map((p) => p.stuk).join("")]),
+    [["belastingen", 0, 30, "belastingen"], ["veranderlijk", 0, 60, "veranderlijk"], ["last", 100, 60, ""]]);
+  // De invoer van een kopie: gelijk aan wat het rapport nu zou geven, anders blijft hij staan.
+  gelijk("de invoervelden van een kopie", invoerVan(kopie), { qk1: "5" });
+  const verwacht = verwachteInvoer("belastingen", { gebouwhoogte: "8", coefficienten: ["0,4"] });
+  gelijk("de invoer die het rapport nu zou geven: de gebouwhoogte", verwacht, { z: "8" });
+  gelijk("H4 heeft geen invoer", verwachteInvoer("uitgangspunten", { gebouwhoogte: "8", coefficienten: [] }), {});
+  const dom = new JSDOM(`<div class="rpa-wortel"><section class="rpa-sectie"><div class="rpa-vlak" data-stuk="belastingen"><h1 class="rpa-h1" data-inhoud="belastingen">5 Belastingen</h1></div><div class="rpa-vlak" data-stuk="sneeuw"><p>Sneeuw</p></div></section></div>`);
+  const [h5] = hoofdstukkenUitAfdruk(dom.window.document.querySelector(".rpa-wortel"));
+  gelijk("omzetten: een canvasblad met een plek per stuk, zonder invoer en rekenregels",
+    [h5.canvas, leesEenheden(h5.bron).map((e) => [e.id, plekkenIn(e.tekst)[0]?.stuk])], [true, [["belastingen", "belastingen"], ["sneeuw", "sneeuw"]]]);
 }
 
 console.log("\nDe melding over de taal van een tekst");
