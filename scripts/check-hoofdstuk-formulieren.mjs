@@ -39,7 +39,7 @@ console.log("De plek van een hoofdstuk");
   gelijk("de plekken in een blad", plekkenIn(bron), [{ anker: "inleiding" }]);
   meld(heeftHoofdstukPlek(bron) && !heeftHoofdstukPlek("q = 5"), "een blad met een plek, een rekenblad zonder");
   gelijk("het formulier van het blad", hoofdstukMetFormulier(bron), { anker: "inleiding", letterlijk: false });
-  meld(HOOFDSTUKKEN_MET_FORMULIER.includes("inleiding") && HOOFDSTUKKEN_MET_FORMULIER.includes("projectgegevens"), "H1 en H2 hebben een formulier");
+  meld(["inleiding", "projectgegevens", "constructie", "uitgangspunten"].every((a) => HOOFDSTUKKEN_MET_FORMULIER.includes(a)), "H1 tot en met H4 hebben een formulier");
 
   const stukken = [
     { sleutel: "inleiding", html: '<div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1></div>', nieuwePagina: true },
@@ -80,6 +80,14 @@ console.log("\nEen blad van vóór de plek: de opmaak als kopie");
   meld(zelfdeInhoud(kopie, zelfde, lezer), "dezelfde tekst, beelden en vellen: zelfde inhoud");
   meld(!zelfdeInhoud(kopie.replace("Tekst van", "Met de hand aangepaste tekst van"), zelfde, lezer), "een met de hand aangepaste kopie niet");
   meld(!zelfdeInhoud(kopie, [...zelfde, { sleutel: "x", nieuwePagina: true, html: "<p>meer</p>" }], lezer), "een hoofdstuk dat meer toont niet");
+  // H4: een getal dat het rapport uitrekent, staat in de kopie als naam voor de rekentaal.
+  const h4 = `#hide\nK_FI = 1\n#show\n'<div class="rpa-wortel rpa-in-blad">\n'<section class="rpa-sectie"><div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="uitgangspunten">4 Uitgangspunten</h1><span class="rpa-cel">'K_FI:F2'</span></div></section>\n'</div>\n`;
+  const h4Stuk = (waarde) => [{ sleutel: "uitgangspunten", nieuwePagina: true, html: `<div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="uitgangspunten">4 Uitgangspunten</h1><span class="rpa-cel"><span data-reken="K_FI" data-format="F2">${waarde}</span></span></div>` }];
+  gelijk("H4 als kopie, met rekenregels erboven", hoofdstukMetFormulier(h4), { anker: "uitgangspunten", letterlijk: true });
+  meld(zelfdeInhoud(h4, h4Stuk("1,00"), lezer), "een uitgerekend getal telt op zijn naam: zelfde inhoud");
+  meld(!zelfdeInhoud(h4.replace("'K_FI:F2'", "'β:F1'"), h4Stuk("1,00"), lezer), "een ander getal niet");
+  gelijk("koppelen laat de rekenregels weg: het hoofdstuk rekent zelf", alsPlekBlad(h4, "uitgangspunten"),
+    `'<div class="rpa-wortel rpa-in-blad">\n'${hoofdstukPlek("uitgangspunten")}\n'</div>\n`);
 }
 
 console.log("\nDe melding over de taal van een tekst");
@@ -109,7 +117,7 @@ console.log("\nOmzetten: een hoofdstuk met een formulier krijgt een plek");
   gelijk("H1: de wortel met de huisstijl en de plek, geen kopie", h1.bron,
     `'<div class="rpa-wortel rpa-in-blad" style="--rpa-hoofd: #123456">\n'${hoofdstukPlek("inleiding")}\n'</div>\n`);
   meld(!h2.bron.includes("Omschrijving") && plekkenIn(h2.bron)[0]?.anker === "projectgegevens", "H2 ook", h2.bron);
-  meld(h3.bron.includes("3 Constructie") && !heeftHoofdstukPlek(h3.bron), "een hoofdstuk nog zonder formulier blijft een kopie");
+  meld(heeftHoofdstukPlek(h3.bron) && !h3.bron.includes("3 Constructie"), "H3 ook");
   const zonderSleutel = new JSDOM(`<div class="rpa-wortel"><section class="rpa-sectie"><div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1></div></section></div>`);
   meld(!heeftHoofdstukPlek(hoofdstukkenUitAfdruk(zonderSleutel.window.document.querySelector(".rpa-wortel"))[0].bron),
     "een stuk zonder sleutel: een kopie, want het blad weet niet welk stuk het is");
