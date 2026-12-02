@@ -1,7 +1,7 @@
 import { useTranslation } from "react-i18next";
 import { useProjectStore } from "../../store/projectStore";
 import { opzetVan, titelVan } from "../../rapport/opzet";
-import { alsPlekBlad } from "../../rapport/hoofdstukPlek";
+import { gekoppeld, hoofdstukStukkenHtml, useWeergaveInvoer } from "./HoofdstukBlad";
 import { paneelGroepen } from "../rapport/paneel/hulp";
 import { OpzetBron, useOpzetStand } from "../rapport/paneel/velden";
 import { GroepInvoer } from "../rapport/RapportPanel";
@@ -19,6 +19,9 @@ const INVUL_VELDEN = ["project_nummer", "project_naam", "opdrachtgever", "locati
  * factoren) rekent het hoofdstuk zelf uit.
  */
 const GRONDSLAG_VELDEN = ["land", "eurocode_generatie", "CC", "RC", "DesignLife"] as const;
+
+/** De projectgegevens waar 5.2 Wind op rust; buiten de Nederlandse bijlage staan ze er niet. */
+const WIND_VELDEN = ["windgebied", "terreincategorie"] as const;
 
 /**
  * Het invoerscherm van het blad van een hoofdstuk (rapport/hoofdstukPlek.ts): het formulier
@@ -56,6 +59,13 @@ export default function HoofdstukInvoer({ anker, letterlijk = false }: { anker: 
             <NormenEditor />
           </section>
         )}
+        {groep?.soort === "belastingen" && (
+          <section className="rapport-groep" data-sectie="projectgegevens">
+            <div className="rapport-groep-kop"><h2>{t("hoofdstukBlad.wind")}</h2></div>
+            <p className="rapport-intro">{t("hoofdstukBlad.windIntro")}</p>
+            <ProjectVelden namen={WIND_VELDEN} />
+          </section>
+        )}
         {/* Een hoofdstuk met een eigen sectie (Uitgangspunten, Belastingen) zet zijn nummer voor de titel: dan de titel van het hoofdstuk. */}
         {groep && knoop && (
           <GroepInvoer groep={groep} titel={groep.soort === "teksten" ? t("hoofdstukBlad.formulier") : titelVan(knoop, rapport)} metInvulvelden={groep.soort === "teksten"} />
@@ -83,12 +93,13 @@ function Kop({ anker, titel }: { anker: string; titel: string }) {
  */
 function Koppelen({ anker }: { anker: string }) {
   const { t } = useTranslation("rapport");
+  const invoer = useWeergaveInvoer(true);
   const koppel = () => {
     const s = useProjectStore.getState();
     const bladId = s.activeId;
     const ex = s.exemplaren.find((e) => e.id === bladId);
-    if (!ex || !confirm(t("hoofdstukBlad.koppelVraag"))) return;
-    s.zetBron(bladId, alsPlekBlad(ex.source, anker));
+    if (!ex || !invoer || !confirm(t("hoofdstukBlad.koppelVraag"))) return;
+    s.zetBron(bladId, gekoppeld(ex.source, anker, hoofdstukStukkenHtml(invoer).get(anker) ?? []));
   };
   return (
     <div className="rapport-melding-blok">

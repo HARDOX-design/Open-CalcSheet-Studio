@@ -22,6 +22,7 @@ import "./PrintDocument.css";
 import { belastingBronnen, type Belastingbron } from "../../rapport/belastingBronnen";
 import { isLastBlok, lastSymbolen, ruimLastOp } from "../../store/lastBlok";
 import LastBlokFormulier, { nieuwLastBlok } from "./LastBlokFormulier";
+import { useHoofdstukPlekken } from "./HoofdstukBlad";
 import "./CanvasBladWeergave.css";
 
 /*
@@ -39,7 +40,9 @@ import "./CanvasBladWeergave.css";
 const SLEEP_DREMPEL = 4;
 
 /** De uitkomst van één eenheid. Hetzelfde object zolang de html gelijk blijft, zie Preview.tsx. */
-const Uitkomst = memo(function Uitkomst({ html }: { html: string }) {
+const Uitkomst = memo(function Uitkomst({ html: kern }: { html: string }) {
+  // De plek van een stuk van een hoofdstuk (H5), gevuld uit het rapport (HoofdstukBlad.tsx).
+  const html = useHoofdstukPlekken(kern);
   const inhoud = useMemo(() => ({ __html: schoonUitwerking(html) }), [html]);
   // De knop "opnieuw toetsen" van een @toets-blok; de klik selecteert de eenheid dan niet.
   return (
@@ -54,7 +57,7 @@ const Uitkomst = memo(function Uitkomst({ html }: { html: string }) {
 });
 
 /** Levert de html iets op dat op het vel te zien is? Een eenheid met alleen `#hide` niet. */
-const heeftInhoud = (html: string) => /<(?:svg|img|input|select|iframe|canvas)\b/i.test(html) || html.replace(/<[^>]*>/g, "").trim() !== "";
+const heeftInhoud = (html: string) => /<(?:svg|img|input|select|iframe|canvas)\b|data-hoofdstuk=/i.test(html) || html.replace(/<[^>]*>/g, "").trim() !== "";
 
 /** De eenheid waarvan het invoerveld open staat; bij een nieuwe staat hij nog niet in de bron. */
 type OpenEenheid = Eenheid;
@@ -325,7 +328,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
       if (gesleept.x !== eenheid.x || y !== eenheid.y) zetBron(zetEenheid(huidigeBron(), eenheid.id, { x: gesleept.x, y }));
     } else if (!s.bewogen) {
       // 5.5 Blijvende belastingen (H5): een object met zijn eigen venster.
-      if (eenheid.tekst.includes('data-inhoud="blijvend"')) zetBlijvend(true);
+      if (eenheid.tekst.includes('data-inhoud="blijvend"') || /data-stuk="blijvend(?:-wanden)?"/.test(eenheid.tekst)) zetBlijvend(true);
       else zetOpen(eenheid);
     }
     zetGesleept(null);

@@ -721,7 +721,9 @@
     "koppelVraag": "Lape esanti kopija bus pakeista skyriumi iš formos. Rankiniu būdu kopijoje atlikti pakeitimai bus prarasti. Tęsti?",
     "grondslagen": "Projekto projektavimo pagrindai",
     "grondslagenIntro": "Šalis, normos, pasekmių klasė ir projektinis eksploatavimo laikas priklauso visam projektui: pakeitimas čia galioja ir projekto duomenyse bei kiekviename lape. Tai, kas iš jų išplaukia (β, K_FI, apkrovų koeficientai), skyrius apskaičiuoja pats.",
-    "normen": "Šios šalies normos"
+    "normen": "Šios šalies normos",
+    "wind": "Vėjas: rajonas ir vietovė",
+    "windIntro": "Vėjo rajonas ir vietovės kategorija priklauso visam projektui: pakeitimas čia galioja ir projekto duomenyse bei kiekviename lape. 5 skyrius pagal juos pats apskaičiuoja didžiausią vėjo greičio slėgį."
   },
   "bureauBijwerken": {
     "knop": "Atnaujinti pagal biuro profilį",

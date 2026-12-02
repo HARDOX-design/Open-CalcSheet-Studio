@@ -174,6 +174,21 @@ function rekenregels(anker: string, invoer: RapportInvoer): string[] {
 }
 
 /**
+ * De invoer die een kopie van dit hoofdstuk (van vóór de plek) bovenaan zou hebben als hij nu
+ * uit het rapport werd gemaakt: `naam` → waarde, uit de regels `naam = ?{waarde}`. Wijkt de
+ * invoer van een kopie daarvan af (met de hand veranderd), dan toont hij andere getallen dan
+ * het rapport (hoofdstukPlek.ts, invoerGelijk).
+ */
+export function verwachteInvoer(anker: string, invoer: RapportInvoer): Record<string, string> {
+  return invoerVan(rekenregels(anker, invoer).join("\n"));
+}
+
+/** De invoervelden `naam = ?{waarde}` van een tekst. */
+export function invoerVan(tekst: string): Record<string, string> {
+  return Object.fromEntries([...tekst.matchAll(/^([\p{L}_][\p{L}\p{N}_]*) = \?\{([^}]*)\}/gmu)].map((m) => [m[1], m[2]]));
+}
+
+/**
  * Een getal dat het rapport uitrekent, als naam voor de rekentaal: `'q_p:F2'`. Een getal
  * waarvoor het blad geen rekenregel heeft (q_p zonder gebouwhoogte), blijft staan.
  */

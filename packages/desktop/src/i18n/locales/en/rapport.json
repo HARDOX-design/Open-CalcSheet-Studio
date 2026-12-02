@@ -709,7 +709,9 @@
     "koppelVraag": "The copy in the sheet makes way for the chapter from the form. Changes made by hand in the copy are lost. Continue?",
     "grondslagen": "Basis of design of the project",
     "grondslagenIntro": "Country, standards, consequence class and design working life belong to the whole project: a change here also applies in the project details and in every sheet. What follows from them (β, K_FI, the load factors) the chapter works out itself.",
-    "normen": "Standards of this country"
+    "normen": "Standards of this country",
+    "wind": "Wind: area and terrain",
+    "windIntro": "Wind area and terrain category belong to the whole project: a change here also applies in the project details and in every sheet. Chapter 5 works out the peak velocity pressure from them."
   },
   "bureauBijwerken": {
     "knop": "Update to firm profile",

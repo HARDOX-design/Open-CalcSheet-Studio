@@ -168,7 +168,12 @@ export function weergaveZonderBladen({ rapport, gegevens, projectNaam, exemplare
       verantwoordelijk: rapport.verantwoordelijk,
       uitvoerend: rapport.uitvoerend,
     },
-    symbolen: gebruikteSymbolen(rapport.belastingen, [...exemplaren.map((ex) => ex.source), projectBladVan(gegevens)]),
+    // Een kopie van H5 van vóór de plek noemt de symbolen in zijn eigen `#global`; dat is geen
+    // gebruik door een blad, en in het rapport waar hij uit is gemaakt stond hij nog niet.
+    symbolen: gebruikteSymbolen(rapport.belastingen, [
+      ...exemplaren.map((ex) => (ex.source?.includes("rpa-in-blad") ? ex.source.replace(/^#global\b[\s\S]*?^#end global\b/gm, "") : ex.source)),
+      projectBladVan(gegevens),
+    ]),
   };
 }
 

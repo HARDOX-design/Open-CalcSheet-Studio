@@ -2,6 +2,8 @@ import { useTranslation } from "react-i18next";
 import Modal from "../Modal";
 import BelastingCanvas from "../rapport/paneel/BelastingCanvas";
 import { useHoofdstukMaken } from "../../store/hoofdstukMaken";
+import { useProjectStore } from "../../store/projectStore";
+import { heeftHoofdstukPlek } from "../../rapport/hoofdstukPlek";
 import "../rapport/RapportPanel.css";
 
 /**
@@ -14,7 +16,9 @@ import "../rapport/RapportPanel.css";
 export default function BlijvendVenster({ bladId, onSluit }: { bladId: string; onSluit: () => void }) {
   const { t } = useTranslation("rapport");
   const klaar = () => {
-    useHoofdstukMaken.getState().maak(["belastingen"], bladId);
+    // Een blad met een plek per blok toont de opbouwen al uit het rapport; een kopie wordt opnieuw gemaakt.
+    const blad = useProjectStore.getState().exemplaren.find((e) => e.id === bladId);
+    if (!heeftHoofdstukPlek(blad?.source)) useHoofdstukMaken.getState().maak(["belastingen"], bladId);
     onSluit();
   };
   return (
