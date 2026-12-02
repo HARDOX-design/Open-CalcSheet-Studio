@@ -7,6 +7,8 @@ import { invoerNaarBron, isVerwijzingInvoer, type AstNode } from "@ifc-calc/core
 import { invoervelden, type Invoerveld } from "../bladVersie.ts";
 
 export interface VariantVeld extends Invoerveld {
+  /** De naam zoals de uitvoer hem in de taal van de app toont; zonder vertaling gelijk aan `naam`. */
+  toonNaam: string;
   /** De uitleg naast het veld in het blad ("hoogte"), of bij een keuzelijst zijn label. */
   label: string;
   /** De kop waaronder het veld in het blad staat; leeg vóór de eerste kop. */
@@ -24,7 +26,7 @@ const naastVeld = (t: string) => zonderHtml(t).replace(/^[,;:–—-]\s*/, "");
  * de eerste keer. Staat hij in meer takken met een ander label ("lengte van de
  * uitkraging", "veld 1"), dan staan die labels er allemaal, één keer.
  */
-export function variantVelden(ast: AstNode[]): VariantVeld[] {
+export function variantVelden(ast: AstNode[], namen: Readonly<Record<string, string>> = {}): VariantVeld[] {
   const extra = new Map<string, { labels: string[]; kop: string }>();
   let kop = "";
   const loop = (lijst: AstNode[]) => {
@@ -51,7 +53,7 @@ export function variantVelden(ast: AstNode[]): VariantVeld[] {
   loop(ast);
   return invoervelden(ast).map((v) => {
     const e = extra.get(v.naam);
-    return { ...v, label: e?.labels.join(" / ") ?? "", kop: e?.kop ?? "" };
+    return { ...v, toonNaam: namen[v.naam] ?? v.naam, label: e?.labels.join(" / ") ?? "", kop: e?.kop ?? "" };
   });
 }
 

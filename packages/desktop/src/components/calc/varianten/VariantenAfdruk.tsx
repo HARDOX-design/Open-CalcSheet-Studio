@@ -10,6 +10,7 @@ import { verwezenBladen } from "../../../rekenen/verwijzingen";
 import { useToetsVersie } from "../../../rekenen/femToetsing";
 import { ucTekst } from "../bladLezen";
 import { leesBlad } from "../bladResultaat";
+import { bronVoorUitvoer } from "../../../templates/vertalingen";
 import { variantVelden } from "./velden";
 import { bladTekst } from "./VariantenTabel";
 import "./VariantenAfdruk.css";
@@ -34,13 +35,15 @@ export default function VariantenAfdruk({ ex }: { ex: Exemplaar }) {
   const exemplaren = useProjectStore((s) => s.exemplaren);
   const toetsV = useToetsVersie();
   const vs = ex.varianten;
+  const uitvoer = useMemo(() => bronVoorUitvoer(ex.source, taal), [ex.source, taal]);
+  const toon = (naam: string) => uitvoer.namen?.[naam] ?? naam;
   const velden = useMemo(() => {
     try {
-      return variantVelden(leesBlad(ex.source));
+      return variantVelden(leesBlad(uitvoer.bron), uitvoer.namen);
     } catch {
       return [];
     }
-  }, [ex.source]);
+  }, [uitvoer]);
   const uitkomsten = useMemo(() => {
     const kaart = new Map<string, VariantUitkomst | null>();
     if (!vs?.opPapier) return kaart;
@@ -65,8 +68,8 @@ export default function VariantenAfdruk({ ex }: { ex: Exemplaar }) {
   const veldNaam = (naam: string) => {
     const v = velden.find((x) => x.naam === naam);
     if (!v) return naam;
-    if (v.soort === "keuze") return v.label || v.naam;
-    return v.eenheid ? `${v.naam} [${v.eenheid}]` : v.naam;
+    if (v.soort === "keuze") return v.label || v.toonNaam;
+    return v.eenheid ? `${v.toonNaam} [${v.eenheid}]` : v.toonNaam;
   };
   const invoer = (naam: string, id: string) => {
     const veld = velden.find((x) => x.naam === naam)!;
@@ -104,7 +107,7 @@ export default function VariantenAfdruk({ ex }: { ex: Exemplaar }) {
             ))}
             {vs.uitkomsten.map((naam, j) => (
               <tr key={`u-${naam}`} className={j === 0 ? "print-varianten-scheiding" : undefined}>
-                <th>{naam}</th>
+                <th>{toon(naam)}</th>
                 {tabel.kolommen.map((v) => <td key={v?.id ?? "blad"}>{uitkomsten.get(v?.id ?? "")?.teksten[naam] ?? "—"}</td>)}
               </tr>
             ))}

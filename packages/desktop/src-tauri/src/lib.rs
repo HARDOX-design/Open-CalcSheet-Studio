@@ -41,9 +41,9 @@ mod rapport {
 #[cfg(not(feature = "rapportengine"))]
 mod rapport {
     pub fn genereer(_report: serde_json::Value) -> Result<Vec<u8>, String> {
-        Err("Deze build bevat de OpenAEC-rapportengine niet. Bouw met \
-             `--features rapportengine`, of gebruik Afdrukken (Ctrl+P) — die weg \
-             neemt ook de tekeningen mee."
+        Err("This build does not include the OpenAEC report engine. Build with \
+             `--features rapportengine`, or use Print (Ctrl+P), which also \
+             includes the drawings."
             .to_string())
     }
 }

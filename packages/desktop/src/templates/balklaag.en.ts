@@ -542,6 +542,7 @@ export const balklaagEn: BladVertaling = {
     E_beschot: "E_deck", E_vl: "E_deck", t_vloer: "t_deck", t_ruw: "t_deck", I_beschot: "I_deck",
     F_tril: "F_vib", L_tril: "L_vib", "M_B,tril": "M_B,vib", a_tril: "a_vib", b_tril: "b_vib",
     L_d: "L_clear", L_veld2: "L_span2", hoh: "s_cc",
+    doorsnede: "section", ligger: "joist_type", plaat: "panel", belastingcat: "load_cat",
     a_opl: "a_b", a_over: "a_cant", a_steun: "a_sup", b_balk: "b_joist", h_balk: "h_joist", g_balk: "g_joist", g_bl: "g_jc",
     b_belast: "b_loaded", b_ond: "b_sb", b_vloer: "b_floor", m_opp: "m_area",
     b_sparing: "b_opening", l_sparing: "l_opening", l_staart: "l_tail", "l_staart,2": "l_tail,2",

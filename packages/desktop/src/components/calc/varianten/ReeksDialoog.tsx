@@ -71,7 +71,7 @@ export default function ReeksDialoog({ vs, velden, onKlaar, onSluit }: {
         <label className="var-regel">
           <span>{t("varianten.veld")}</span>
           <select value={veld?.naam ?? ""} onChange={(e) => kies(e.target.value)}>
-            {velden.map((v) => <option key={v.naam} value={v.naam}>{v.naam}{v.label ? ` — ${v.label}` : ""}</option>)}
+            {velden.map((v) => <option key={v.naam} value={v.naam}>{v.toonNaam}{v.label ? ` — ${v.label}` : ""}</option>)}
           </select>
         </label>
         {veld?.soort === "keuze" ? (

@@ -27,11 +27,12 @@ function isTauri(): boolean {
   }
 }
 
-const SUPPORTED_FILTERS = [
+/** De filters van het venster Openen; de namen zijn in de taal van de app. */
+const ondersteundeFilters = () => [
   { name: "Calculations", extensions: ["ifccalculation", "ifcx", "ifc-calculation", "cpd", "cpdz"] },
-  { name: "Rekentekst", extensions: ["cpd", "cpdz"] },
+  { name: i18next.t("werkruimte:bestandDialoog.filterRekentekst"), extensions: ["cpd", "cpdz"] },
   { name: "OpenAEC Calculations", extensions: ["ifccalculation", "ifcx", "ifc-calculation"] },
-  { name: "Alle bestanden", extensions: ["*"] },
+  { name: i18next.t("werkruimte:bestandDialoog.alleBestanden"), extensions: ["*"] },
 ];
 
 export interface OpenedFile {
@@ -203,7 +204,7 @@ export async function openCalculationFile(): Promise<OpenedFile | null> {
       title: i18next.t("werkruimte:bestandDialoog.openen"),
       multiple: false,
       directory: false,
-      filters: SUPPORTED_FILTERS,
+      filters: ondersteundeFilters(),
     });
     if (!picked || typeof picked !== "string") return null;
 
@@ -360,7 +361,7 @@ export async function saveCalculationFile(
       defaultPath: map ? `${map}${scheiding}${defaultFile}` : defaultFile,
       filters: [
         { name: "OpenAEC Calculation (IFCX)", extensions: ["ifccalculation"] },
-        { name: "Alle bestanden", extensions: ["*"] },
+        { name: i18next.t("werkruimte:bestandDialoog.alleBestanden"), extensions: ["*"] },
       ],
     });
     if (!path) return null;

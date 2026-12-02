@@ -1,3 +1,4 @@
+import i18next from "i18next";
 import { groepNaam, moduleNaam } from "../components/calc/moduleNaam";
 import { useProjectStore, PROJECT_ID, RAPPORT_ID } from "../store/projectStore";
 import { usePrintStore } from "../store/printStore";
@@ -274,7 +275,7 @@ export const liveOmgeving: McpOmgeving = {
         const ex = exemplaren.find((e) => e.id === id)!;
         return { naam: ex.naam, nodes: rekenDoor(ex.source, ex.waarden, scope, ex.naam).nodes };
       });
-      const report = bladen.length === 1 ? documentToReport(bladen[0].nodes, bladen[0].naam) : projectToReport(bladen, projectNaam, gegevens);
+      const report = bladen.length === 1 ? documentToReport(bladen[0].nodes, bladen[0].naam) : projectToReport(bladen, projectNaam, gegevens, { taal: i18next.language });
       const { invoke } = await import("@tauri-apps/api/core");
       try {
         return await invoke<number>("engine_save_pdf", { report, path: pad });

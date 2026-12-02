@@ -248,4 +248,7 @@ export const meerpaalspoerEn: BladVertaling = {
     M_frx: "M_freq,x",
     M_fry: "M_freq,y",
   },
+  code: {
+    "Naar boven afgerond: 1,004 staat er als 1,01 en nooit als 1,00": "Rounded up: 1.004 appears as 1.01 and never as 1.00",
+  },
 };

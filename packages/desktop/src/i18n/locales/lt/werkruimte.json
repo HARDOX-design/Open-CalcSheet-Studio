@@ -486,7 +486,9 @@
       "voldoet_niet": "netenkina",
       "geen_oordeel": "be išvados",
       "niet_doorgerekend": "neapskaičiuota"
-    }
+    },
+    "typeRapport": "Ataskaita",
+    "typeFiguur": "Figūra"
   },
   "paneel": {
     "code": "Kodas",
@@ -1157,7 +1159,9 @@
     "geenDocs": "Šiame Docs aplanke dar nėra šios programos failų.",
     "kiesDocs": "Kurį failą norite atidaryti? Įveskite jo numerį.",
     "naamInDocs": "Pavadinimas Docs",
-    "kopieInDocs": "Kažkas kitas tuo metu pakeitė failą. Jūsų darbas yra kopijoje: {{naam}}"
+    "kopieInDocs": "Kažkas kitas tuo metu pakeitė failą. Jūsų darbas yra kopijoje: {{naam}}",
+    "filterRekentekst": "Skaičiavimo tekstas",
+    "alleBestanden": "Visi failai"
   },
   "ifcxBewaren": {
     "titel": "Išsaugoti IFCX",

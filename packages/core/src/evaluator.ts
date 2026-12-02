@@ -2187,19 +2187,19 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
 
       case 'iframe':
         if (node.hidden) break;
-        result.push(bouwIframe(node, {
+        result.push({ ...bouwIframe(node, {
           reken: (expr) => reken(expr, scope),
           alsTekst: (waarde) => stringifyInterpolated(waarde, undefined, stand.decimalen),
-        }));
+        }), taal: huidigeTaal });
         break;
 
       case 'js':
         if (node.hidden) break;
-        result.push(bouwJsBlok(node, {
+        result.push({ ...bouwJsBlok(node, {
           reken: (expr) => reken(expr, scope),
           alsTekst: (waarde) => stringifyInterpolated(waarde, undefined, stand.decimalen),
           scope,
-        }));
+        }), taal: huidigeTaal });
         break;
 
       case 'toets': {

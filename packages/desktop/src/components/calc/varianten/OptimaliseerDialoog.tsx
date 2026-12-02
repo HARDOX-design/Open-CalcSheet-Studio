@@ -95,7 +95,7 @@ export default function OptimaliseerDialoog({ ex, vs, velden, onKlaar, onSluit }
         <label className="var-regel">
           <span>{t("varianten.zoekVeldKop")}</span>
           <select value={naam} onChange={(e) => kies(e.target.value)} disabled={voortgang !== null}>
-            {velden.map((v) => <option key={v.naam} value={v.naam}>{v.naam}{v.label ? ` — ${v.label}` : ""}</option>)}
+            {velden.map((v) => <option key={v.naam} value={v.naam}>{v.toonNaam}{v.label ? ` — ${v.label}` : ""}</option>)}
           </select>
         </label>
         {veld?.soort === "keuze" ? (

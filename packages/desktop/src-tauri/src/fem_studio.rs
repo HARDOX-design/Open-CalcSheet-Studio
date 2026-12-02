@@ -34,7 +34,7 @@ fn vind_server(app: &AppHandle) -> Result<PathBuf, String> {
             return Ok(pad);
         }
     }
-    Err("FEM Studio is niet meegeleverd in deze versie van CalcSheet.".to_owned())
+    Err("FEM Studio is not included in this version of CalcSheet.".to_owned())
 }
 
 /// `code` zegt de webview welke vertaalde melding past: `nietMeegeleverd` (geen
