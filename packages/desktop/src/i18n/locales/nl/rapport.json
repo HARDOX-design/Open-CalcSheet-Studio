@@ -696,5 +696,15 @@
     "blijvendTitel": "Blijvende belastingen",
     "voorblad": "Voorblad",
     "voorbladIntro": "Wat op het voorblad staat, komt uit de projectgegevens en uit de documentgegevens en revisies hieronder. Een wijziging staat meteen op het voorblad."
+  },
+  "hoofdstukBlad": {
+    "intro": "Wat je hier invult, staat meteen in het blad, op het scherm en op papier. Het hoort bij het rapport en de projectgegevens, niet bij dit blad alleen.",
+    "gegevens": "Gegevens in de tekst",
+    "gegevensIntro": "De teksten vullen {projectnaam}, {projectnummer}, {opdrachtgever} en {locatie} in met deze projectgegevens. Een wijziging hier geldt voor het hele project.",
+    "formulier": "Inhoud",
+    "nietInOpzet": "Dit hoofdstuk staat niet in de opzet van het rapport. Het blad blijft leeg.",
+    "kopie": "Dit blad toont nog een vaste kopie van het hoofdstuk, die met de hand is aangepast. Het formulier hieronder werkt pas in het blad als je het koppelt.",
+    "koppel": "Koppel aan het formulier",
+    "koppelVraag": "De kopie in het blad maakt plaats voor het hoofdstuk uit het formulier. Wat met de hand in de kopie is aangepast, valt weg. Doorgaan?"
   }
 }

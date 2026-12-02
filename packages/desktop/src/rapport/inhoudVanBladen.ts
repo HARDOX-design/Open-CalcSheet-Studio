@@ -59,8 +59,12 @@ const KOP_RE = /<h([12]) class="rpa-(?:h[12]|hb)[^"]*" data-inhoud="([^"]+)">([^
 const ontsnap = (s: string) =>
   s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 
-/** Een tekst uit de rekentekst terug: de tekens die de omzetting verving. */
-const lees = (s: string) => s.replace(/&#39;/g, "'").replace(/&#36;/g, "$").replace(/&amp;/g, "&");
+/**
+ * Een tekst uit de rekentekst terug: de tekens die de omzetting verving, en die de opmaak van
+ * een hoofdstuk op zijn plek vervangt (hoofdstukPlek.ts).
+ */
+const lees = (s: string) =>
+  s.replace(/&#39;|&#x27;/g, "'").replace(/&#36;/g, "$").replace(/&quot;/g, '"').replace(/&lt;/g, "<").replace(/&gt;/g, ">").replace(/&amp;/g, "&");
 
 /**
  * De regels van de inhoudsopgave: de koppen van de bladen met de opmaak van het rapport, in

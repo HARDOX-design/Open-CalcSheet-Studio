@@ -21,6 +21,7 @@ import { categorie, klasseWaarden } from "./normwaarden.ts";
 import { leesVulling } from "./opbouw.ts";
 import { NIEUW_VEL } from "./rapportBladSecties.ts";
 import { VOORBLAD_PLEK } from "./voorbladPlek.ts";
+import { HOOFDSTUKKEN_MET_FORMULIER, hoofdstukPlek } from "./hoofdstukPlek.ts";
 
 /** Het hoofdstuk dat een canvasblad wordt. */
 export const CANVAS_HOOFDSTUK = "belastingen";
@@ -233,6 +234,18 @@ interface Stuk {
   nieuweSectie: boolean;
   /** De klasse van de sectie waar het stuk in stond (het voorblad heeft een eigen opmaak). */
   klasse?: string;
+  /** De sleutel van het stuk in het rapport (`data-stuk`, Knopen.tsx). */
+  sleutel?: string;
+}
+
+/**
+ * Krijgt dit hoofdstuk een plek? Als het een formulier heeft en elk stuk zijn sleutel draagt.
+ * Een hoofdstuk met een rekenblad erin (Berekeningen) blijft een kopie: daar staat de
+ * uitwerking van dat blad in.
+ */
+function metPlek(anker: string, stukken: readonly Stuk[]): boolean {
+  return HOOFDSTUKKEN_MET_FORMULIER.includes(anker) && stukken.length > 0 && stukken.every((s) => s.sleutel)
+    && !stukken.some((s) => /class="rpa-hb|class="print-blad/.test(s.html));
 }
 
 /** px naar mm, bij 96 px per inch. */
@@ -283,11 +296,19 @@ export function hoofdstukkenUitAfdruk(wortel: HTMLElement, invoer: RapportInvoer
       }
       const h = hoofdstukken[hoofdstukken.length - 1];
       if (!h) continue;
-      h.stukken.push({ html: metNaden(stuk), hoogte: (stuk as HTMLElement).offsetHeight * MM, nieuweSectie: eerste });
+      h.stukken.push({ html: metNaden(stuk), hoogte: (stuk as HTMLElement).offsetHeight * MM, nieuweSectie: eerste, sleutel: stuk.getAttribute("data-stuk") ?? undefined });
       eerste = false;
     }
   }
   return hoofdstukken.map(({ anker, nummer, titel, stukken }) => {
+    // Een hoofdstuk met een formulier: het blad krijgt een plek die uit de gegevens van het
+    // rapport wordt gevuld (hoofdstukPlek.ts), geen kopie. Het canvasblad een plek per blok.
+    if (metPlek(anker, stukken)) {
+      if (anker !== CANVAS_HOOFDSTUK) return { anker, nummer, titel, canvas: false, bron: [open, regel(hoofdstukPlek(anker)), sluit].join("\n") + "\n" };
+      const eenheden: Eenheid[] = stukken.map((s) => ({ id: s.sleutel!, x: 0, y: 0, tekst: [open, regel(hoofdstukPlek(anker, s.sleutel)), sluit].join("\n") }));
+      const hoogte = new Map(eenheden.map((e, i) => [e.id, stukken[i].hoogte]));
+      return { anker, nummer, titel, canvas: true, bron: schrijfEenheden(stapelOnderElkaar(eenheden, (e) => hoogte.get(e.id))) + "\n" };
+    }
     const reken = rekenregels(anker, invoer);
     const bekend = namenVan(reken);
     if (anker === CANVAS_HOOFDSTUK) {

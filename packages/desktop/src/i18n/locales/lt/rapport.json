@@ -708,5 +708,15 @@
     "blijvendTitel": "Nuolatinės apkrovos",
     "voorblad": "Titulinis lapas",
     "voorbladIntro": "Tituliniame lape rodomi projekto duomenys ir toliau pateikti dokumento duomenys bei pakeitimai. Pakeitimas iš karto matomas tituliniame lape."
+  },
+  "hoofdstukBlad": {
+    "intro": "Tai, ką čia įvedate, iš karto matoma lape – ekrane ir popieriuje. Tai priklauso ataskaitai ir projekto duomenims, ne vien šiam lapui.",
+    "gegevens": "Duomenys tekste",
+    "gegevensIntro": "Tekstuose {projectnaam}, {projectnummer}, {opdrachtgever} ir {locatie} užpildomi šiais projekto duomenimis. Pakeitimas čia galioja visam projektui.",
+    "formulier": "Turinys",
+    "nietInOpzet": "Šio skyriaus nėra ataskaitos struktūroje. Lapas lieka tuščias.",
+    "kopie": "Šiame lape vis dar rodoma fiksuota skyriaus kopija, pakeista rankiniu būdu. Toliau esanti forma lape veiks tik ją susiejus.",
+    "koppel": "Susieti su forma",
+    "koppelVraag": "Lape esanti kopija bus pakeista skyriumi iš formos. Rankiniu būdu kopijoje atlikti pakeitimai bus prarasti. Tęsti?"
   }
 }

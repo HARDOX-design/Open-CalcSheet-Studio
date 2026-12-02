@@ -74,7 +74,7 @@ export function wisselTaal(r: Rapport, naar: string): Rapport {
     const variant = zoek(tekst, tekstenVan(r, id));
     teksten[id] = variant ? inTaal(variant, naar) : tekst;
     if (variant || normaal(tekst) === "") continue;
-    tekstTaal[id] = r.tekstTaal[id] ?? r.taal;
+    tekstTaal[id] = r.tekstTaal[id] ?? taalVanTekst(tekst) ?? r.taal;
   }
   const n = (s: string) => inNotatie(s, naar);
   const m = MEEGELEVERD;
@@ -146,7 +146,8 @@ export function metTekst(r: Rapport, id: string, tekst: string): Rapport {
   return {
     ...r,
     teksten: { ...r.teksten, [id]: tekst },
-    tekstTaal: eigen ? { ...tekstTaal, [id]: r.taal } : tekstTaal,
+    // De taal van de tekst zelf als die duidelijk is: Nederlands typen in een Engels rapport is Nederlands.
+    tekstTaal: eigen ? { ...tekstTaal, [id]: taalVanTekst(tekst) ?? r.taal } : tekstTaal,
   };
 }
 
@@ -160,10 +161,38 @@ export function zetVeldOpPad(r: Rapport, pad: Pad, waarde: unknown): Rapport {
   return zetOpPad(r, pad, waarde);
 }
 
-/** De taal van deze tekst als die anders is dan de taal van het rapport; anders null. */
+/**
+ * Veelvoorkomende korte woorden per taal: genoeg om te zien in welke taal een alinea staat.
+ * Geen woorden die in twee talen voorkomen ("in", "is" staan er dus niet in).
+ */
+const KENWOORDEN: Readonly<Record<string, ReadonlySet<string>>> = {
+  nl: new Set(["de", "het", "een", "en", "van", "op", "voor", "met", "die", "dat", "zijn", "wordt", "worden", "als", "door", "niet", "ook", "bij", "naar", "om", "aan", "deze", "dit", "er", "te", "uit", "tot", "over"]),
+  en: new Set(["the", "and", "for", "with", "that", "this", "are", "be", "by", "as", "on", "not", "also", "from", "which", "will", "or", "to", "at", "these", "an"]),
+  lt: new Set(["ir", "yra", "kad", "su", "iš", "į", "prie", "bei", "kaip", "arba", "nuo", "pagal", "šis", "šio", "šios", "buvo", "bus", "ne", "taip", "dėl", "apie", "kur", "jei"]),
+};
+
+/**
+ * De taal waarin een tekst staat, uit zijn korte woorden; null als dat niet duidelijk is (te
+ * weinig tekst, of geen taal die er duidelijk uitspringt). Een invulveld ({adviseur}) telt niet.
+ */
+export function taalVanTekst(tekst: string): string | null {
+  const woorden = tekst.replace(/\{[^}]*\}/g, " ").toLowerCase().match(/[\p{L}]+/gu) ?? [];
+  const tellen = Object.entries(KENWOORDEN).map(([taal, lijst]) => [taal, woorden.filter((w) => lijst.has(w)).length] as const)
+    .sort((a, b) => b[1] - a[1]);
+  const [eerste, tweede] = tellen;
+  return eerste[1] >= 2 && eerste[1] >= 2 * tweede[1] ? eerste[0] : null;
+}
+
+/**
+ * De taal van deze tekst als die anders is dan de taal van het rapport; anders null. Wat bij
+ * het typen is vastgelegd, is de taal van het rapport op dat moment; staat de tekst zelf
+ * duidelijk in de taal van het rapport, dan is er niets te melden.
+ */
 export function andereTaalVan(r: Rapport, id: string): string | null {
   const getypt = r.tekstTaal[id];
-  return getypt && getypt !== r.taal && normaal(r.teksten[id] ?? "") !== "" ? getypt : null;
+  const tekst = r.teksten[id] ?? "";
+  if (!getypt || getypt === r.taal || normaal(tekst) === "" || taalVanTekst(tekst) === r.taal) return null;
+  return getypt;
 }
 
 /**

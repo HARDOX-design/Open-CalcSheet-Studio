@@ -578,13 +578,16 @@ p.rapport-hint {
 
 .rapport-tekst-balk {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
-  gap: 10px;
+  gap: 6px 10px;
   margin-bottom: 6px;
 }
 
 .rapport-tekst-balk .rapport-kop-rij {
   margin-bottom: 0;
+  /* In een smal paneel gaan de knoppen onder de kop, in plaats van eroverheen. */
+  min-width: 12em;
 }
 
 .rapport-tekst-knoppen {

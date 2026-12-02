@@ -1,0 +1,180 @@
+/**
+ * De hoofdstukbladen met een formulier (rapport/hoofdstukPlek.ts, components/calc/HoofdstukBlad.tsx
+ * en HoofdstukInvoer.tsx).
+ *
+ * Een hoofdstukblad houdt geen kopie van wat het rapport toonde, maar een plek die uit de
+ * gegevens van het rapport wordt gevuld. Het invoerscherm van het blad is het formulier van
+ * dat hoofdstuk. Met een neutraal voorbeeldproject:
+ *   - de plek, de secties en de blokken van een canvasblad (zonder React);
+ *   - omzetten: een hoofdstuk met een formulier krijgt een plek, de rest een kopie;
+ *   - het formulier invullen: de tekst staat in het blad;
+ *   - omzetten: het formulier toont wat het rapport toonde;
+ *   - een kopie van vóór de plek: gelijk aan het formulier wordt hij stil een plek.
+ *
+ * Draaien:  node scripts/check-hoofdstuk-formulieren.mjs
+ */
+import { JSDOM } from "jsdom";
+import {
+  HOOFDSTUKKEN_MET_FORMULIER, alsPlekBlad, blokkenVan, heeftHoofdstukPlek, hoofdstukMetFormulier, hoofdstukPlek,
+  htmlVanTekstregels, letterlijkHoofdstuk, plekkenIn, sectiesVan, vulHoofdstukPlekken, zelfdeInhoud,
+} from "../packages/desktop/src/rapport/hoofdstukPlek.ts";
+import { hoofdstukkenUitAfdruk } from "../packages/desktop/src/rapport/hoofdstukkenAlsBladen.ts";
+import { leesEenheden } from "../packages/desktop/src/store/canvasBlad.ts";
+import { andereTaalVan, metTekst, taalVanTekst } from "../packages/desktop/src/rapport/taalwissel.ts";
+
+let fouten = 0;
+const meld = (ok, wat, detail = "") => {
+  if (!ok) fouten++;
+  console.log(`  ${ok ? "OK  " : "FOUT"} ${wat}${ok || !detail ? "" : "  -> " + detail}`);
+};
+const gelijk = (wat, kreeg, verwacht) => meld(JSON.stringify(kreeg) === JSON.stringify(verwacht), wat, `${JSON.stringify(kreeg)} ≠ ${JSON.stringify(verwacht)}`);
+const lezer = new (new JSDOM("").window.DOMParser)();
+
+console.log("De plek van een hoofdstuk");
+{
+  gelijk("de plek", hoofdstukPlek("inleiding"), '<div data-hoofdstuk="inleiding"></div>');
+  gelijk("de plek van een blok", hoofdstukPlek("belastingen", "sneeuw"), '<div data-hoofdstuk="belastingen" data-stuk="sneeuw"></div>');
+  const bron = `'<div class="rpa-wortel rpa-in-blad" style="--x: 1">\n'${hoofdstukPlek("inleiding")}\n'</div>\n`;
+  gelijk("de plekken in een blad", plekkenIn(bron), [{ anker: "inleiding" }]);
+  meld(heeftHoofdstukPlek(bron) && !heeftHoofdstukPlek("q = 5"), "een blad met een plek, een rekenblad zonder");
+  gelijk("het formulier van het blad", hoofdstukMetFormulier(bron), { anker: "inleiding", letterlijk: false });
+  meld(HOOFDSTUKKEN_MET_FORMULIER.includes("inleiding") && HOOFDSTUKKEN_MET_FORMULIER.includes("projectgegevens"), "H1 en H2 hebben een formulier");
+
+  const stukken = [
+    { sleutel: "inleiding", html: '<div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1></div>', nieuwePagina: true },
+    { sleutel: "doel", html: '<div class="rpa-vlak"><p class="rpa-tekst">Tekst</p></div>', nieuwePagina: false },
+    { sleutel: "bijlage", html: '<div class="rpa-vlak"><p>Ander vel</p></div>', nieuwePagina: true },
+  ];
+  gelijk("de stukken in secties: een nieuw vel begint een sectie", sectiesVan(stukken),
+    '<section class="rpa-sectie"><div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1></div><div class="rpa-vlak"><p class="rpa-tekst">Tekst</p></div></section>'
+    + '<section class="rpa-sectie"><div class="rpa-vlak"><p>Ander vel</p></div></section>');
+  const gevuld = vulHoofdstukPlekken(`<div class="rpa-in-blad">${hoofdstukPlek("inleiding")}</div>`, (a) => (a === "inleiding" ? stukken : undefined));
+  meld(gevuld.includes("1 Inleiding") && gevuld.includes("Ander vel") && !gevuld.includes("data-hoofdstuk"), "de plek gevuld met het hoofdstuk", gevuld);
+  gelijk("een hoofdstuk dat het rapport niet heeft: een lege plek", vulHoofdstukPlekken(`<div>${hoofdstukPlek("weg")}</div>`, () => undefined), "<div></div>");
+
+  // Een canvasblad: een plek per blok; een stuk zonder blok komt achter het laatste blok.
+  const blokken = blokkenVan([`'${hoofdstukPlek("b", "inleiding")}\n'${hoofdstukPlek("b", "doel")}`]);
+  const los = (stuk) => vulHoofdstukPlekken(hoofdstukPlek("b", stuk), () => stukken, blokken);
+  gelijk("een blok: zijn eigen sectie", los("inleiding"), `<section class="rpa-sectie">${stukken[0].html}</section>`);
+  gelijk("het laatste blok krijgt het stuk zonder blok erachter, op een nieuw vel",
+    los("doel"), `<section class="rpa-sectie">${stukken[1].html}</section><section class="rpa-sectie" data-nieuw-vel>${stukken[2].html}</section>`);
+}
+
+console.log("\nEen blad van vóór de plek: de opmaak als kopie");
+{
+  const kopie = [
+    `'<div class="rpa-wortel rpa-in-blad" style="--x: 1">`,
+    `'<section class="rpa-sectie">`,
+    `'<div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1><p class="rpa-tekst">Tekst van het rapport</p></div>`,
+    `'</section>`,
+    `'</div>`,
+  ].join("\n") + "\n";
+  gelijk("het hoofdstuk van de kopie", letterlijkHoofdstuk(kopie), "inleiding");
+  gelijk("met een formulier, als kopie", hoofdstukMetFormulier(kopie), { anker: "inleiding", letterlijk: true });
+  gelijk("een kopie van een hoofdstuk zonder formulier: geen formulier",
+    hoofdstukMetFormulier(kopie.replace('data-inhoud="inleiding"', 'data-inhoud="berekeningen"')), null);
+  gelijk("koppelen: de wortel blijft, de kopie wordt een plek", alsPlekBlad(kopie, "inleiding"),
+    `'<div class="rpa-wortel rpa-in-blad" style="--x: 1">\n'${hoofdstukPlek("inleiding")}\n'</div>\n`);
+  const zelfde = [{ sleutel: "inleiding", nieuwePagina: true, html: '<div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1><p class="rpa-tekst">Tekst van het rapport</p></div>' }];
+  meld(zelfdeInhoud(kopie, zelfde, lezer), "dezelfde tekst, beelden en vellen: zelfde inhoud");
+  meld(!zelfdeInhoud(kopie.replace("Tekst van", "Met de hand aangepaste tekst van"), zelfde, lezer), "een met de hand aangepaste kopie niet");
+  meld(!zelfdeInhoud(kopie, [...zelfde, { sleutel: "x", nieuwePagina: true, html: "<p>meer</p>" }], lezer), "een hoofdstuk dat meer toont niet");
+}
+
+console.log("\nDe melding over de taal van een tekst");
+{
+  const nl = "{adviseur} treedt op als hoofdconstructeur en verzorgt de berekeningen en de tekeningen van het project.";
+  const en = "{adviseur} acts as the structural engineer and provides the calculations and the drawings for this project.";
+  gelijk("een Nederlandse alinea", taalVanTekst(nl), "nl");
+  gelijk("een Engelse alinea", taalVanTekst(en), "en");
+  gelijk("een Litouwse alinea", taalVanTekst("Projektas yra pagal standartą ir apima skaičiavimus bei brėžinius."), "lt");
+  gelijk("te weinig tekst: geen oordeel", taalVanTekst("Hoofdconstructeur"), null);
+  // Getypt toen het rapport Engels was, maar de tekst is Nederlands: in een Nederlands rapport geen melding.
+  const rapport = { taal: "nl", teksten: { rol: nl, ander: en }, tekstTaal: { rol: "en", ander: "en" } };
+  gelijk("een Nederlandse tekst in een Nederlands rapport: geen melding, ook al is hij getypt in een Engels rapport", andereTaalVan(rapport, "rol"), null);
+  gelijk("een Engelse tekst in een Nederlands rapport: wel", andereTaalVan(rapport, "ander"), "en");
+  const getypt = metTekst({ taal: "en", teksten: {}, tekstTaal: {}, template: null }, "rol", nl);
+  gelijk("Nederlands typen in een Engels rapport: vastgelegd als Nederlands", getypt.tekstTaal.rol, "nl");
+}
+
+console.log("\nOmzetten: een hoofdstuk met een formulier krijgt een plek");
+{
+  const dom = new JSDOM(`<div class="rpa-wortel" style="--rpa-hoofd: #123456">
+    <section class="rpa-sectie"><div class="rpa-vlak" data-stuk="inleiding"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1><p class="rpa-tekst">Voorbeeldtekst</p></div></section>
+    <section class="rpa-sectie"><div class="rpa-vlak" data-stuk="projectgegevens"><h1 class="rpa-h1" data-inhoud="projectgegevens">2 Projectgegevens</h1></div><div class="rpa-vlak" data-stuk="omschrijving"><h2 class="rpa-h2" data-inhoud="omschrijving">2.1 Omschrijving</h2></div></section>
+    <section class="rpa-sectie"><div class="rpa-vlak" data-stuk="constructie"><h1 class="rpa-h1" data-inhoud="constructie">3 Constructie</h1></div></section>
+  </div>`);
+  const [h1, h2, h3] = hoofdstukkenUitAfdruk(dom.window.document.querySelector(".rpa-wortel"));
+  gelijk("H1: de wortel met de huisstijl en de plek, geen kopie", h1.bron,
+    `'<div class="rpa-wortel rpa-in-blad" style="--rpa-hoofd: #123456">\n'${hoofdstukPlek("inleiding")}\n'</div>\n`);
+  meld(!h2.bron.includes("Omschrijving") && plekkenIn(h2.bron)[0]?.anker === "projectgegevens", "H2 ook", h2.bron);
+  meld(h3.bron.includes("3 Constructie") && !heeftHoofdstukPlek(h3.bron), "een hoofdstuk nog zonder formulier blijft een kopie");
+  const zonderSleutel = new JSDOM(`<div class="rpa-wortel"><section class="rpa-sectie"><div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1></div></section></div>`);
+  meld(!heeftHoofdstukPlek(hoofdstukkenUitAfdruk(zonderSleutel.window.document.querySelector(".rpa-wortel"))[0].bron),
+    "een stuk zonder sleutel: een kopie, want het blad weet niet welk stuk het is");
+  meld(leesEenheden !== undefined, "canvasblad leesbaar");
+}
+
+console.log("\nHet formulier en het blad, met het echte rapport (jsdom)");
+{
+  const { laadRapportAfdruk } = await import("./lib/rapport-html.mjs");
+  const app = await laadRapportAfdruk();
+  const { useProjectStore, teken, hoofdstukkenNu, tekenInvoer, flushSync } = app;
+  await app.i18next.changeLanguage("nl");
+  const s = () => useProjectStore.getState();
+  s().nieuwProject?.();
+  s().zetGegeven("project_naam", "Voorbeeldhal");
+  s().zetGegeven("opdrachtgever", "Opdrachtgever Voorbeeld");
+  const tekst = "Dit is een neutrale proeftekst voor {projectnaam}, in opdracht van {opdrachtgever}.";
+  s().zetRapportVeld("teksten.inleiding", tekst);
+
+  // Omzetten: het rapport zoals de afdruk het tekent, gelezen zoals de knop het doet.
+  const plek = document.createElement("div");
+  plek.innerHTML = teken();
+  const hoofdstukken = hoofdstukkenUitAfdruk(plek.querySelector(".rpa-wortel"));
+  const h1 = hoofdstukken.find((h) => h.anker === "inleiding");
+  meld(h1 && heeftHoofdstukPlek(h1.bron) && !h1.bron.includes("proeftekst"), "omzetten: H1 krijgt een plek, zonder kopie van de tekst", h1?.bron);
+  // Wat de rekenkern van de tekstregels maakt, met de plek gevuld.
+  const blad = () => vulHoofdstukPlekken(htmlVanTekstregels(h1.bron), (a) => hoofdstukkenNu().get(a));
+  meld(blad().includes("Dit is een neutrale proeftekst voor Voorbeeldhal, in opdracht van Opdrachtgever Voorbeeld."),
+    "het blad toont de tekst van het formulier, met de projectgegevens ingevuld", blad().slice(0, 400));
+
+  // Gelijk aan het rapport: dezelfde secties als de afdruk van het hoofdstuk.
+  const afdruk = [...plek.querySelectorAll(".rpa-wortel > section")].filter((sec) => sec.querySelector('[data-inhoud="inleiding"]')).map((sec) => sec.textContent).join("");
+  const uitBlad = new JSDOM(blad()).window.document.body.textContent;
+  gelijk("het blad toont wat het rapport toont", uitBlad.replace(/\s+/g, ""), afdruk.replace(/\s+/g, ""));
+
+  // Het formulier: omzetten vult het, en invullen staat meteen in het blad.
+  const scherm = tekenInvoer(h1.bron);
+  const vak = scherm.plek.querySelector("textarea.rapport-tekstvak");
+  gelijk("omzetten: het tekstvak van het formulier heeft de tekst van het rapport", vak?.value, tekst);
+  const velden = [...scherm.plek.querySelectorAll("input[type=text]")].map((i) => i.value);
+  meld(velden.includes("Voorbeeldhal") && velden.includes("Opdrachtgever Voorbeeld"), "en de projectgegevens die de tekst invult", JSON.stringify(velden));
+  const zet = Object.getOwnPropertyDescriptor(window.HTMLTextAreaElement.prototype, "value").set;
+  flushSync(() => {
+    zet.call(vak, "Een andere zin uit het formulier.");
+    vak.dispatchEvent(new window.Event("input", { bubbles: true }));
+  });
+  gelijk("invullen in het formulier: in het rapport", s().rapport.teksten.inleiding, "Een andere zin uit het formulier.");
+  meld(blad().includes("Een andere zin uit het formulier.") && !blad().includes("proeftekst"), "en meteen in het blad");
+  const projectVeld = [...scherm.plek.querySelectorAll("input[type=text]")].find((i) => i.value === "Voorbeeldhal");
+  const zetInput = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, "value").set;
+  flushSync(() => {
+    zetInput.call(projectVeld, "Andere hal");
+    projectVeld.dispatchEvent(new window.Event("input", { bubbles: true }));
+  });
+  gelijk("een projectgegeven op het hoofdstukblad schrijft naar de projectgegevens, geen kopie", s().gegevens.project_naam, "Andere hal");
+  scherm.weg();
+
+  // Een kopie van vóór de plek, gelijk aan het formulier: zelfde inhoud.
+  const kopie = [`'<div class="rpa-wortel rpa-in-blad">`, ...[...plek.querySelectorAll(".rpa-wortel > section")]
+    .filter((sec) => sec.querySelector('[data-inhoud="inleiding"]')).map((sec) => `'${sec.outerHTML.replace(/\n/g, " ")}`), "'</div>"].join("\n");
+  meld(!zelfdeInhoud(kopie, hoofdstukkenNu().get("inleiding"), lezer), "een kopie van vóór een wijziging is niet gelijk: die blijft staan");
+  plek.innerHTML = teken();
+  const nieuweKopie = [`'<div class="rpa-wortel rpa-in-blad">`, ...[...plek.querySelectorAll(".rpa-wortel > section")]
+    .filter((sec) => sec.querySelector('[data-inhoud="inleiding"]')).map((sec) => `'${sec.outerHTML.replace(/\n/g, " ")}`), "'</div>"].join("\n");
+  meld(zelfdeInhoud(nieuweKopie, hoofdstukkenNu().get("inleiding"), lezer), "een kopie die toont wat het formulier toont, is gelijk: die wordt stil een plek");
+}
+
+console.log(fouten ? `\n${fouten} fout(en)` : "\nAlles in orde");
+process.exit(fouten ? 1 : 0);
