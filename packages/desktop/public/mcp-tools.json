@@ -170,6 +170,21 @@
     "bevestigen": true
   },
   {
+    "name": "calcsheet_report_update_bureau",
+    "description": "Replace the copy of the firm profile stored in the report (logo, footer image, house style, header and footer template, firm details, engineers) with the firm profile from Settings > Firm, as the button 'Update to firm profile' does. Returns the changes per field (old and new; images as size only). With dryRun: true nothing changes, only the differences come back. One undo step.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "dryRun": {
+          "type": "boolean",
+          "description": "Only return what would change."
+        }
+      },
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
     "name": "calcsheet_undo",
     "description": "Undo the last change to the project (as Ctrl+Z in the app), whoever made it.",
     "inputSchema": {
