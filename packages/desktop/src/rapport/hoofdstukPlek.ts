@@ -14,6 +14,7 @@
  *
  * Puur en zonder React: de controlescripts laden dit bestand.
  */
+import { leesEenheden, schrijfEenheden, type Eenheid } from "../store/canvasBlad.ts";
 
 /** Eén stuk van een hoofdstuk zoals het rapport het maakt: zijn html, en of het op een nieuw vel begint. */
 export interface PlekStuk {
@@ -29,7 +30,7 @@ const NIEUW_VEL = "data-nieuw-vel";
  * De hoofdstukken met een formulier: hun blad krijgt bij het omzetten een plek in plaats van
  * een kopie. Wat er nog niet bij staat, blijft een kopie zoals het rapport het toonde.
  */
-export const HOOFDSTUKKEN_MET_FORMULIER: readonly string[] = ["inleiding", "projectgegevens", "constructie", "uitgangspunten"];
+export const HOOFDSTUKKEN_MET_FORMULIER: readonly string[] = ["inleiding", "projectgegevens", "constructie", "uitgangspunten", "belastingen"];
 
 /**
  * Het hoofdstuk met een formulier van een blad: met een plek, of als letterlijke kopie van
@@ -91,8 +92,48 @@ export function zelfdeInhoud(letterlijk: string, stukken: readonly PlekStuk[], l
   // en in het hoofdstuk als getal met die naam (raster.tsx, R). Beide komen uit dezelfde
   // gegevens; vergeleken wordt de naam.
   const kopie = htmlVanTekstregels(letterlijk).replace(/'([\p{L}_][\p{L}\p{N}_]*)(?::[A-Z]\d+)?'/gu, "⟦$1⟧");
-  const plek = sectiesVan(stukken).replace(/<span data-reken="([^"]+)"(?: data-format="[^"]*")?>[^<]*<\/span>/g, "⟦$1⟧");
+  // Zonder getal (een lege cel, "—") had de kopie geen rekenregel en staat daar de tekst zelf.
+  const plek = sectiesVan(stukken).replace(/<span data-reken="([^"]+)"(?: data-format="[^"]*")?>([^<]*)<\/span>/g,
+    (_heel, naam: string, tekst: string) => (/\d/.test(tekst) ? `⟦${naam}⟧` : tekst));
   return inhoudVan(kopie, lezer) === inhoudVan(plek, lezer);
+}
+
+/** Is dit een blok met de opmaak van het rapport (van een canvasblad als H5)? */
+const isRapportBlok = (e: Eenheid) => e.tekst.includes("rpa-in-blad");
+
+/**
+ * Een canvasblad met de letterlijke opmaak van een hoofdstuk (H5 van vóór de plek) als
+ * canvasblad met een plek per blok. De blokken met de opmaak van het rapport zijn de stukken
+ * van het hoofdstuk, in volgorde (`sleutels`); ze houden hun plek op het canvas. Het blok met
+ * de invoer en de rekenregels vervalt: het hoofdstuk rekent zelf, en de symbolen van 5.4 en
+ * 5.5 kent elk blad al uit het rapport (belastingBronnen.ts). Een eigen blok (een lastblok)
+ * blijft staan.
+ */
+export function alsPlekCanvas(bron: string, anker: string, sleutels: readonly string[]): string {
+  const eenheden = leesEenheden(bron);
+  let i = 0;
+  const uit: Eenheid[] = [];
+  for (const e of eenheden) {
+    if (e.id === "invoer") continue;
+    if (!isRapportBlok(e)) {
+      uit.push(e);
+      continue;
+    }
+    const sleutel = sleutels[i++];
+    if (!sleutel) continue;
+    const open = e.tekst.split("\n").find((r) => r.startsWith("'<div class=\"rpa-wortel rpa-in-blad\"")) ?? "'<div class=\"rpa-wortel rpa-in-blad\">";
+    uit.push({ ...e, id: sleutel, tekst: [open, `'${hoofdstukPlek(anker, sleutel)}`, "'</div>"].join("\n") });
+  }
+  return schrijfEenheden(uit) + "\n";
+}
+
+/**
+ * Toont een canvasblad met de letterlijke opmaak van een hoofdstuk per blok hetzelfde als de
+ * stukken van het hoofdstuk? Evenveel blokken als stukken, en elk blok gelijk aan zijn stuk.
+ */
+export function zelfdeBlokken(bron: string, stukken: readonly PlekStuk[], lezer: Lezer = new DOMParser()): boolean {
+  const blokken = leesEenheden(bron).filter(isRapportBlok);
+  return blokken.length === stukken.length && blokken.every((b, i) => zelfdeInhoud(b.tekst, [{ ...stukken[i], nieuwePagina: true }], lezer));
 }
 
 /** De plek van een hoofdstuk, of van één stuk ervan (een blok van een canvasblad). */

@@ -709,7 +709,9 @@
     "koppelVraag": "De kopie in het blad maakt plaats voor het hoofdstuk uit het formulier. Wat met de hand in de kopie is aangepast, valt weg. Doorgaan?",
     "grondslagen": "Grondslagen van het project",
     "grondslagenIntro": "Land, normen, gevolgklasse en ontwerplevensduur horen bij het hele project: een wijziging hier geldt ook in de projectgegevens en in elk blad. Wat eruit volgt (β, K_FI, de belastingfactoren) rekent het hoofdstuk zelf uit.",
-    "normen": "Normen van dit land"
+    "normen": "Normen van dit land",
+    "wind": "Wind: gebied en terrein",
+    "windIntro": "Windgebied en terreincategorie horen bij het hele project: een wijziging hier geldt ook in de projectgegevens en in elk blad. De stuwdruk rekent hoofdstuk 5 er zelf mee uit."
   },
   "bureauBijwerken": {
     "knop": "Bijwerken naar bureauprofiel",
