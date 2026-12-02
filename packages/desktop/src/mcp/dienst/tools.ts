@@ -48,6 +48,7 @@ export const NIET_GEDEELD: Readonly<Record<string, string>> = {
   view_set: "de weergave van het venster",
   settings_get: "de instellingen van de desktop-app",
   settings_set: "de instellingen van de desktop-app",
+  report_update_bureau: "het bureauprofiel staat in de instellingen van de desktop-app",
 };
 
 /** Wat de tools van de dienst van de dienst zelf nodig hebben. */
