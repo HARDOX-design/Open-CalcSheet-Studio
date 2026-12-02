@@ -29,7 +29,7 @@ const NIEUW_VEL = "data-nieuw-vel";
  * De hoofdstukken met een formulier: hun blad krijgt bij het omzetten een plek in plaats van
  * een kopie. Wat er nog niet bij staat, blijft een kopie zoals het rapport het toonde.
  */
-export const HOOFDSTUKKEN_MET_FORMULIER: readonly string[] = ["inleiding", "projectgegevens"];
+export const HOOFDSTUKKEN_MET_FORMULIER: readonly string[] = ["inleiding", "projectgegevens", "constructie", "uitgangspunten"];
 
 /**
  * Het hoofdstuk met een formulier van een blad: met een plek, of als letterlijke kopie van
@@ -87,7 +87,12 @@ function inhoudVan(html: string, lezer: Lezer): string {
  * gaat er niets verloren als het blad een plek wordt.
  */
 export function zelfdeInhoud(letterlijk: string, stukken: readonly PlekStuk[], lezer: Lezer = new DOMParser()): boolean {
-  return inhoudVan(htmlVanTekstregels(letterlijk), lezer) === inhoudVan(sectiesVan(stukken), lezer);
+  // Een getal dat het rapport uitrekent, staat in de kopie als naam voor de rekentaal ('K_FI:F2')
+  // en in het hoofdstuk als getal met die naam (raster.tsx, R). Beide komen uit dezelfde
+  // gegevens; vergeleken wordt de naam.
+  const kopie = htmlVanTekstregels(letterlijk).replace(/'([\p{L}_][\p{L}\p{N}_]*)(?::[A-Z]\d+)?'/gu, "⟦$1⟧");
+  const plek = sectiesVan(stukken).replace(/<span data-reken="([^"]+)"(?: data-format="[^"]*")?>[^<]*<\/span>/g, "⟦$1⟧");
+  return inhoudVan(kopie, lezer) === inhoudVan(plek, lezer);
 }
 
 /** De plek van een hoofdstuk, of van één stuk ervan (een blok van een canvasblad). */

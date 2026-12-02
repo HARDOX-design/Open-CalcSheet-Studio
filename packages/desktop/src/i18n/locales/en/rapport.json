@@ -706,7 +706,10 @@
     "nietInOpzet": "This chapter is not in the outline of the report. The sheet stays empty.",
     "kopie": "This sheet still shows a fixed copy of the chapter, edited by hand. The form below only works in the sheet once you link it.",
     "koppel": "Link to the form",
-    "koppelVraag": "The copy in the sheet makes way for the chapter from the form. Changes made by hand in the copy are lost. Continue?"
+    "koppelVraag": "The copy in the sheet makes way for the chapter from the form. Changes made by hand in the copy are lost. Continue?",
+    "grondslagen": "Basis of design of the project",
+    "grondslagenIntro": "Country, standards, consequence class and design working life belong to the whole project: a change here also applies in the project details and in every sheet. What follows from them (β, K_FI, the load factors) the chapter works out itself.",
+    "normen": "Standards of this country"
   },
   "bureauBijwerken": {
     "knop": "Update to firm profile",

@@ -6,11 +6,19 @@ import { paneelGroepen } from "../rapport/paneel/hulp";
 import { OpzetBron, useOpzetStand } from "../rapport/paneel/velden";
 import { GroepInvoer } from "../rapport/RapportPanel";
 import { ProjectVelden } from "./ProjectGegevensPanel";
+import NormenEditor from "./NormenEditor";
 import "../rapport/RapportPanel.css";
 import "./ProjectGegevensPanel.css";
 
 /** De velden van de projectgegevens die de teksten van het rapport invullen ({projectnaam} …). */
 const INVUL_VELDEN = ["project_nummer", "project_naam", "opdrachtgever", "locatie"] as const;
+
+/**
+ * De projectgegevens waar hoofdstuk Uitgangspunten op rust: land en generatie van de normen,
+ * gevolgklasse, betrouwbaarheidsklasse en ontwerplevensduur. Wat daaruit volgt (β, K_FI, de
+ * factoren) rekent het hoofdstuk zelf uit.
+ */
+const GRONDSLAG_VELDEN = ["land", "eurocode_generatie", "CC", "RC", "DesignLife"] as const;
 
 /**
  * Het invoerscherm van het blad van een hoofdstuk (rapport/hoofdstukPlek.ts): het formulier
@@ -39,7 +47,19 @@ export default function HoofdstukInvoer({ anker, letterlijk = false }: { anker: 
             <ProjectVelden namen={INVUL_VELDEN} twee />
           </section>
         )}
-        {groep && <GroepInvoer groep={groep} titel={t("hoofdstukBlad.formulier")} metInvulvelden={groep.soort === "teksten"} />}
+        {groep?.soort === "uitgangspunten" && (
+          <section className="rapport-groep" data-sectie="projectgegevens">
+            <div className="rapport-groep-kop"><h2>{t("hoofdstukBlad.grondslagen")}</h2></div>
+            <p className="rapport-intro">{t("hoofdstukBlad.grondslagenIntro")}</p>
+            <ProjectVelden namen={GRONDSLAG_VELDEN} />
+            <h3 className="rapport-subkop">{t("hoofdstukBlad.normen")}</h3>
+            <NormenEditor />
+          </section>
+        )}
+        {/* Een hoofdstuk met een eigen sectie (Uitgangspunten, Belastingen) zet zijn nummer voor de titel: dan de titel van het hoofdstuk. */}
+        {groep && knoop && (
+          <GroepInvoer groep={groep} titel={groep.soort === "teksten" ? t("hoofdstukBlad.formulier") : titelVan(knoop, rapport)} metInvulvelden={groep.soort === "teksten"} />
+        )}
       </OpzetBron>
     </div>
   );
