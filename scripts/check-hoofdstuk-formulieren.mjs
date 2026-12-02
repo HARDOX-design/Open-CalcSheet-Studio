@@ -21,6 +21,7 @@ import {
 import { hoofdstukkenUitAfdruk } from "../packages/desktop/src/rapport/hoofdstukkenAlsBladen.ts";
 import { leesEenheden } from "../packages/desktop/src/store/canvasBlad.ts";
 import { andereTaalVan, metTekst, taalVanTekst } from "../packages/desktop/src/rapport/taalwissel.ts";
+import { bureauVerschil } from "../packages/desktop/src/rapport/bureau.ts";
 
 let fouten = 0;
 const meld = (ok, wat, detail = "") => {
@@ -174,6 +175,77 @@ console.log("\nHet formulier en het blad, met het echte rapport (jsdom)");
   const nieuweKopie = [`'<div class="rpa-wortel rpa-in-blad">`, ...[...plek.querySelectorAll(".rpa-wortel > section")]
     .filter((sec) => sec.querySelector('[data-inhoud="inleiding"]')).map((sec) => `'${sec.outerHTML.replace(/\n/g, " ")}`), "'</div>"].join("\n");
   meld(zelfdeInhoud(nieuweKopie, hoofdstukkenNu().get("inleiding"), lezer), "een kopie die toont wat het formulier toont, is gelijk: die wordt stil een plek");
+
+  // Het Voorblad: de projectgegevens om in te vullen, en bijwerken naar het bureauprofiel.
+  const { useBureauStore } = app;
+  const klik = (el) => flushSync(() => el.dispatchEvent(new window.MouseEvent("click", { bubbles: true })));
+  const profiel = structuredClone(useBureauStore.getState().profiel);
+  const bureau = { ...profiel, naam: "Voorbeeldbureau", plaats: "Plaats", logo: "data:image/png;base64,b3Vk", constructeurs: [] };
+  useBureauStore.setState({ profiel: bureau });
+  s().werkRapportBij((r) => ({ ...r, bureau: structuredClone(bureau) }));
+  const voorblad = tekenInvoer("'<div class=\"rpa-wortel rpa-in-blad\"><section class=\"rpa-sectie rpa-voorblad\"><div data-voorblad></div></section></div>");
+  const knopVan = () => voorblad.plek.querySelector(".rapport-bureau-bijwerken > button");
+  meld([...voorblad.plek.querySelectorAll("input[type=text]")].some((i) => i.value === "Andere hal"), "het Voorblad toont de projectnaam als veld om in te vullen");
+  meld(knopVan().disabled && knopVan().textContent === "Gelijk aan het bureauprofiel", "kopie en profiel gelijk: de knop kan niet", knopVan().textContent);
+  useBureauStore.setState({ profiel: { ...bureau, plaats: "Andere plaats", logo: "data:image/png;base64,bmlldXc=" } });
+  flushSync(() => {});
+  meld(!knopVan().disabled && knopVan().textContent === "Bijwerken naar bureauprofiel", "het profiel wijkt af: de knop kan");
+  klik(knopVan());
+  const rijen = [...voorblad.plek.querySelectorAll(".rapport-verschil tbody tr")];
+  gelijk("vooraf: wat er verandert, per veld", rijen.map((r) => r.querySelector("th").textContent), ["Plaats", "Logo"]);
+  meld(rijen[1].querySelectorAll("img.rapport-miniatuur").length === 2, "een afbeelding als miniatuur, oud en nieuw");
+  const stappen = s().verleden.length;
+  klik([...voorblad.plek.querySelectorAll(".rapport-verschil button")].find((b) => b.textContent === "Bijwerken"));
+  meld(s().rapport.bureau.plaats === "Andere plaats" && s().verleden.length === stappen + 1, "één klik: het profiel in het rapport, één stap in ongedaan maken");
+  s().ongedaan();
+  meld(s().rapport.bureau.plaats === "Plaats", "ongedaan maken zet de kopie terug");
+  voorblad.weg();
+}
+
+console.log("\nHet Voorblad: bijwerken naar het bureauprofiel");
+{
+  const beeld = (kleur) => `data:image/png;base64,${Buffer.from(kleur).toString("base64")}`;
+  const basis = {
+    naam: "Voorbeeldbureau", adres: "Straat 1", postcode: "1234 AB", plaats: "Plaats", telefoon: "", email: "",
+    logo: beeld("oud"), logoInKop: false, voetafbeelding: "", kopTekst: "", voetTekst: "",
+    huisstijl: { hoofdkleur: "#111111", accentkleur: "#222222", tabeltekst: "#333333", invoerkleur: "#444444", lettertype: "Inter" },
+    constructeurs: [{ naam: "A. Voorbeeld", telefoon: "", email: "" }],
+  };
+  const profiel = {
+    ...basis, plaats: "Andere plaats", logo: beeld("nieuw"), logoInKop: true, kopTekst: "{bureau}||{pagina}",
+    huisstijl: { ...basis.huisstijl, hoofdkleur: "#abcdef" },
+    constructeurs: [...basis.constructeurs, { naam: "B. Voorbeeld", telefoon: "", email: "" }],
+  };
+  gelijk("gelijk: geen verschil", bureauVerschil(basis, structuredClone(basis)), []);
+  const verschil = bureauVerschil(basis, profiel);
+  gelijk("per veld wat verandert, in de volgorde van het scherm", verschil.map((v) => v.veld),
+    ["plaats", "logo", "logoInKop", "kopTekst", "huisstijl.hoofdkleur", "constructeurs"]);
+  meld(verschil.find((v) => v.veld === "logo").beeld && !verschil.find((v) => v.veld === "plaats").beeld, "een afbeelding is een afbeelding, een tekst een tekst");
+  gelijk("de constructeurs als regels", verschil.find((v) => v.veld === "constructeurs").nieuw, "A. Voorbeeld\nB. Voorbeeld");
+
+  // De MCP-tool, met een eigen omgeving: droog alleen het verschil, anders het profiel in het rapport.
+  const { MCP_TOOLS } = await import("../packages/desktop/src/mcp/tools.ts");
+  const tool = MCP_TOOLS.find((t) => t.name === "report_update_bureau");
+  let rapport = { bureau: structuredClone(basis) };
+  let gezet = 0;
+  const ctx = (metProfiel = true) => ({
+    omgeving: {
+      stand: () => ({ rapport }),
+      ...(metProfiel ? { bureauProfiel: () => profiel } : {}),
+      acties: { zetRapportDeel: (pad, waarde) => { gezet++; rapport = { ...rapport, [pad]: waarde }; } },
+    },
+  });
+  const lees = (uit) => uit.data ?? uit;
+  meld(!!tool, "de tool report_update_bureau bestaat");
+  const droog = lees(await tool.handler({ dryRun: true }, ctx()));
+  meld(droog.updated === false && droog.changes?.length === 6 && gezet === 0, "droog: alleen het verschil, niets gewijzigd", JSON.stringify(droog).slice(0, 300));
+  meld(typeof droog.changes.find((c) => c.field === "logo").new.bytes === "number", "een afbeelding als grootte, niet als data");
+  const echt = lees(await tool.handler({}, ctx()));
+  meld(echt.updated === true && gezet === 1 && rapport.bureau.plaats === "Andere plaats", "anders: het profiel in het rapport", JSON.stringify(echt).slice(0, 200));
+  const nogmaals = lees(await tool.handler({}, ctx()));
+  meld(nogmaals.equal === true && gezet === 1, "daarna gelijk: niets meer te doen");
+  const zonder = lees(await tool.handler({}, ctx(false)));
+  meld(JSON.stringify(zonder).includes("NOT_AVAILABLE"), "zonder bureauprofiel (de rekendienst): niet beschikbaar", JSON.stringify(zonder).slice(0, 200));
 }
 
 console.log(fouten ? `\n${fouten} fout(en)` : "\nAlles in orde");

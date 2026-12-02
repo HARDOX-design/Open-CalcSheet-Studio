@@ -707,7 +707,8 @@
     "geenVoorbeeld": "Ataskaitos peržiūra dar neparengta. Palaukite, kol ji bus paruošta dešinėje, ir bandykite dar kartą.",
     "blijvendTitel": "Nuolatinės apkrovos",
     "voorblad": "Titulinis lapas",
-    "voorbladIntro": "Tituliniame lape rodomi projekto duomenys ir toliau pateikti dokumento duomenys bei pakeitimai. Pakeitimas iš karto matomas tituliniame lape."
+    "voorbladIntro": "Tituliniame lape rodomi projekto duomenys ir toliau pateikti dokumento duomenys bei pakeitimai. Pakeitimas iš karto matomas tituliniame lape.",
+    "bureauIntro": "Ataskaita saugo savo biuro kopiją (logotipas, poraštės paveikslėlis, firminis stilius, antraštė ir poraštė, biuro duomenys, konstruktoriai), kad išleista ataskaita nesikeistų. Atnaujinus perimamas profilis iš Nustatymai → Biuras."
   },
   "hoofdstukBlad": {
     "intro": "Tai, ką čia įvedate, iš karto matoma lape – ekrane ir popieriuje. Tai priklauso ataskaitai ir projekto duomenims, ne vien šiam lapui.",
@@ -718,5 +719,42 @@
     "kopie": "Šiame lape vis dar rodoma fiksuota skyriaus kopija, pakeista rankiniu būdu. Toliau esanti forma lape veiks tik ją susiejus.",
     "koppel": "Susieti su forma",
     "koppelVraag": "Lape esanti kopija bus pakeista skyriumi iš formos. Rankiniu būdu kopijoje atlikti pakeitimai bus prarasti. Tęsti?"
+  },
+  "bureauBijwerken": {
+    "knop": "Atnaujinti pagal biuro profilį",
+    "gelijk": "Sutampa su biuro profiliu",
+    "geenProfiel": "Biuro profilio dar nėra. Užpildykite jį skiltyje Nustatymai → Biuras.",
+    "uitleg": "Pakeičia šios ataskaitos biuro kopiją profiliu iš Nustatymai → Biuras. Pirmiausia matote, kas pasikeis.",
+    "titel": "Kas pasikeis",
+    "intro_one": "Pasikeis vienas laukas. Patvirtinkite, kad perimtumėte profilį; anuliavimas grąžina ankstesnę būseną.",
+    "intro_few": "Pasikeis {{count}} laukai. Patvirtinkite, kad perimtumėte profilį; anuliavimas grąžina ankstesnę būseną.",
+    "intro_many": "Pasikeis {{count}} laukų. Patvirtinkite, kad perimtumėte profilį; anuliavimas grąžina ankstesnę būseną.",
+    "intro_other": "Pasikeis {{count}} laukų. Patvirtinkite, kad perimtumėte profilį; anuliavimas grąžina ankstesnę būseną.",
+    "veld": "Laukas",
+    "oud": "Dabar ataskaitoje",
+    "nieuw": "Iš biuro profilio",
+    "bevestig": "Atnaujinti",
+    "leeg": "tuščia",
+    "velden": {
+      "naam": "Pavadinimas",
+      "adres": "Adresas",
+      "postcode": "Pašto kodas",
+      "plaats": "Miestas",
+      "telefoon": "Telefonas",
+      "email": "El. paštas",
+      "logo": "Logotipas",
+      "voetafbeelding": "Poraštės paveikslėlis",
+      "logoInKop": "Logotipas antraštėje",
+      "kopTekst": "Puslapio antraštė",
+      "voetTekst": "Puslapio poraštė",
+      "huisstijl": {
+        "hoofdkleur": "Pagrindinė spalva",
+        "accentkleur": "Akcento spalva",
+        "tabeltekst": "Lentelės tekstas",
+        "invoerkleur": "Įvesties spalva",
+        "lettertype": "Šriftas"
+      },
+      "constructeurs": "Konstruktoriai"
+    }
   }
 }
