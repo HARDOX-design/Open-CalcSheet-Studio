@@ -23,13 +23,15 @@ export function R({ naam, format, children }: { naam: string; format?: string; c
   return <span data-reken={naam} data-format={format}>{children}</span>;
 }
 
-export function Vlak({ klasse, stuk, children }: {
+export function Vlak({ klasse, stuk, van, children }: {
   klasse?: string;
   /** De sleutel van het stuk van een hoofdstuk (Knopen.tsx): een blok van een canvasblad wijst ermee naar zijn stuk. */
   stuk?: string;
+  /** De uitwerking van dit blad staat hier, in hoofdstuk Berekeningen: dan niet nog eens in bijlage A. */
+  van?: string;
   children?: ReactNode;
 }) {
-  return <div className={klasse ? `rpa-vlak ${klasse}` : "rpa-vlak"} data-stuk={stuk}>{children}</div>;
+  return <div className={klasse ? `rpa-vlak ${klasse}` : "rpa-vlak"} data-stuk={stuk} data-uitwerking-van={van}>{children}</div>;
 }
 
 /**
