@@ -14,6 +14,7 @@ import { vastgelegdeNormen, type ProjectNorm } from "../../store/projectNormen";
 import { usePrintStore } from "../../store/printStore";
 import { ucTekst } from "./bladResultaat";
 import { rekenBladDoor, zorgVoorKernstijlen, type DoorgerekendBlad } from "./bladDoorrekenen";
+import { inBerekeningen } from "./HoofdstukBlad";
 import { Oordeel, PrintBlad } from "./PrintBlad";
 import "./PrintDocument.css";
 import { metToetsingen } from "../../rekenen/toetsCache";
@@ -291,8 +292,9 @@ export function UitdraaiInhoud({ uitdraai }: { uitdraai: Uitdraai }) {
  */
 function EigenRapport({ uitdraai }: { uitdraai: Uitdraai }) {
   const taal = useProjectStore((s) => s.rapport.taal);
+  const rapport = useProjectStore((s) => s.rapport);
   const { bladen, alleBladen } = uitdraai;
-  const nummers = new Map(bijlageBladen(alleBladen, (b) => !!bladSoortVan(b)).map(({ blad, nummer }) => [blad.id, nummer]));
+  const nummers = new Map(bijlageBladen(alleBladen, (b) => !!bladSoortVan(b), inBerekeningen(rapport, alleBladen)).map(({ blad, nummer }) => [blad.id, nummer]));
   const hoofdstukken = bladen.filter((b) => isRapportBlad(b.ex.source));
   const bijlage = bladen.filter((b) => nummers.has(b.ex.id));
   // Een los gekozen blad dat in een hoofdstuk staat: dan gewoon dat blad, zoals altijd.

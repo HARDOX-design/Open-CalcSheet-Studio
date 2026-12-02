@@ -9,6 +9,7 @@
  */
 import { tekstBreedte } from "./materialen.ts";
 import { bijlageBladAnker } from "./opzet.ts";
+import { BEREKENINGEN, UIT_PLEK, UITWERKING_VAN } from "./hoofdstukPlek.ts";
 
 export const INHOUD_PLEK = '<div data-inhoudsopgave></div>';
 
@@ -30,12 +31,25 @@ export const heeftEigenVoorblad = (bladen: readonly { source?: string }[]) =>
   bladen.some((b) => (b.source ?? "").includes(INHOUD_PLEK));
 
 /**
- * De bladen waarvan de uitwerking al in een hoofdstukblad staat (een paragraaf van H6, met
- * het blad als anker): die komen niet nog eens in bijlage A.
+ * De bladen waarvan de uitwerking al in een hoofdstukblad staat (een paragraaf van H6): die
+ * komen niet nog eens in bijlage A.
+ *
+ * - H6 met een plek (hoofdstukPlek.ts): de bladen die volgens het rapport in het hoofdstuk
+ *   staan (`inHoofdstuk`); is de plek al gevuld, dan de bladen met hun uitwerking erin
+ *   (UITWERKING_VAN). Een blad met alleen een paragraaf ("zie bijlage A.2") blijft in de bijlage.
+ * - H6 als kopie (van vóór de plek): elk blad met een paragraaf, met het blad als anker.
  */
-export function ingebedInHoofdstuk(bladen: readonly { id: string; source?: string }[]): Set<string> {
+export function ingebedInHoofdstuk(
+  bladen: readonly { id: string; source?: string }[],
+  inHoofdstuk: (id: string) => boolean = () => false,
+): Set<string> {
   const rapport = bladen.filter((b) => isRapportBlad(b.source)).map((b) => b.source ?? "");
-  return new Set(bladen.filter((b) => !isRapportBlad(b.source) && rapport.some((r) => r.includes(`data-inhoud="${b.id}"`))).map((b) => b.id));
+  const staatIn = (id: string) => rapport.some((r) => {
+    if (r.includes(`data-hoofdstuk="${BEREKENINGEN}"`)) return inHoofdstuk(id);
+    if (r.includes(`${UIT_PLEK}="${BEREKENINGEN}"`)) return r.includes(`${UITWERKING_VAN}="${id}"`) || inHoofdstuk(id);
+    return r.includes(`data-inhoud="${id}"`);
+  });
+  return new Set(bladen.filter((b) => !isRapportBlad(b.source) && staatIn(b.id)).map((b) => b.id));
 }
 
 /**
@@ -46,8 +60,10 @@ export function ingebedInHoofdstuk(bladen: readonly { id: string; source?: strin
 export function bijlageBladen<B extends { id: string; source?: string; templateId?: string }>(
   bladen: readonly B[],
   eigenSoort: (b: B) => boolean = () => false,
+  /** Staat de uitwerking van dit blad volgens het rapport in H6 (ingebedInHoofdstuk)? */
+  inHoofdstuk?: (id: string) => boolean,
 ): { blad: B; nummer: string }[] {
-  const ingebed = ingebedInHoofdstuk(bladen);
+  const ingebed = ingebedInHoofdstuk(bladen, inHoofdstuk);
   return bladen
     .filter((b) => !isRapportBlad(b.source) && !ingebed.has(b.id) && ((b.source ?? "").trim() !== "" || eigenSoort(b)))
     .map((blad, i) => ({ blad, nummer: `A.${i + 1}` }));
@@ -79,6 +95,8 @@ export function inhoudVanBladen<B extends { id: string; naam: string; source?: s
   koppenVan: (bron: string) => readonly string[] = () => [],
   /** Is dit een blad van een eigen soort (een PDF, een werkmap)? Dat heeft geen rekentekst. */
   eigenSoort: (b: B) => boolean = () => false,
+  /** Staat de uitwerking van dit blad volgens het rapport in H6 (ingebedInHoofdstuk)? */
+  inHoofdstuk?: (id: string) => boolean,
 ): InhoudRegel[] {
   const uit: InhoudRegel[] = [];
   for (const b of bladen) {
@@ -90,7 +108,7 @@ export function inhoudVanBladen<B extends { id: string; naam: string; source?: s
       uit.push({ nummer: m ? m[1] : "", titel: m ? m[2] : t, anker, niveau: niveau === "1" ? 1 : 2 });
     }
   }
-  const bijlage = bijlageBladen(bladen, eigenSoort);
+  const bijlage = bijlageBladen(bladen, eigenSoort, inHoofdstuk);
   if (bijlage.length) uit.push({ nummer: "A", titel: bijlageTitel, anker: BIJLAGE_ANKER, niveau: 1, bijlage: true });
   for (const { blad, nummer } of bijlage) {
     uit.push({ nummer, titel: blad.naam, anker: bladAnker(blad.id), niveau: 2 });

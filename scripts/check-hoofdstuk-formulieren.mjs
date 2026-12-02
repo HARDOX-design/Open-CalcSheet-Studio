@@ -72,8 +72,10 @@ console.log("\nEen blad van vóór de plek: de opmaak als kopie");
   ].join("\n") + "\n";
   gelijk("het hoofdstuk van de kopie", letterlijkHoofdstuk(kopie), "inleiding");
   gelijk("met een formulier, als kopie", hoofdstukMetFormulier(kopie), { anker: "inleiding", letterlijk: true });
-  gelijk("een kopie van een hoofdstuk zonder formulier: geen formulier",
-    hoofdstukMetFormulier(kopie.replace('data-inhoud="inleiding"', 'data-inhoud="berekeningen"')), null);
+  gelijk("een kopie van een hoofdstuk zonder formulier (een eigen hoofdstuk): geen formulier",
+    hoofdstukMetFormulier(kopie.replace('data-inhoud="inleiding"', 'data-inhoud="eigen-hoofdstuk"')), null);
+  gelijk("een kopie van H6 Berekeningen: met formulier",
+    hoofdstukMetFormulier(kopie.replace('data-inhoud="inleiding"', 'data-inhoud="berekeningen"')), { anker: "berekeningen", letterlijk: true });
   gelijk("koppelen: de wortel blijft, de kopie wordt een plek", alsPlekBlad(kopie, "inleiding"),
     `'<div class="rpa-wortel rpa-in-blad" style="--x: 1">\n'${hoofdstukPlek("inleiding")}\n'</div>\n`);
   const zelfde = [{ sleutel: "inleiding", nieuwePagina: true, html: '<div class="rpa-vlak"><h1 class="rpa-h1" data-inhoud="inleiding">1 Inleiding</h1><p class="rpa-tekst">Tekst van het rapport</p></div>' }];

@@ -30,7 +30,20 @@ const NIEUW_VEL = "data-nieuw-vel";
  * De hoofdstukken met een formulier: hun blad krijgt bij het omzetten een plek in plaats van
  * een kopie. Wat er nog niet bij staat, blijft een kopie zoals het rapport het toonde.
  */
-export const HOOFDSTUKKEN_MET_FORMULIER: readonly string[] = ["inleiding", "projectgegevens", "constructie", "uitgangspunten", "belastingen"];
+export const HOOFDSTUKKEN_MET_FORMULIER: readonly string[] = ["inleiding", "projectgegevens", "constructie", "uitgangspunten", "belastingen", "berekeningen"];
+
+/**
+ * Het hoofdstuk met de uitwerking van rekenbladen erin (H6). Zijn plek wordt gevuld met de
+ * bladen doorgerekend (components/calc/HoofdstukBlad.tsx), zodat een wijziging in een blad er
+ * meteen in staat.
+ */
+export const BEREKENINGEN = "berekeningen";
+
+/** Op de uitwerking van een blad in hoofdstuk Berekeningen: van welk blad (Knopen.tsx). */
+export const UITWERKING_VAN = "data-uitwerking-van";
+
+/** Op een sectie die uit de plek van een hoofdstuk komt: van welk hoofdstuk. */
+export const UIT_PLEK = "data-uit-plek";
 
 /**
  * Het hoofdstuk met een formulier van een blad: met een plek, of als letterlijke kopie van
@@ -217,6 +230,9 @@ export function vulHoofdstukPlekken(
   if (!heeftHoofdstukPlek(html)) return html;
   return html.replace(PLEK_RE, (_heel, anker: string, stuk: string | undefined) => {
     const stukken = stukkenVan(anker) ?? [];
+    // H6 gevuld: zijn secties dragen het hoofdstuk, zodat bijlage A alleen de bladen met hun
+    // uitwerking hier (UITWERKING_VAN) overslaat, en niet elk blad met een paragraaf.
+    if (!stuk && anker === BEREKENINGEN) return sectiesVan(stukken).replace(/<section class="rpa-sectie">/g, `<section class="rpa-sectie" ${UIT_PLEK}="${anker}">`);
     if (!stuk) return sectiesVan(stukken);
     let uit = blokVan(stukken, stuk);
     const b = blokken.get(anker);

@@ -470,7 +470,7 @@ kop("7. De afdruk als html");
   const goud = lees("fixtures/rapport-oud-v4.html").trimEnd();
   // De markering van een rekenend getal (raster.tsx, R) en de sleutel van een stuk (data-stuk)
   // zijn geen opmaak: zonder vergelijken.
-  const zonderReken = (html) => html.replace(/<span data-reken="[^"]*"(?: data-format="[^"]*")?>([^<]*)<\/span>/g, "$1").replace(/ data-stuk="[^"]*"/g, "");
+  const zonderReken = (html) => html.replace(/<span data-reken="[^"]*"(?: data-format="[^"]*")?>([^<]*)<\/span>/g, "$1").replace(/ data-(?:stuk|uitwerking-van)="[^"]*"/g, "");
   const nu = zonderReken(perRegel(m.teken()));
   toets("een Nederlands project met land en generatie: tot op de letter als het oude", nu === goud, nu.split("\n").find((r, i) => r !== goud.split("\n")[i])?.slice(0, 300));
   zet(project.rapport, {});

@@ -21,7 +21,7 @@ import { categorie, klasseWaarden } from "./normwaarden.ts";
 import { leesVulling } from "./opbouw.ts";
 import { NIEUW_VEL } from "./rapportBladSecties.ts";
 import { VOORBLAD_PLEK } from "./voorbladPlek.ts";
-import { HOOFDSTUKKEN_MET_FORMULIER, hoofdstukPlek } from "./hoofdstukPlek.ts";
+import { BEREKENINGEN, HOOFDSTUKKEN_MET_FORMULIER, hoofdstukPlek } from "./hoofdstukPlek.ts";
 
 /** Het hoofdstuk dat een canvasblad wordt. */
 export const CANVAS_HOOFDSTUK = "belastingen";
@@ -255,12 +255,12 @@ interface Stuk {
 
 /**
  * Krijgt dit hoofdstuk een plek? Als het een formulier heeft en elk stuk zijn sleutel draagt.
- * Een hoofdstuk met een rekenblad erin (Berekeningen) blijft een kopie: daar staat de
- * uitwerking van dat blad in.
+ * Een ander hoofdstuk met een rekenblad erin blijft een kopie; Berekeningen (H6) niet: zijn
+ * plek rekent de bladen zelf door.
  */
 function metPlek(anker: string, stukken: readonly Stuk[]): boolean {
   return HOOFDSTUKKEN_MET_FORMULIER.includes(anker) && stukken.length > 0 && stukken.every((s) => s.sleutel)
-    && !stukken.some((s) => /class="rpa-hb|class="print-blad/.test(s.html));
+    && (anker === BEREKENINGEN || !stukken.some((s) => /class="rpa-hb|class="print-blad/.test(s.html)));
 }
 
 /** px naar mm, bij 96 px per inch. */
