@@ -8,8 +8,10 @@ import Voorblad from "../rapport/afdruk/Voorblad";
 import { useRapportBureau, type RapportWeergave } from "../rapport/afdruk/useRapportWeergave";
 import DocumentSectie from "../rapport/paneel/DocumentSectie";
 import RevisieSectie from "../rapport/paneel/RevisieSectie";
-import { NaarProjectgegevens, OpzetBron } from "../rapport/paneel/velden";
+import { NaarProjectgegevens, OpzetBron, Sectie } from "../rapport/paneel/velden";
+import BureauBijwerken from "../rapport/paneel/BureauBijwerken";
 import "../rapport/RapportPanel.css";
+import "./ProjectGegevensPanel.css";
 
 /**
  * De uitwerking van een blad met het voorblad erin, als het blad de plek ervoor heeft
@@ -37,7 +39,8 @@ export function useVoorbladPlek(html: string): string {
 
 /**
  * Het invoerscherm van het blad Voorblad: de documentgegevens en de revisies van het rapport,
- * met de weg naar de projectgegevens. Wat hier staat, is wat het voorblad toont.
+ * de projectgegevens op het voorblad (dezelfde velden als in de projectgegevens, geen kopie) en
+ * het bijwerken van het bureau naar het bureauprofiel. Wat hier staat, is wat het voorblad toont.
  */
 export default function VoorbladInvoer() {
   const { t } = useTranslation("rapport");
@@ -49,8 +52,11 @@ export default function VoorbladInvoer() {
         <NaarProjectgegevens />
       </div>
       <OpzetBron>
-        <DocumentSectie />
+        <DocumentSectie projectvelden />
         <RevisieSectie />
+        <Sectie id="bureau" titel={t("secties.bureau")} intro={t("alsBladen.bureauIntro")}>
+          <BureauBijwerken />
+        </Sectie>
       </OpzetBron>
     </div>
   );

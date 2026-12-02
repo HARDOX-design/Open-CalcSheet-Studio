@@ -1,6 +1,7 @@
 import { groepNaam, moduleNaam } from "../components/calc/moduleNaam";
 import { useProjectStore, PROJECT_ID, RAPPORT_ID } from "../store/projectStore";
 import { usePrintStore } from "../store/printStore";
+import { useBureauStore } from "../store/bureauProfiel";
 import { useModuleBibliotheek, type CatalogusModule } from "../store/moduleBibliotheek";
 import { leesProjectBestand } from "../store/projectBestand";
 import { templates } from "../templates";
@@ -118,6 +119,7 @@ export const liveOmgeving: McpOmgeving = {
   moduleNaam,
   groepNaam,
   speciaal: { project: PROJECT_ID, rapport: RAPPORT_ID },
+  bureauProfiel: () => useBureauStore.getState().profiel,
 
   acties: {
     voegToe: (templateId, basisNaam, source) => useProjectStore.getState().voegToe(templateId, basisNaam, source),
