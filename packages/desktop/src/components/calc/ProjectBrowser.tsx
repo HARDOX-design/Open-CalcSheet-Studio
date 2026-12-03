@@ -229,6 +229,7 @@ const Klap = ({ open }: { open: boolean }) => (
  * een ander rapport opent het; een klik op het open rapport klapt zijn bladen in of uit.
  */
 function RapportRij({
+  id,
   naam,
   aantal,
   open,
@@ -239,6 +240,7 @@ function RapportRij({
   onNaam,
   onVerwijder,
 }: {
+  id: string;
   naam: string;
   aantal: number;
   /** Dit is het open rapport. */
@@ -285,6 +287,8 @@ function RapportRij({
         <Klap open={open && uitgeklapt} />
         <Icoon id="report.cover" />
         <span className="pb-naam">{naam}</span>
+        {/* Het id voor een verwijzing uit een ander rapport: #r2_1.R_paal (rekenen/verwijzingen.ts). */}
+        <span className="pb-ref" title={tw("rapporten.ref", { id })}>#{id}</span>
         <span className="pb-teller">{aantal}</span>
       </button>
       <span className="pb-acties">
@@ -397,6 +401,7 @@ export default function ProjectBrowser() {
             return (
               <div key={r.id} className="pb-rapport-blok">
                 <RapportRij
+                  id={r.id}
                   naam={naam}
                   aantal={aantal}
                   open={open}

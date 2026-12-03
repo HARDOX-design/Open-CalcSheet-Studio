@@ -13,6 +13,7 @@ import { wisSessie, zetVastgelegd } from "../rekenen/toetsCache";
 import { ruweEigenEenheden } from "./projectEenheden";
 import { projectTekstVan } from "./projectBlad";
 import { globaleSleutel } from "../rekenen/globalen";
+import { zetRapportBladen } from "../rekenen/verwijzingen";
 import { getSetting, setSetting } from "../store";
 import { legeGegevens, type ProjectGegevens } from "./projectGegevens";
 import i18next, { LANGUAGES } from "../i18n/config";
@@ -1368,10 +1369,45 @@ function volgProjectTekst(s: Pick<ProjectState, "gegevens" | "rapport" | "exempl
 volgProjectTekst(useProjectStore.getState());
 useProjectStore.subscribe(volgProjectTekst);
 
+/*
+ * De bladen van alle rapporten, voor een verwijzing naar een blad in een ander rapport
+ * (`#r2_1.R_paal`, rekenen/verwijzingen.ts). Bij één rapport niets. De projecttekst van een
+ * rapport wordt pas gemaakt als er een verwijzing naar een blad ervan is.
+ */
+let vorigeRapportBronnen: readonly unknown[] = [];
+function volgRapportBladen(s: ProjectState) {
+  const nu = [s.rapporten, s.rapportId, s.exemplaren, s.gegevens, s.rapport.belastingen, s.rapport.taal];
+  if (nu.every((b, i) => b === vorigeRapportBronnen[i])) return;
+  vorigeRapportBronnen = nu;
+  if (s.rapporten.length < 2) {
+    zetRapportBladen([]);
+    return;
+  }
+  zetRapportBladen(rapportenVan(s).map((r) => {
+    let tekst: ReturnType<typeof projectTekstVan>;
+    let klaar = false;
+    return {
+      id: r.id,
+      bladen: r.exemplaren,
+      project: () => {
+        if (!klaar) {
+          tekst = projectTekstVan(s.gegevens, r.rapport.belastingen, r.rapport.taal, r.exemplaren);
+          klaar = true;
+        }
+        return tekst;
+      },
+    };
+  }));
+}
+volgRapportBladen(useProjectStore.getState());
+useProjectStore.subscribe(volgRapportBladen);
+
 // De vastgelegde antwoorden van FEM Studio, voor elk blad en elk rekenpad (rekenen/toetsCache.ts).
-zetVastgelegd(useProjectStore.getState().exemplaren.map((e) => e.toetsingen));
+// Ook die van de andere rapporten: een blad daaruit rekent mee bij een verwijzing.
+const alleToetsingen = (s: ProjectState) => rapportenVan(s).flatMap((r) => r.exemplaren.map((e) => e.toetsingen));
+zetVastgelegd(alleToetsingen(useProjectStore.getState()));
 useProjectStore.subscribe((s, vorige) => {
-  if (s.exemplaren !== vorige.exemplaren) zetVastgelegd(s.exemplaren.map((e) => e.toetsingen));
+  if (s.exemplaren !== vorige.exemplaren || s.rapporten !== vorige.rapporten) zetVastgelegd(alleToetsingen(s));
 });
 
 /** Het eenhedenstelsel voor een nieuw project (Instellingen, tab Units). */

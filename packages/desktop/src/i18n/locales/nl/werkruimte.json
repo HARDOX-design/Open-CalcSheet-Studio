@@ -1107,6 +1107,7 @@
     }
   },
   "rapporten": {
+    "ref": "Waarden uit een blad van dit rapport in een ander rapport: #{{id}}_1.naam, met na het liggend streepje het kenmerk van het blad",
     "naamloos": "Rapport {{nr}}",
     "toevoegen": "Rapport toevoegen",
     "toevoegenUitleg": "Nog een rapport in dit project, over een ander onderwerp: een eigen titel, revisies, belastingen en bladen. De projectgegevens gelden voor alle rapporten",

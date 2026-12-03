@@ -1107,6 +1107,7 @@
     }
   },
   "rapporten": {
+    "ref": "Values from a sheet of this report in another report: #{{id}}_1.name, where the part after the underscore is the reference of the sheet",
     "naamloos": "Report {{nr}}",
     "toevoegen": "Add report",
     "toevoegenUitleg": "A further report in this project, on another subject: its own title, revisions, loads and sheets. The project data applies to every report",

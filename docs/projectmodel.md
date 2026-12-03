@@ -194,10 +194,26 @@ van het open rapport) en `lijst`, op volgorde, met per rapport zijn `rapport` en
 `bladen`. Die hebben geen uitkomsten in het bestand; de app rekent ze bij het openen. Een
 project met één rapport schrijft de lijst niet, en zijn bestand is hetzelfde als voorheen.
 
+### Verwijzen naar een ander rapport
+
+Een blad neemt een waarde uit een blad in een ander rapport met het id van dat rapport voor
+het kenmerk van het blad: `#r2_1.R_paal` is `R_paal` uit blad 1 van rapport r2. Het id staat
+in de projectbrowser achter de titel van het rapport. Het werkt in een formule en in een
+invoerveld, ook voor een cel uit een spreadsheet-blad (`#r2_3.Blad1!B4`).
+
+Het blad uit het andere rapport rekent zoals in zijn eigen rapport: met de belastingen uit
+hoofdstuk 5 en de `#global` van dat rapport, en zijn eigen verwijzingen (`#1.x`) blijven
+naar zijn eigen rapport wijzen. Een kenmerk dat in het eigen rapport bestaat, gaat voor. Een
+kring over rapporten heen rekent niet rond, net als binnen één rapport.
+
+De store zet de bladen van alle rapporten klaar voor `rekenen/verwijzingen.ts`
+(`zetRapportBladen`); bij één rapport is die lijst leeg. Het venster met het 3D-projectmodel
+en de rekendienst kennen de andere rapporten niet: een verwijzing naar een ander rapport
+geeft daar geen waarde.
+
 Wat nog niet kan:
 
-- Een blad kan niet verwijzen naar een blad in een ander rapport (`#1.R_paal` zoekt in het
-  eigen rapport), en een blad verhuist niet van het ene rapport naar het andere.
+- Een blad verhuist niet van het ene rapport naar het andere.
 - Een andere lezer van het bestand, en een versie van de app van vóór de rapporten, ziet
   alleen het open rapport.
 - Een ander land of een ander template past alleen het open rapport aan.

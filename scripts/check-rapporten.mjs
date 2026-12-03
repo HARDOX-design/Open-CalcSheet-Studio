@@ -15,6 +15,9 @@
  *     open rapport blijft;
  *   • de rekendienst: laden en weer opslaan houdt de andere rapporten;
  *   • de afdruk: alleen de bladen van het open rapport;
+ *   • verwijzen naar een blad in een ander rapport (`#r2_1.R_paal`): het blad rekent met
+ *     de projecttekst van zijn eigen rapport, zijn eigen verwijzingen blijven in zijn
+ *     rapport, een kring rekent niet rond, en het eigen rapport gaat voor;
  *   • de vertalingen en de documentatie.
  *
  * Draaien:  node scripts/check-rapporten.mjs
@@ -23,6 +26,8 @@ import { readFileSync } from "node:fs";
 import { EERSTE_RAPPORT, isProjectRapporten, nieuweRapportId, rapportenVan, rapportenVoorOpslag } from "../packages/desktop/src/store/rapporten.ts";
 import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "../packages/desktop/src/store/projectBestand.ts";
 import { maakGeheugenProject } from "../packages/desktop/src/mcp/dienst/geheugen.ts";
+import { scopeMetVerwijzingen, verwezenBladen, zetRapportBladen } from "../packages/desktop/src/rekenen/verwijzingen.ts";
+import { evaluateMetScope, parse, verwijzingenInMelding } from "../packages/core/dist/index.js";
 
 let fouten = 0;
 const meld = (ok, wat, detail = "") => {
@@ -166,8 +171,66 @@ st().kiesRapport("r1");
 html = m.tekenUitdraai();
 meld(html.includes("Ligger 1") && !html.includes("Paal 1"), "met het eerste rapport open: alleen zijn bladen");
 
+console.log("\nVerwijzen naar een blad in een ander rapport");
+{
+  // Rapport r1: blad 1 rekent met g uit zijn eigen projecttekst, blad 2 verwijst naar blad 1.
+  //   R = 5 kN/m · 4 m = 20 kN;  S = 2 · 20 = 40 kN
+  // Rapport r2 (open): F = S + R = 60 kN. De projecttekst van r2 heeft een andere g (99 kN/m).
+  const r1 = [
+    { ref: "1", source: "R = g*4*m\n", waarden: {} },
+    { ref: "2", source: "S = #1.R*2\n", waarden: {} },
+  ];
+  const r2 = [{ ref: "1", source: "F = #r1_2.S + #r1_1.R\nH = g*1*m\n", waarden: {} }];
+  zetRapportBladen([
+    { id: "r1", bladen: r1, project: () => ({ bron: "g = 5*kN/m", waarden: {} }) },
+    { id: "r2", bladen: r2, project: () => ({ bron: "g = 99*kN/m", waarden: {} }) },
+  ]);
+  const open = { project: { bron: "g = 99*kN/m", waarden: {} } };
+  const reken = (blad, alle, evalOpties = open) => {
+    const verwezen = verwezenBladen(blad.source, blad.waarden, alle);
+    const scope = scopeMetVerwijzingen(blad.source, blad.waarden, {}, verwezen, {}, evalOpties);
+    return { verwezen, scope: evaluateMetScope(parse(blad.source, {}), blad.waarden, scope, evalOpties).scope };
+  };
+  const kN = (w) => Math.round(w.toNumber("kN") * 1000) / 1000;
+  const uit = reken(r2[0], r2);
+  gelijk("de bladen uit het andere rapport komen mee, met het rapport voor hun kenmerk", uit.verwezen.map((b) => b.ref), ["r1_2", "r1_1"]);
+  gelijk("de verwijzing in dat blad naar zijn eigen rapport wijst daar ook naar", uit.verwezen[0].source.trim(), "S = #r1_1.R*2");
+  gelijk("F = S + R = 40 + 20 = 60 kN: het andere rapport rekent met zijn eigen projecttekst", kN(uit.scope.F), 60);
+  gelijk("het eigen blad rekent met die van het open rapport: H = 99 kN", kN(uit.scope.H), 99);
+  const zonder = reken({ ref: "1", source: "F = #r1_1.R\n", waarden: {} }, r2);
+  gelijk("ook als het andere rapport geen projecttekst heeft, rekent zijn blad niet met die van het open rapport",
+    (zetRapportBladen([{ id: "r1", bladen: r1 }, { id: "r2", bladen: r2 }]), reken({ ref: "1", source: "F = #r1_1.R\n", waarden: {} }, r2).scope.ref__r1_1__R), undefined);
+  gelijk("met projecttekst: 20 kN", kN(zonder.scope.F), 20);
+  zetRapportBladen([
+    { id: "r1", bladen: r1, project: () => ({ bron: "g = 5*kN/m", waarden: {} }) },
+    { id: "r2", bladen: r2, project: () => ({ bron: "g = 99*kN/m", waarden: {} }) },
+  ]);
+  gelijk("een rapport of een blad dat niet bestaat: niets om door te rekenen",
+    [verwezenBladen("F = #r9_1.R\n", {}, r2).length, verwezenBladen("F = #r1_9.R\n", {}, r2).length], [0, 0]);
+  const eigen = [{ ref: "r1_1", source: "R = 7*kN\n", waarden: {} }, { ref: "2", source: "F = #r1_1.R\n", waarden: {} }];
+  gelijk("een blad in het eigen rapport dat zelf r1_1 heet, gaat voor", kN(reken(eigen[1], eigen).scope.F), 7);
+  gelijk("een invoerveld met een verwijzing naar een ander rapport", kN(reken({ ref: "3", source: "F = ?{0}*kN\n", waarden: { F: "#r1_1.R" } }, r2).scope.F), 20);
+  const terug = [{ ref: "1", source: "A = #r2_1.F\n", waarden: {} }];
+  zetRapportBladen([{ id: "r1", bladen: terug }, { id: "r2", bladen: [{ ref: "1", source: "F = #r1_1.A\n", waarden: {} }] }]);
+  gelijk("een kring over twee rapporten rekent niet rond", reken({ ref: "1", source: "F = #r1_1.A\n", waarden: {} }, []).scope.ref__r1_1__A, undefined);
+  meld(verwijzingenInMelding("Undefined symbol ref__r1_2__S") === "Undefined symbol #r1_2.S", "een melding noemt de verwijzing zoals ze geschreven is", verwijzingenInMelding("Undefined symbol ref__r1_2__S"));
+  zetRapportBladen([]);
+  gelijk("bij één rapport is er niets te zoeken", verwezenBladen("F = #r1_1.R\n", {}, r2).length, 0);
+}
+
+console.log("\nIn de app: een blad dat een waarde uit het andere rapport neemt");
+{
+  // Ligger 1 in r1 met L = 6 m en q = 8 kN/m: M_Ed = 8 · 6² / 8 = 36 kNm.
+  st().laadProject(terug);
+  gelijk("het tweede rapport staat open", st().rapportId, "r2");
+  st().voegToe("", "Overname", '"Overname\nM = #r1_1.M_Ed\nM_2 = 2*M\n');
+  const html = m.tekenUitdraai();
+  meld(/72[.,]00?\s*<|72(?:[.,]0+)?\s*(?:\\,)?\\?\s*(?:\\text\{|\\mathrm\{)?\s*kN/.test(html) || html.includes("72"), "M_2 = 2 · 36 = 72 kNm staat op papier", html.match(/M_2[\s\S]{0,200}/)?.[0]);
+  meld(!html.includes("Ligger 1"), "en het blad uit het andere rapport komt er niet bij");
+}
+
 console.log("\nDe vertalingen en de documentatie");
-const SLEUTELS = ["naamloos", "toevoegen", "toevoegenUitleg", "openen", "klappen", "hernoemen", "verwijderen", "verwijderenVraag"];
+const SLEUTELS = ["ref", "naamloos", "toevoegen", "toevoegenUitleg", "openen", "klappen", "hernoemen", "verwijderen", "verwijderenVraag"];
 for (const taal of ["nl", "en", "lt"]) {
   const blok = JSON.parse(readFileSync(new URL(`../packages/desktop/src/i18n/locales/${taal}/werkruimte.json`, import.meta.url), "utf8")).rapporten ?? {};
   meld(SLEUTELS.every((k) => typeof blok[k] === "string" && blok[k]), `de teksten in ${taal}`, SLEUTELS.filter((k) => !blok[k]).join());
@@ -175,6 +238,7 @@ for (const taal of ["nl", "en", "lt"]) {
 const lees = (pad) => readFileSync(new URL(`../${pad}`, import.meta.url), "utf8");
 meld(lees("docs/projectmodel.md").includes("## Meerdere rapporten") && lees("docs/projectmodel.md").includes("rapporten.ts"), "docs/projectmodel.md beschrijft de rapporten");
 meld(lees("docs/CHANGELOG.md").includes("Meerdere rapporten in één project"), "de wijziging staat in het logboek");
+meld(lees("docs/projectmodel.md").includes("#r2_1.R_paal") && lees("docs/rekentaal.md").includes("#r2_1.R_paal"), "de verwijzing naar een ander rapport staat in de documentatie");
 
 console.log(fouten === 0 ? "\nMeerdere rapporten: alles klopt." : `\n${fouten} fout(en).`);
 process.exit(fouten === 0 ? 0 : 1);

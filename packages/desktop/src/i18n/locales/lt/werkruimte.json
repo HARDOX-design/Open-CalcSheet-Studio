@@ -1125,6 +1125,7 @@
     }
   },
   "rapporten": {
+    "ref": "Šios ataskaitos lapo reikšmės kitoje ataskaitoje: #{{id}}_1.vardas, po pabraukimo brūkšnio – lapo žymė",
     "naamloos": "Ataskaita {{nr}}",
     "toevoegen": "Pridėti ataskaitą",
     "toevoegenUitleg": "Dar viena šio projekto ataskaita kita tema: savas pavadinimas, pataisos, apkrovos ir lapai. Projekto duomenys galioja visoms ataskaitoms",

@@ -103,6 +103,10 @@ in de omschrijving de handberekening.
   (`packages/core/src/verwijzing.ts`); de app zet de waarde onder die naam in de scope
   (`packages/desktop/src/rekenen/verwijzingen.ts`). Een losse module verwijst nooit naar
   een ander blad: dat doet de constructeur in zijn eigen project.
+- **Een blad in een ander rapport:** heeft het project meer dan één rapport, dan staat het
+  id van het rapport voor het kenmerk van het blad: `#r2_1.R_paal` is `R_paal` uit blad 1
+  van rapport r2. Het id staat in de projectboom achter de titel van het rapport. Dat blad
+  rekent met de belastingen van zijn eigen rapport. Zie `docs/projectmodel.md`.
 - **Een cel uit een spreadsheet-blad:** typ in een invoerveld `#3.Blad1!B4`: blad 3,
   werkblad Blad1, cel B4. Een werkblad met een spatie of leesteken staat tussen enkele
   aanhalingstekens, zoals in een spreadsheet: `#3.'Lasten vloer'!B4`. Het invoerscherm
