@@ -32,6 +32,7 @@ import { isMarimoBlad, leesMarimoNotebook } from "./marimoBlad.ts";
 import { leesVarianten } from "./varianten.ts";
 import { controleVoorBestand, leesControle } from "./controle.ts";
 import { leesIncludeKopieen } from "./includes.ts";
+import { isProjectRapporten, type ProjectRapporten } from "./rapporten.ts";
 
 /**
  * Het projectbestand: één `.ifccalculation` met de héle berekening erin.
@@ -83,6 +84,11 @@ import { leesIncludeKopieen } from "./includes.ts";
  * attribuut op een knoop van deze app) gaan bij het openen mee als `vreemd` en
  * komen bij het opslaan ongewijzigd terug: zie packages/core/src/ifcx/vreemd.ts.
  *
+ * Een project met meer dan één rapport (store/rapporten.ts): het open rapport staat zoals
+ * altijd in het bestand, als knopen. De andere staan in `ocss::project` onder `rapporten`,
+ * elk met zijn rapport en zijn bladen, zonder uitkomsten: de app rekent ze bij het openen.
+ * Een versie van de app van vóór de rapporten opent zo'n bestand met alleen het open rapport.
+ *
  * Het project heeft een blijvende identiteit, een UUID: het pad van de wortel van
  * het IFCX. Alle andere paden en GlobalId's hangen daaraan, niet aan projectnaam of
  * -nummer. Een nieuw project krijgt een willekeurige id (store/projectStore.ts); een
@@ -116,6 +122,11 @@ export interface ProjectPayload {
   rapport?: Rapport;
   /** Uit de projectboom gehaalde onderdelen; ontbreekt als niets verborgen is. */
   verborgen?: Verborgen;
+  /**
+   * Alleen bij meer dan één rapport: de hele lijst op volgorde. `exemplaren` en `rapport`
+   * hierboven zijn die van het open rapport.
+   */
+  rapporten?: ProjectRapporten;
   /** Gegevens van een ander programma uit het geopende bestand; ze gaan ongewijzigd terug. */
   vreemd?: IfcxVreemd;
 }
@@ -132,6 +143,8 @@ export interface GelezenProject {
   /** Afwezig bij een oud bestand of een los blad; laadProject maakt dan een nieuw rapport. */
   rapport?: Rapport;
   verborgen?: Verborgen;
+  /** Alleen bij meer dan één rapport; `exemplaren` en `rapport` zijn die van het open rapport. */
+  rapporten?: ProjectRapporten;
   /** Alleen bij een IFCX-bestand waarin een ander programma iets heeft gezet. */
   vreemd?: IfcxVreemd;
 }
@@ -157,6 +170,7 @@ function eigenDocument(payload: ProjectPayload, bladen: IfcCalcSheet[] | null): 
     rapport: payload.rapport,
     belastingen: belastingenVoorIfc(payload.rapport),
     verborgen: payload.verborgen,
+    rapporten: rapportenVoorBestand(payload.rapporten),
     bladen: payload.exemplaren.map((ex): IfcCalcSheet => ({
       nodes: [],
       ...uitkomsten.get(ex.id),
@@ -197,8 +211,52 @@ function vreemdUit(bron: IfcxBestand, p: GelezenProject): IfcxVreemd | undefined
     exemplaren: p.exemplaren,
     rapport: p.rapport,
     verborgen: p.verborgen,
+    rapporten: p.rapporten,
   };
   return vreemdeGegevens(bron, eigenDocument(payload, bladenVoorIfc(payload)));
+}
+
+/** Een blad van een rapport dat niet open staat, zoals het in `ocss::project` komt. */
+function bladVoorBestand(ex: Exemplaar): Record<string, unknown> {
+  return {
+    ...ex,
+    ...(ex.tekenvel ? { tekenvel: tekenVelVoorBestand(ex.tekenvel) } : {}),
+    ...(ex.controle ? { controle: controleVoorBestand(ex.controle) } : {}),
+  };
+}
+
+/** De rapporten voor het bestand: het open rapport alleen met zijn plek, de andere met hun inhoud. */
+function rapportenVoorBestand(r: ProjectRapporten | undefined): unknown {
+  if (!isProjectRapporten(r)) return undefined;
+  return {
+    actief: r.actief,
+    lijst: r.lijst.map((d) =>
+      d.id === r.actief
+        ? { id: d.id }
+        : { id: d.id, ...(d.activeId ? { activeId: d.activeId } : {}), rapport: d.rapport, bladen: (d.exemplaren ?? []).map(bladVoorBestand) },
+    ),
+  };
+}
+
+/**
+ * De rapporten uit het bestand, per veld gecontroleerd zoals het open rapport. `open` is wat
+ * er als knopen in het bestand stond: het open rapport.
+ */
+function leesRapporten(x: unknown, open: GelezenProject, naam: string): ProjectRapporten | undefined {
+  if (!isProjectRapporten(x)) return undefined;
+  return {
+    actief: x.actief,
+    lijst: x.lijst.map((d) => {
+      if (d.id === x.actief) return { id: d.id, rapport: open.rapport, exemplaren: open.exemplaren };
+      const ruw = d as { rapport?: unknown; bladen?: unknown; activeId?: unknown };
+      return {
+        id: d.id,
+        rapport: ruw.rapport ? normaliseerRapport(ruw.rapport, datumTekst(new Date()), standaardTeksten) : undefined,
+        exemplaren: normaliseerExemplaren(ruw.bladen, naam),
+        ...(typeof ruw.activeId === "string" && ruw.activeId ? { activeId: ruw.activeId } : {}),
+      };
+    }),
+  };
 }
 
 let losTeller = 0;
@@ -261,6 +319,8 @@ export function leesProjectBestand(raw: string, bestandsnaam: string): GelezenPr
           : undefined,
         verborgen: leesVerborgen(p.verborgen),
       };
+      const rapporten = leesRapporten((p as { rapporten?: unknown }).rapporten, gelezen, bestandsnaam);
+      if (rapporten) gelezen.rapporten = rapporten;
       if (isProjectIfcx(parsed)) {
         const vreemd = vreemdUit(parsed, gelezen);
         if (vreemd) gelezen.vreemd = vreemd;

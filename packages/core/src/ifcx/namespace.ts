@@ -206,6 +206,9 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       formaatversie: GEHEEL,
       gegevens: lijst(PAAR),
       verborgen: opt(object({ gegevens: opt(JANEE), rapport: opt(JANEE) })),
+      // De andere rapporten van een project met meer dan één rapport; het open rapport staat
+      // als knopen in het document. De app controleert de lijst bij het lezen.
+      rapporten: opt(object({ actief: TEKST, lijst: lijst(VRIJ) })),
     }),
   },
   [ATTR.rapport]: { value: RAPPORT },

@@ -160,6 +160,50 @@ met `project` als eigen veld, een los blad, of een `.cpd`. Een bestand zonder
 verloren gaat. Het eerste opslaan over een oud bestand laat in de app een kopie
 `<naam>.v1.bak` achter.
 
+## Meerdere rapporten
+
+Een project heeft één of meer rapporten (`store/rapporten.ts`). Elk rapport heeft zijn eigen
+titel, kenmerk, revisies, teksten, uitgangspunten, belastingen en bladen. De
+projectgegevens zijn van het project en gelden voor alle rapporten.
+
+Eén rapport staat open. `rapport`, `exemplaren` en `activeId` in de store zijn die van het
+open rapport. Alles wat met een rapport werkt (de werkruimte, de afdruk, de inhoudsopgave,
+de nummering, de export, MCP) werkt daardoor met het open rapport en hoeft van de andere
+niets te weten. De andere staan in `rapporten`, op de volgorde van de projectbrowser. Het
+open rapport heeft daar ook een regel, maar alleen voor zijn plek: lees de lijst met
+`rapportenVan`.
+
+| handeling | in de store | geschiedenis |
+|---|---|---|
+| Rapport toevoegen | `voegRapportToe(titel)`: leeg, staat meteen open | één stap |
+| Ander rapport openen | `kiesRapport(id, bladId?)` | geen stap, geen wijziging van het project |
+| Titel wijzigen | `hernoemRapport(id, titel)`, ook van een rapport dat niet open staat | één stap |
+| Rapport verwijderen | `verwijderRapport(id)`, met zijn bladen; het laatste blijft | één stap |
+
+Ongedaan maken gaat over een wissel heen: de stap gaat terug in het rapport waar hij gezet
+is, en dat rapport staat daarna open.
+
+In de projectbrowser staan de bladen van een project met één rapport direct onder het
+project. Vanaf het tweede rapport staan de rapporten onder elkaar, met de bladen onder het
+open rapport; een klik op een ander rapport opent het, een klik op het open rapport klapt
+zijn bladen in of uit.
+
+In het bestand staat het open rapport zoals altijd: het rapport en zijn bladen als knopen,
+met hun uitkomsten. De andere staan in `ocss::project` onder `rapporten`: `actief` (het id
+van het open rapport) en `lijst`, op volgorde, met per rapport zijn `rapport` en zijn
+`bladen`. Die hebben geen uitkomsten in het bestand; de app rekent ze bij het openen. Een
+project met één rapport schrijft de lijst niet, en zijn bestand is hetzelfde als voorheen.
+
+Wat nog niet kan:
+
+- Een blad kan niet verwijzen naar een blad in een ander rapport (`#1.R_paal` zoekt in het
+  eigen rapport), en een blad verhuist niet van het ene rapport naar het andere.
+- Een andere lezer van het bestand, en een versie van de app van vóór de rapporten, ziet
+  alleen het open rapport.
+- Een ander land of een ander template past alleen het open rapport aan.
+- MCP en de REST-API werken met het open rapport; er is nog geen tool om van rapport te
+  wisselen. De rekendienst bewaart de andere rapporten ongewijzigd.
+
 ## Koppeling met een model
 
 `elementen` legt vast over welke elementen in een bronmodel dit blad gaat. Leeg

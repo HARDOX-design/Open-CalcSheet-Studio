@@ -3,7 +3,7 @@
  *
  * De boom:
  *
- *   Project (IfcProject)                  ocss::project: gegevens, verborgen
+ *   Project (IfcProject)                  ocss::project: gegevens, verborgen, rapporten
  *   ├─ Site (IfcSite)
  *   │  └─ Gebouw (IfcBuilding)
  *   │     └─ Bouwlaag (IfcBuildingStorey)
@@ -77,6 +77,12 @@ export interface IfcxProjectInvoer {
    */
   belastingen?: IfcxBelasting[];
   verborgen?: { gegevens?: boolean; rapport?: boolean };
+  /**
+   * De rapporten van een project met meer dan één rapport: welk rapport open staat (dat
+   * zijn de bladen en het rapport hierboven) en de andere met hun bladen. Komt ongewijzigd
+   * in `ocss::project`.
+   */
+  rapporten?: unknown;
 }
 
 /** Eén blad zoals het uit een document terugkomt: de velden van een exemplaar. */
@@ -117,6 +123,8 @@ export interface IfcxGelezenProject {
   exemplaren: IfcxGelezenBlad[];
   rapport?: unknown;
   verborgen?: { gegevens?: boolean; rapport?: boolean };
+  /** De rapporten van een project met meer dan één rapport, zoals ze in `ocss::project` staan. */
+  rapporten?: unknown;
 }
 
 const KLASSE_VAN: Record<ElementSoort, string> = { paal: 'IfcPile', fundering: 'IfcFooting', balk: 'IfcBeam' };
@@ -500,6 +508,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
         formaatversie,
         gegevens: paren(gegevens),
         ...(invoer.verborgen && Object.values(invoer.verborgen).some(Boolean) ? { verborgen: schoonVerborgen(invoer.verborgen) } : {}),
+        ...(invoer.rapporten ? { rapporten: invoer.rapporten } : {}),
       },
     },
   });
@@ -680,7 +689,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
   const knopen = [...platteKnopen(metHuidigeNaamruimte(doc).data).values()];
   const wortel = knopen.find((k) => k.attributes?.[ATTR.project]);
   if (!wortel) throw new Error('Dit IFCX-bestand bevat geen project van deze app.');
-  const project = wortel.attributes![ATTR.project] as { formaatversie?: unknown; gegevens?: unknown; verborgen?: unknown };
+  const project = wortel.attributes![ATTR.project] as { formaatversie?: unknown; gegevens?: unknown; verborgen?: unknown; rapporten?: unknown };
 
   const bladKnopen = knopen.filter((k) => k.attributes?.[ATTR.blad]);
   bladKnopen.sort((a, b) => {
@@ -771,5 +780,6 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
   };
   if (rapportKnoop) uit.rapport = rapportKnoop.attributes![ATTR.rapport];
   if (project.verborgen && typeof project.verborgen === 'object') uit.verborgen = project.verborgen as IfcxGelezenProject['verborgen'];
+  if (project.rapporten && typeof project.rapporten === 'object') uit.rapporten = project.rapporten;
   return uit;
 }

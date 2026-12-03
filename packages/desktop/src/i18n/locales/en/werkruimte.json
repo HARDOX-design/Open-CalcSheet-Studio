@@ -1106,6 +1106,16 @@
       "uitleg": "Press Run to start. Then move a slider: every cell that uses its value follows. Numpy, scipy, pandas and matplotlib are ready."
     }
   },
+  "rapporten": {
+    "naamloos": "Report {{nr}}",
+    "toevoegen": "Add report",
+    "toevoegenUitleg": "A further report in this project, on another subject: its own title, revisions, loads and sheets. The project data applies to every report",
+    "openen": "Open {{naam}}",
+    "klappen": "{{naam}}: show or hide the sheets",
+    "hernoemen": "Change title",
+    "verwijderen": "Remove report",
+    "verwijderenVraag": "Remove report \"{{naam}}\" and its sheets ({{aantal}}) from the project?"
+  },
   "project": {
     "nieuweNaam": "New project",
     "leegBladNaam": "Sheet",

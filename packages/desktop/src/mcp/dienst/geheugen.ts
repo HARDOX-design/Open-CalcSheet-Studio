@@ -26,6 +26,7 @@ import { leesPad, zetOpPad } from "../../rapport/pad.ts";
 import { metBladRefs } from "../../store/bladRefs.ts";
 import { rekenversie } from "../../components/calc/bladVersie.ts";
 import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "../../store/projectBestand.ts";
+import type { ProjectRapporten } from "../../store/rapporten.ts";
 import { bladenVoorIfc } from "../../store/projectIfcx.ts";
 import type { Exemplaar } from "../../store/projectStore";
 import { McpFout, type McpInstellingen, type McpOmgeving, type McpPdf } from "../contracts.ts";
@@ -57,6 +58,11 @@ export interface GeheugenStand {
   verborgen: { gegevens?: boolean; rapport?: boolean };
   vreemd?: IfcxVreemd;
   rapport: Rapport;
+  /**
+   * De rapporten van een project met meer dan één rapport (store/rapporten.ts). De dienst
+   * werkt met het open rapport; de andere gaan bij het opslaan ongewijzigd terug.
+   */
+  rapporten?: ProjectRapporten;
 }
 
 interface Momentopname {
@@ -140,6 +146,7 @@ export function maakGeheugenProject(opties: GeheugenOpties): GeheugenProject {
       dirty: false,
       verborgen: p.verborgen ?? {},
       ...(p.vreemd ? { vreemd: p.vreemd } : {}),
+      ...(p.rapporten ? { rapporten: p.rapporten } : {}),
       rapport: belastingen === rapport.belastingen ? rapport : { ...rapport, belastingen },
     };
     verleden = [];
@@ -153,6 +160,7 @@ export function maakGeheugenProject(opties: GeheugenOpties): GeheugenProject {
       gegevens: s.gegevens,
       exemplaren: s.exemplaren,
       rapport: s.rapport,
+      rapporten: s.rapporten,
       verborgen: Object.keys(s.verborgen).length ? s.verborgen : undefined,
       vreemd: s.vreemd,
     };

@@ -1106,6 +1106,16 @@
       "uitleg": "Druk op Run om te starten. Verschuif daarna een schuif: elke cel die de waarde gebruikt, volgt. Numpy, scipy, pandas en matplotlib staan klaar."
     }
   },
+  "rapporten": {
+    "naamloos": "Rapport {{nr}}",
+    "toevoegen": "Rapport toevoegen",
+    "toevoegenUitleg": "Nog een rapport in dit project, over een ander onderwerp: een eigen titel, revisies, belastingen en bladen. De projectgegevens gelden voor alle rapporten",
+    "openen": "{{naam}} openen",
+    "klappen": "{{naam}}: bladen in- of uitklappen",
+    "hernoemen": "Titel wijzigen",
+    "verwijderen": "Rapport verwijderen",
+    "verwijderenVraag": "Rapport \"{{naam}}\" en zijn bladen ({{aantal}}) uit het project verwijderen?"
+  },
   "project": {
     "nieuweNaam": "Nieuw project",
     "leegBladNaam": "Blad",

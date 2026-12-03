@@ -216,9 +216,88 @@ function ExemplaarRij({
   );
 }
 
+/** Het driehoekje voor een rapport: naar beneden als zijn bladen in beeld zijn. */
+const Klap = ({ open }: { open: boolean }) => (
+  <svg className={`panel-section-chevron${open ? " open" : ""}`} width="10" height="10" viewBox="0 0 10 10"
+    fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+    <polyline points="2,3 5,6 8,3" />
+  </svg>
+);
+
 /**
- * Het zijpaneel links: het project met zijn gegevens en rapport, en de bladen
- * die erin zitten. Opbouw en opmaak volgen het linkerpaneel van de
+ * Eén rapport in een project met meer dan één rapport (store/rapporten.ts). Een klik op
+ * een ander rapport opent het; een klik op het open rapport klapt zijn bladen in of uit.
+ */
+function RapportRij({
+  naam,
+  aantal,
+  open,
+  uitgeklapt,
+  bewerken,
+  onKlik,
+  onBewerk,
+  onNaam,
+  onVerwijder,
+}: {
+  naam: string;
+  aantal: number;
+  /** Dit is het open rapport. */
+  open: boolean;
+  uitgeklapt: boolean;
+  bewerken: boolean;
+  onKlik: () => void;
+  onBewerk: (aan: boolean) => void;
+  onNaam: (titel: string) => void;
+  onVerwijder: () => void;
+}) {
+  const { t: tw } = useTranslation("werkruimte");
+  if (bewerken) {
+    return (
+      <div className="pb-rij pb-rapport gekozen">
+        <Icoon id="report.cover" />
+        <input
+          className="pb-naam-invoer"
+          defaultValue={naam}
+          autoFocus
+          onFocus={(e) => e.target.select()}
+          onBlur={(e) => {
+            const titel = e.target.value.trim();
+            if (titel) onNaam(titel);
+            onBewerk(false);
+          }}
+          onKeyDown={(e) => {
+            if (e.key === "Enter") (e.target as HTMLInputElement).blur();
+            if (e.key === "Escape") onBewerk(false);
+          }}
+        />
+      </div>
+    );
+  }
+  return (
+    <div className={`pb-rij pb-blad pb-rapport${open ? " open" : ""}`}>
+      <button
+        className="pb-open"
+        onClick={onKlik}
+        onDoubleClick={() => onBewerk(true)}
+        aria-expanded={open && uitgeklapt}
+        title={`${tw(open ? "rapporten.klappen" : "rapporten.openen", { naam })}\n${tw("browser.dubbelklik")}`}
+      >
+        <Klap open={open && uitgeklapt} />
+        <Icoon id="report.cover" />
+        <span className="pb-naam">{naam}</span>
+        <span className="pb-teller">{aantal}</span>
+      </button>
+      <span className="pb-acties">
+        <button title={tw("rapporten.hernoemen")} onClick={() => onBewerk(true)}><Icoon id="draw.text" uit="calculations" /></button>
+        <button title={tw("rapporten.verwijderen")} onClick={onVerwijder}><Icoon id="edit.delete" uit="calculations" /></button>
+      </span>
+    </div>
+  );
+}
+
+/**
+ * Het zijpaneel links: het project met zijn bladen. Heeft het project meer dan één rapport,
+ * dan staan de rapporten onder elkaar en de bladen onder het open rapport. Opbouw en opmaak volgen het linkerpaneel van de
  * Blueprint-schil (left-panel en panel-section in App.css).
  */
 export default function ProjectBrowser() {
@@ -231,6 +310,19 @@ export default function ProjectBrowser() {
   const exemplaren = useProjectStore((s) => s.exemplaren);
   const activeId = useProjectStore((s) => s.activeId);
   const projectNaam = useProjectStore((s) => s.projectNaam);
+  // De rapporten van het project (store/rapporten.ts). De regel van het open rapport telt
+  // alleen voor zijn plek: zijn titel en zijn bladen staan in de store zelf.
+  const rapporten = useProjectStore((s) => s.rapporten);
+  const rapportId = useProjectStore((s) => s.rapportId);
+  const titel = useProjectStore((s) => s.rapport.titel);
+  const kiesRapport = useProjectStore((s) => s.kiesRapport);
+  const voegRapportToe = useProjectStore((s) => s.voegRapportToe);
+  const hernoemRapport = useProjectStore((s) => s.hernoemRapport);
+  const verwijderRapport = useProjectStore((s) => s.verwijderRapport);
+  const meerdere = rapporten.length > 1;
+  // De bladen van het open rapport ingeklapt, en het rapport waarvan de titel wordt getypt.
+  const [ingeklapt, setIngeklapt] = useState(false);
+  const [titelVan, setTitelVan] = useState<string | null>(null);
   const { t } = useTranslation();
   const { t: tw } = useTranslation("werkruimte");
   const openBijwerken = useBladBijwerken((s) => s.openen);
@@ -247,6 +339,41 @@ export default function ProjectBrowser() {
     );
   }
 
+  // De bladen van het open rapport, met alles wat erbij hoort.
+  const bladen = (
+    <>
+      {exemplaren.length === 0 && (
+        <p className="pb-leeg">
+          <Trans t={tw} i18nKey="browser.geenBladen" components={{ b: <b /> }} />
+        </p>
+      )}
+
+      {exemplaren.map((ex) => (
+        <ExemplaarRij
+          key={ex.id}
+          ex={ex}
+          geselecteerd={ex.id === activeId}
+          metNaamInvoer={ex.id === nieuwId}
+          onNaamKlaar={naamKlaar}
+        />
+      ))}
+
+      <BladToevoegen />
+      <RapportAlsBladen />
+
+      {/* Alleen als er iets bij te werken is; bijwerken gaat altijd via de vergelijking. */}
+      {verouderd.length > 0 && (
+        <button className="pb-rij pb-toevoegen"
+          onClick={() => openBijwerken(verouderd.map((ex) => ex.id))}
+          title={t("bladVersie.alleUitleg")}>
+          <Icoon id="calculation.recalculate" uit="calculations" />
+          <span className="pb-naam">{t("bladVersie.alle")}</span>
+          <span className="pb-teller">{verouderd.length}</span>
+        </button>
+      )}
+    </>
+  );
+
   return (
     <aside className="left-panel project-browser">
       <div className="left-panel-toolbar">
@@ -259,36 +386,49 @@ export default function ProjectBrowser() {
       <div className="left-panel-body">
         {/* Projectgegevens, het rapport en de inhoud staan niet meer in de boom: het rapport
             bestaat uit bladen. Hun gegevens blijven bewaard in het projectbestand. */}
-        <Sectie titel={projectNaam || tw("browser.bladen")} teller={exemplaren.length}>
-          {exemplaren.length === 0 && (
-            <p className="pb-leeg">
-              <Trans t={tw} i18nKey="browser.geenBladen" components={{ b: <b /> }} />
-            </p>
-          )}
+        <Sectie titel={projectNaam || tw("browser.bladen")} teller={meerdere ? rapporten.length : exemplaren.length}>
+          {/* Eén rapport: de bladen staan direct onder het project, zoals altijd. */}
+          {!meerdere && bladen}
 
-          {exemplaren.map((ex) => (
-            <ExemplaarRij
-              key={ex.id}
-              ex={ex}
-              geselecteerd={ex.id === activeId}
-              metNaamInvoer={ex.id === nieuwId}
-              onNaamKlaar={naamKlaar}
-            />
-          ))}
+          {meerdere && rapporten.map((r, i) => {
+            const open = r.id === rapportId;
+            const naam = (open ? titel : r.rapport.titel).trim() || tw("rapporten.naamloos", { nr: i + 1 });
+            const aantal = open ? exemplaren.length : r.exemplaren.length;
+            return (
+              <div key={r.id} className="pb-rapport-blok">
+                <RapportRij
+                  naam={naam}
+                  aantal={aantal}
+                  open={open}
+                  uitgeklapt={!ingeklapt}
+                  bewerken={titelVan === r.id}
+                  onKlik={() => {
+                    if (open) setIngeklapt((dicht) => !dicht);
+                    else {
+                      setIngeklapt(false);
+                      kiesRapport(r.id);
+                    }
+                  }}
+                  onBewerk={(aan) => setTitelVan(aan ? r.id : null)}
+                  onNaam={(nieuw) => hernoemRapport(r.id, nieuw)}
+                  onVerwijder={() => {
+                    if (confirm(tw("rapporten.verwijderenVraag", { naam, aantal }))) verwijderRapport(r.id);
+                  }}
+                />
+                {open && !ingeklapt && <div className="pb-rapport-bladen">{bladen}</div>}
+              </div>
+            );
+          })}
 
-          <BladToevoegen />
-          <RapportAlsBladen />
-
-          {/* Alleen als er iets bij te werken is; bijwerken gaat altijd via de vergelijking. */}
-          {verouderd.length > 0 && (
-            <button className="pb-rij pb-toevoegen"
-              onClick={() => openBijwerken(verouderd.map((ex) => ex.id))}
-              title={t("bladVersie.alleUitleg")}>
-              <Icoon id="calculation.recalculate" uit="calculations" />
-              <span className="pb-naam">{t("bladVersie.alle")}</span>
-              <span className="pb-teller">{verouderd.length}</span>
-            </button>
-          )}
+          <button className="pb-rij pb-toevoegen pb-rapport-toevoegen" title={tw("rapporten.toevoegenUitleg")}
+            onClick={() => {
+              setIngeklapt(false);
+              // Met een titel die je meteen kunt overtypen, zoals bij een nieuw blad.
+              setTitelVan(voegRapportToe(tw("rapporten.naamloos", { nr: rapporten.length + 1 })));
+            }}>
+            <Icoon id="report.cover" />
+            <span className="pb-naam">{tw("rapporten.toevoegen")}</span>
+          </button>
         </Sectie>
 
       </div>

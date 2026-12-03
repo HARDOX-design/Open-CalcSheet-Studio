@@ -1124,6 +1124,16 @@
       "uitleg": "Paspauskite Vykdyti, kad pradėtumėte. Tada pajudinkite slankiklį: kiekvienas langelis, naudojantis jo reikšmę, atsinaujina. Numpy, scipy, pandas ir matplotlib paruošti."
     }
   },
+  "rapporten": {
+    "naamloos": "Ataskaita {{nr}}",
+    "toevoegen": "Pridėti ataskaitą",
+    "toevoegenUitleg": "Dar viena šio projekto ataskaita kita tema: savas pavadinimas, pataisos, apkrovos ir lapai. Projekto duomenys galioja visoms ataskaitoms",
+    "openen": "Atverti: {{naam}}",
+    "klappen": "{{naam}}: rodyti arba slėpti lapus",
+    "hernoemen": "Keisti pavadinimą",
+    "verwijderen": "Šalinti ataskaitą",
+    "verwijderenVraag": "Pašalinti ataskaitą „{{naam}}“ ir jos lapus ({{aantal}}) iš projekto?"
+  },
   "project": {
     "nieuweNaam": "Naujas projektas",
     "leegBladNaam": "Lapas",

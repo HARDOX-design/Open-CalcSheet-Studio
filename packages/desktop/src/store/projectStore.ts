@@ -41,6 +41,7 @@ import { metBladRefs } from "./bladRefs";
 import { variantInvoer, type Varianten } from "./varianten";
 import type { Controle, Registratie } from "./controle";
 import type { IncludeKopie } from "./includes";
+import { EERSTE_RAPPORT, isProjectRapporten, nieuweRapportId, rapportenVan, rapportenVoorOpslag, type ProjectRapporten, type RapportDeel } from "./rapporten";
 
 const STORE_KEY = "projectState";
 
@@ -186,6 +187,8 @@ interface Persisted {
   activeId: string;
   /** Ontbreekt in opslag en bestanden van vóór het constructierapport. */
   rapport?: Rapport;
+  /** Alleen bij meer dan één rapport (store/rapporten.ts); `exemplaren`, `rapport` en `activeId` zijn die van het open rapport. */
+  rapporten?: ProjectRapporten;
   /** Ontbreekt als niets verborgen is. */
   verborgen?: Verborgen;
   /** Gegevens van een ander programma uit het geopende bestand (core: ifcx/vreemd.ts). */
@@ -203,8 +206,15 @@ interface ProjectState {
   bestandspad: string | null;
   gegevens: ProjectGegevens;
   exemplaren: Exemplaar[];
-  /** Het constructierapport van dit project; zie rapport/model.ts. */
+  /** Het open rapport van dit project; zie rapport/model.ts. `exemplaren` zijn zijn bladen. */
   rapport: Rapport;
+  /** Het id van het open rapport. */
+  rapportId: string;
+  /**
+   * Alle rapporten van het project op volgorde (store/rapporten.ts). De regel van het open
+   * rapport telt alleen voor zijn plek: zijn inhoud staat hierboven. Lees de lijst met `rapportenVan`.
+   */
+  rapporten: RapportDeel[];
   /** Wat er in de werkruimte staat: een exemplaar-id, PROJECT_ID of RAPPORT_ID. */
   activeId: string;
   /** Uit de projectboom gehaald (projectgegevens, rapport). */
@@ -355,6 +365,15 @@ interface ProjectState {
   /** Past een template toe op dit project: het rapport, en het land als het template er een heeft. Eén stap ongedaan maken. */
   pasTemplateToe: (t: Template) => void;
 
+  /** Een nieuw, leeg rapport achteraan, dat meteen open staat. Eén stap ongedaan maken. Geeft zijn id. */
+  voegRapportToe: (titel?: string) => string;
+  /** Een ander rapport openen, met `activeId` op een blad ervan. Geen stap in de geschiedenis en geen wijziging van het project. */
+  kiesRapport: (id: string, activeId?: string) => void;
+  /** De titel van een rapport, ook van een dat niet open staat. */
+  hernoemRapport: (id: string, titel: string) => void;
+  /** Een rapport met al zijn bladen uit het project halen; het laatste rapport blijft. Eén stap ongedaan maken. */
+  verwijderRapport: (id: string) => void;
+
   ongedaan: () => void;
   opnieuw: () => void;
 
@@ -375,6 +394,8 @@ interface Momentopname {
   gegevens: ProjectGegevens;
   rapport: Rapport;
   activeId: string;
+  rapportId: string;
+  rapporten: RapportDeel[];
 }
 
 const MAX_GESCHIEDENIS = 200;
@@ -404,6 +425,8 @@ function metGeschiedenis(s: ProjectState, sleutel: string | null) {
     gegevens: s.gegevens,
     rapport: s.rapport,
     activeId: s.activeId,
+    rapportId: s.rapportId,
+    rapporten: s.rapporten,
   };
   return {
     verleden: [...s.verleden, punt].slice(-MAX_GESCHIEDENIS),
@@ -471,6 +494,41 @@ function rapportUit(x: unknown, gegevens: ProjectGegevens): Rapport {
   return metLokaal(normaliseerRapport(x, datumTekst(new Date()), standaardTeksten, appTaal()), normkeuzeVan(gegevens));
 }
 
+/** Een project met één rapport: het rapport en zijn regel in de lijst. */
+const eenRapport = (rapport: Rapport, exemplaren: Exemplaar[] = [], activeId: string = PROJECT_ID) => ({
+  rapport,
+  rapportId: EERSTE_RAPPORT,
+  rapporten: [{ id: EERSTE_RAPPORT, rapport, exemplaren, activeId }] as RapportDeel[],
+});
+
+/**
+ * De rapporten van een geladen of herstelde stand. `exemplaren` en `activeId` zijn die van
+ * het open rapport; de andere rapporten worden aangevuld zoals het open rapport, hun bladen
+ * met `bladen`.
+ */
+function rapportenUit(
+  p: Partial<Persisted>,
+  gegevens: ProjectGegevens,
+  exemplaren: Exemplaar[],
+  activeId: string,
+  bladen: (lijst: unknown) => Exemplaar[] = (lijst) => (Array.isArray(lijst) ? (lijst as Exemplaar[]) : []),
+) {
+  const rapport = rapportUit(p.rapport, gegevens);
+  const bewaard = p.rapporten;
+  if (!isProjectRapporten(bewaard)) return { exemplaren, activeId, ...eenRapport(rapport, exemplaren, activeId) };
+  const rapporten = bewaard.lijst.map((d): RapportDeel => {
+    if (d.id === bewaard.actief) return { id: d.id, rapport, exemplaren, activeId };
+    const eigen = metBladRefs(bladen(d.exemplaren));
+    return {
+      id: d.id,
+      rapport: rapportUit(d.rapport, gegevens),
+      exemplaren: eigen,
+      activeId: typeof d.activeId === "string" && d.activeId ? d.activeId : (eigen[0]?.id ?? PROJECT_ID),
+    };
+  });
+  return { exemplaren, activeId, rapport, rapportId: bewaard.actief, rapporten };
+}
+
 const beginGegevens = nieuweGegevens();
 
 export const useProjectStore = create<ProjectState>((zet, get) => {
@@ -490,7 +548,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
   bestandspad: null,
   gegevens: beginGegevens,
   exemplaren: [],
-  rapport: nieuwRapport(beginGegevens),
+  ...eenRapport(nieuwRapport(beginGegevens)),
   activeId: PROJECT_ID,
   verborgen: {},
   dirty: false,
@@ -1030,6 +1088,69 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
   pasTemplateToe: (t) =>
     set((s) => ({ ...metGeschiedenis(s, null), ...pasTemplateToeOpProject(s.gegevens, s.rapport, t), dirty: true })),
 
+  voegRapportToe: (titel) => {
+    const id = nieuweRapportId(get().rapporten.map((r) => r.id));
+    set((s) => {
+      const basis = nieuwRapport(s.gegevens);
+      const rapport = titel ? { ...basis, titel } : basis;
+      return {
+        ...metGeschiedenis(s, null),
+        rapporten: [...rapportenVan(s), { id, rapport, exemplaren: [], activeId: PROJECT_ID }],
+        rapportId: id,
+        rapport,
+        exemplaren: [],
+        activeId: PROJECT_ID,
+        dirty: true,
+      };
+    });
+    return id;
+  },
+
+  kiesRapport: (id, activeId) =>
+    set((s) => {
+      if (id === s.rapportId) return activeId && activeId !== s.activeId ? { activeId } : s;
+      const alle = rapportenVan(s);
+      const doel = alle.find((r) => r.id === id);
+      if (!doel) return s;
+      // Doortypen in een veld van het ene rapport loopt niet door in het andere.
+      laatsteSleutel = null;
+      return { rapporten: alle, rapportId: id, rapport: doel.rapport, exemplaren: doel.exemplaren, activeId: activeId ?? doel.activeId };
+    }),
+
+  hernoemRapport: (id, titel) =>
+    set((s) => {
+      if (id === s.rapportId) {
+        return s.rapport.titel === titel ? s : { ...metGeschiedenis(s, null), rapport: { ...s.rapport, titel }, dirty: true };
+      }
+      const doel = s.rapporten.find((r) => r.id === id);
+      if (!doel || doel.rapport.titel === titel) return s;
+      return {
+        ...metGeschiedenis(s, null),
+        rapporten: s.rapporten.map((r) => (r.id === id ? { ...r, rapport: { ...r.rapport, titel } } : r)),
+        dirty: true,
+      };
+    }),
+
+  verwijderRapport: (id) =>
+    set((s) => {
+      const alle = rapportenVan(s);
+      const i = alle.findIndex((r) => r.id === id);
+      if (i === -1 || alle.length < 2) return s;
+      const rest = alle.filter((r) => r.id !== id);
+      if (id !== s.rapportId) return { ...metGeschiedenis(s, null), rapporten: rest, dirty: true };
+      // Het open rapport gaat weg: het volgende opent, of het vorige als het de laatste was.
+      const doel = rest[Math.min(i, rest.length - 1)];
+      return {
+        ...metGeschiedenis(s, null),
+        rapporten: rest,
+        rapportId: doel.id,
+        rapport: doel.rapport,
+        exemplaren: doel.exemplaren,
+        activeId: doel.activeId,
+        dirty: true,
+      };
+    }),
+
   ongedaan: () =>
     set((s) => {
       const vorige = s.verleden[s.verleden.length - 1];
@@ -1044,12 +1165,16 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
             gegevens: s.gegevens,
             rapport: s.rapport,
             activeId: s.activeId,
+            rapportId: s.rapportId,
+            rapporten: s.rapporten,
           },
         ],
         exemplaren: vorige.exemplaren,
         gegevens: vorige.gegevens,
         rapport: vorige.rapport,
         activeId: vorige.activeId,
+        rapportId: vorige.rapportId,
+        rapporten: vorige.rapporten,
         dirty: true,
       };
     }),
@@ -1068,12 +1193,16 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
             gegevens: s.gegevens,
             rapport: s.rapport,
             activeId: s.activeId,
+            rapportId: s.rapportId,
+            rapporten: s.rapporten,
           },
         ].slice(-MAX_GESCHIEDENIS),
         exemplaren: volgende.exemplaren,
         gegevens: volgende.gegevens,
         rapport: volgende.rapport,
         activeId: volgende.activeId,
+        rapportId: volgende.rapportId,
+        rapporten: volgende.rapporten,
         dirty: true,
       };
     }),
@@ -1091,7 +1220,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       bestandspad: null,
       gegevens,
       exemplaren: [],
-      rapport: nieuwRapport(gegevens),
+      ...eenRapport(nieuwRapport(gegevens)),
       activeId: PROJECT_ID,
       dirty: false,
       verleden: [],
@@ -1111,9 +1240,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       projectNaam: p.projectNaam ?? nieuweProjectNaam(),
       bestandspad: p.bestandspad ?? null,
       gegevens,
-      exemplaren: p.exemplaren ?? [],
-      rapport: rapportUit(p.rapport, gegevens),
-      activeId: p.exemplaren?.[0]?.id ?? PROJECT_ID,
+      ...rapportenUit(p, gegevens, p.exemplaren ?? [], p.exemplaren?.[0]?.id ?? PROJECT_ID),
       dirty: false,
       verleden: [],
       toekomst: [],
@@ -1278,9 +1405,7 @@ void getSetting<Persisted | null>(STORE_KEY, null).then((saved) => {
       gegevens,
       // Net zo aangevuld als een ingelezen bestand: de opslag kan van een
       // oudere versie van de app zijn, met bladen zonder tekst of invoer.
-      exemplaren: normaliseerExemplaren(saved.exemplaren, projectNaam),
-      rapport: rapportUit(saved.rapport, gegevens),
-      activeId: saved.activeId ?? PROJECT_ID,
+      ...rapportenUit(saved, gegevens, normaliseerExemplaren(saved.exemplaren, projectNaam), saved.activeId ?? PROJECT_ID, (lijst) => normaliseerExemplaren(lijst, projectNaam)),
       verborgen: saved.verborgen ?? {},
       vreemd: saved.vreemd,
       dirty: false,
@@ -1301,6 +1426,7 @@ void getSetting<Persisted | null>(STORE_KEY, null).then((saved) => {
       gegevens: s.gegevens,
       exemplaren: s.exemplaren,
       rapport: s.rapport,
+      rapporten: rapportenVoorOpslag(s),
       activeId: s.activeId,
       verborgen: s.verborgen,
       vreemd: s.vreemd,
