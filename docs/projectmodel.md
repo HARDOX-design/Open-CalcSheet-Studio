@@ -224,7 +224,8 @@ Wat nog niet kan:
 
 Een project kan één of meer IFC-modellen hebben (`store/modellen.ts`): een `.ifc` of een
 `.ifcx`. Een model is van het project en geldt voor alle rapporten. Het staat in de
-projectbrowser onder **Model**; dat scherm toont de modellen in één draaibaar beeld.
+projectbrowser onder **Model**; dat scherm toont de modellen in de standaard 3D-weergave
+van de OpenAEC Blueprint, met de kubus rechtsboven voor het aanzicht.
 
 Een model wordt gekoppeld, niet ingesloten. Het project bewaart:
 
@@ -240,20 +241,29 @@ het bestand gewijzigd is (bekeken bij focus van het venster). Staat het bestand 
 dan zegt het scherm dat en kun je het opnieuw aanwijzen. In de browser is er geen
 bestandstoegang: daar kies je het bestand na het openen van het project opnieuw.
 
-Links in het scherm staat wat er aan en uit kan:
+Rechts in het scherm staat een paneel in secties. Daarin staat wat er aan en uit kan:
 
 | wat | bewaard |
 |---|---|
 | een model | in het project (`zichtbaar`), één stap ongedaan maken |
 | het stramien en de peilen | alleen zolang de app open is |
-| een bouwlaag, een soort element (`IfcBeam`, `IfcColumn`, …) | alleen zolang de app open is |
+| een bouwlaag, een categorie (liggers, kolommen, …) | alleen zolang de app open is |
+
+Een klik op een element selecteert het: het kleurt in de accentkleur en de sectie
+Eigenschappen toont de naam, de categorie, de bouwlaag, het model en de GlobalId. Een klik
+naast het model of Escape heft de selectie op. Een categorie is de IFC-klasse met een
+leesbare naam; varianten van dezelfde soort vallen samen (`categorie` in
+`components/model/ModelPaneel.tsx`).
 
 Het lezen staat in `model/ifcLezen.ts` en loopt in een worker (`model/ifcWorker.ts`). Een
 `.ifc` gaat door web-ifc, een `.ifcx` door de lezer van de kern. Alles komt eruit in meters
 met z omhoog. Per element: de GlobalId (bij IFCX het pad), de naam, de klasse, de bouwlaag
 en de vorm in driehoeken. De bouwlaag komt uit `IfcRelContainedInSpatialStructure`, ook
 voor een deel van een geheel (`IfcRelAggregates`). De peilen komen uit `IfcBuildingStorey`,
-het stramien uit `IfcGrid` met zijn plaatsing. Het beeld staat in `model/modelKijker.ts`.
+het stramien uit `IfcGrid` met zijn plaatsing. De weergave staat in `model/modelKijker.ts`
+(camera, besturing, belichting en grondraster van de Blueprint) en `model/ViewCube.ts`
+(de kubus, ongewijzigd overgenomen). De weergave heeft y omhoog; de inhoud van het model
+staat in een gedraaide groep.
 
 In het bestand staan de modellen in `ocss::project` onder `modellen`. Een project zonder
 modellen schrijft de lijst niet.

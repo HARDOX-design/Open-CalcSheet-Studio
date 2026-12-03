@@ -175,11 +175,17 @@ st().nieuwProject();
 gelijk("heeft geen modellen", st().modellen, []);
 
 console.log("\nDe vertalingen en de documentatie");
-const SLEUTELS = ["browser", "browserUitleg", "modellen", "koppelen", "koppelenUitleg", "kies", "filter", "geenModel", "leeg", "leegUitleg", "nietsInBeeld", "laden", "elementen",
-  "geenBron", "geenBronBrowser", "fout", "kiesBestand", "verwijderen", "verwijderenVraag", "orientatie", "stramien", "peilen", "bouwlagen", "zonderBouwlaag", "soorten", "geenWebgl"];
+const SLEUTELS = ["browser", "browserUitleg", "modellen", "koppelen", "koppelenUitleg", "kies", "filter", "geenModel", "leeg", "leegUitleg", "nietsInBeeld", "laden",
+  "geenBron", "geenBronBrowser", "fout", "kiesBestand", "verwijderen", "verwijderenVraag", "weergave", "stramien", "peilen", "bouwlagen", "zonderBouwlaag", "categorieen",
+  "eigenschappen", "geenKeuze", "naam", "soort", "bouwlaag", "inModel", "kenmerk", "geenWebgl"];
+// De teksten van de kubus rechtsboven, en de namen van de categorieën.
+const KUBUS = ["top", "bottom", "front", "back", "left", "right", "home", "hint"];
+const klassen = Object.keys(JSON.parse(lees("packages/desktop/src/i18n/locales/nl/werkruimte.json")).model?.klasse ?? {});
 for (const taal of ["nl", "en", "lt"]) {
   const blok = JSON.parse(lees(`packages/desktop/src/i18n/locales/${taal}/werkruimte.json`)).model ?? {};
-  meld(SLEUTELS.every((k) => typeof blok[k] === "string" && blok[k]) && Object.keys(blok).length === SLEUTELS.length, `de teksten in ${taal}`, SLEUTELS.filter((k) => !blok[k]).join());
+  meld(SLEUTELS.every((k) => typeof blok[k] === "string" && blok[k]) && Object.keys(blok).length === SLEUTELS.length + 2, `de teksten in ${taal}`, SLEUTELS.filter((k) => !blok[k]).join());
+  gelijk(`de teksten van de kubus in ${taal}`, Object.keys(blok.kubus ?? {}), KUBUS);
+  gelijk(`de categorieën in ${taal}`, Object.keys(blok.klasse ?? {}), klassen);
 }
 const paneel = lees("packages/desktop/src/components/model/ModelPaneel.tsx");
 gelijk("elke tekst van het scherm bestaat", [...paneel.matchAll(/"model\.([A-Za-z]+)"/g)].map((x) => x[1]).filter((k) => !SLEUTELS.includes(k)), []);

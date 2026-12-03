@@ -1,18 +1,20 @@
 /**
- * Het scherm Model: de gekoppelde 3D-modellen van het project in één draaibaar beeld.
- * Links staat wat er aan en uit kan: de modellen, de bouwlagen, de soorten elementen, en
- * het stramien en de peilen uit het model.
+ * Het scherm Model: de gekoppelde 3D-modellen van het project in de standaard 3D-weergave
+ * (model/modelKijker.ts), met rechts een paneel in secties: de modellen, wat er in beeld
+ * staat (stramien, peilen, bouwlagen, categorieën) en de eigenschappen van het element
+ * dat je aanklikt.
  *
  * Wat een model in het project is: store/modellen.ts. Lezen en koppelen:
- * model/modelLader.ts. Het beeld: model/modelKijker.ts, pas geladen als dit scherm opent.
+ * model/modelLader.ts. De weergave wordt pas geladen als dit scherm opent.
  */
-import { useEffect, useMemo, useRef, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { create } from "zustand";
 import { useProjectStore } from "../../store/projectStore";
 import type { ModelAs, ModelPeil } from "../../store/modellen";
 import { isTauri, kiesBronOpnieuw, koppelModel, laadModellen, useModelStand } from "../../model/modelLader";
-import type { ModelKijker } from "../../model/modelKijker";
+import type { Gekozen, ModelKijker } from "../../model/modelKijker";
+import type { ViewCubeLabels } from "../../model/ViewCube";
 import Icoon from "../Icoon";
 import "./ModelPaneel.css";
 
@@ -36,11 +38,49 @@ function wissel(veld: "lagenUit" | "soortenUit", naam: string, aan: boolean) {
   });
 }
 
-const STANDPUNTEN = ["iso", "voor", "boven", "zij"] as const;
+/**
+ * De categorie van een IFC-klasse: varianten van dezelfde soort vallen samen
+ * (IfcWallStandardCase is een wand, IfcStairFlight hoort bij de trap).
+ */
+export function categorie(klasse: string): string {
+  const k = klasse.replace(/(StandardCase|ElementedCase|Type)$/, "");
+  if (k === "IfcStairFlight") return "IfcStair";
+  if (k === "IfcRampFlight") return "IfcRamp";
+  if (k === "IfcReinforcingMesh" || k === "IfcTendon") return "IfcReinforcingBar";
+  return k;
+}
+
+/** Een inklapbare sectie van het paneel, zoals in de projectbrowser. */
+function Sectie({ titel, teller, children }: { titel: string; teller?: number; children: ReactNode }) {
+  const [open, setOpen] = useState(true);
+  return (
+    <div className="panel-section">
+      <button className="panel-section-header" onClick={() => setOpen((o) => !o)} aria-expanded={open}>
+        <svg className={`panel-section-chevron${open ? " open" : ""}`} width="10" height="10" viewBox="0 0 10 10"
+          fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+          <polyline points="2,3 5,6 8,3" />
+        </svg>
+        <span className="panel-section-title">{titel}</span>
+        {teller !== undefined && <span className="pb-teller">{teller}</span>}
+      </button>
+      {open && <div className="panel-section-body model-sectie">{children}</div>}
+    </div>
+  );
+}
+
+/** Een regel met een vinkje, een naam en rechts een aantal. */
+function Keuze({ naam, aantal, aan, zet, ...rest }: { naam: string; aantal?: number; aan: boolean; zet: (aan: boolean) => void; [data: `data-${string}`]: string }) {
+  return (
+    <label className="model-keuze" {...rest}>
+      <input type="checkbox" checked={aan} onChange={(e) => zet(e.target.checked)} />
+      <span className="model-keuze-naam">{naam}</span>
+      {aantal !== undefined && <span className="model-teller">{aantal}</span>}
+    </label>
+  );
+}
 
 export default function ModelPaneel() {
-  const { t } = useTranslation("werkruimte");
-  const { t: tr } = useTranslation("rekentaal");
+  const { t, i18n } = useTranslation("werkruimte");
   const modellen = useProjectStore((s) => s.modellen);
   const wijzigModel = useProjectStore((s) => s.wijzigModel);
   const verwijderModel = useProjectStore((s) => s.verwijderModel);
@@ -50,7 +90,21 @@ export default function ModelPaneel() {
   const kijker = useRef<ModelKijker | null>(null);
   const [klaar, zetKlaar] = useState(false);
   const [geenWebgl, zetGeenWebgl] = useState(false);
-  const [standpunt, zetStandpunt] = useState<(typeof STANDPUNTEN)[number]>("iso");
+  const [gekozen, zetGekozen] = useState<Gekozen | null>(null);
+
+  const kubus = useMemo<ViewCubeLabels>(
+    () => ({
+      top: t("model.kubus.top"), bottom: t("model.kubus.bottom"), front: t("model.kubus.front"), back: t("model.kubus.back"),
+      left: t("model.kubus.left"), right: t("model.kubus.right"), home: t("model.kubus.home"), hint: t("model.kubus.hint"),
+    }),
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+    [i18n.language],
+  );
+  const kubusNu = useRef(kubus);
+  kubusNu.current = kubus;
+
+  /** De naam van een categorie; een klasse zonder eigen naam toont zichzelf zonder "Ifc". */
+  const soortNaam = (klasse: string) => t(`model.klasse.${categorie(klasse)}`, { defaultValue: categorie(klasse).replace(/^Ifc/, "") });
 
   // De modellen lezen bij het openen, en bij focus kijken of een bestand gewijzigd is.
   const ids = modellen.map((m) => `${m.id}:${m.hash}`).join(" ");
@@ -68,20 +122,29 @@ export default function ModelPaneel() {
     void import("../../model/modelKijker").then(({ ModelKijker }) => {
       if (weg || !vak.current) return;
       try {
-        kijker.current = new ModelKijker(vak.current);
+        kijker.current = new ModelKijker(vak.current, kubusNu.current, zetGekozen);
         zetKlaar(true);
       } catch (err) {
-        console.error("3D-beeld:", err);
+        console.error("3D-weergave:", err);
         zetGeenWebgl(true);
       }
     });
+    const toets = (e: KeyboardEvent) => {
+      if (e.key === "Escape") kijker.current?.kiesNiets();
+    };
+    window.addEventListener("keydown", toets);
     return () => {
       weg = true;
+      window.removeEventListener("keydown", toets);
       kijker.current?.dispose();
       kijker.current = null;
       zetKlaar(false);
+      zetGekozen(null);
     };
   }, []);
+  useEffect(() => {
+    kijker.current?.zetLabels(kubus);
+  }, [kubus]);
 
   // Wat er in beeld kan: de gelezen modellen die aan staan.
   const inBeeld = useMemo(
@@ -99,22 +162,23 @@ export default function ModelPaneel() {
   }, [zichtbaar]);
   const stramien = useMemo<ModelAs[]>(() => zichtbaar.flatMap((m) => m.stramien), [zichtbaar]);
 
-  // De bouwlagen en de soorten in de gelezen modellen, met het aantal elementen.
+  // De bouwlagen en de categorieën in de gelezen modellen, met het aantal elementen.
   const { lagen, soorten } = useMemo(() => {
     const perLaag = new Map<string, number>();
     const perSoort = new Map<string, number>();
     for (const { model } of inBeeld) {
       for (const e of model.elementen) {
         perLaag.set(e.bouwlaag ?? GEEN_LAAG, (perLaag.get(e.bouwlaag ?? GEEN_LAAG) ?? 0) + 1);
-        perSoort.set(e.klasse, (perSoort.get(e.klasse) ?? 0) + 1);
+        perSoort.set(categorie(e.klasse), (perSoort.get(categorie(e.klasse)) ?? 0) + 1);
       }
     }
     const hoogte = (naam: string) => peilen.find((p) => p.naam === naam)?.peil ?? Infinity;
     return {
       lagen: [...perLaag].sort((a, b) => hoogte(b[0]) - hoogte(a[0]) || a[0].localeCompare(b[0])),
-      soorten: [...perSoort].sort((a, b) => a[0].localeCompare(b[0])),
+      soorten: [...perSoort],
     };
   }, [inBeeld, peilen]);
+  const soortenOpNaam = soorten.map(([k, n]) => [k, soortNaam(k), n] as const).sort((a, b) => a[1].localeCompare(b[1]));
 
   useEffect(() => {
     if (!klaar) return;
@@ -124,91 +188,22 @@ export default function ModelPaneel() {
   }, [klaar, inBeeld, stramien, peilen]);
   useEffect(() => {
     if (!klaar) return;
-    kijker.current?.zetFilter((_id, e) => !beeld.lagenUit[e.bouwlaag ?? GEEN_LAAG] && !beeld.soortenUit[e.klasse]);
+    kijker.current?.zetFilter((_id, e) => !beeld.lagenUit[e.bouwlaag ?? GEEN_LAAG] && !beeld.soortenUit[categorie(e.klasse)]);
     kijker.current?.zetZichtbaar(beeld.stramien, beeld.peilen);
   }, [klaar, inBeeld, beeld]);
 
+  const eigenschappen: [string, string][] = gekozen
+    ? [
+        [t("model.naam"), gekozen.element.naam || "–"],
+        [t("model.soort"), soortNaam(gekozen.element.klasse)],
+        [t("model.bouwlaag"), gekozen.element.bouwlaag || "–"],
+        [t("model.inModel"), modellen.find((m) => m.id === gekozen.modelId)?.naam ?? "–"],
+        [t("model.kenmerk"), gekozen.element.id],
+      ]
+    : [];
+
   return (
     <div className="model-paneel">
-      <aside className="model-lijst">
-        <section>
-          <h3>{t("model.modellen")}</h3>
-          {modellen.length === 0 && <p className="model-uitleg">{t("model.leegUitleg")}</p>}
-          {modellen.map((m) => {
-            const stand = geladen[m.id];
-            return (
-              <div key={m.id} className="model-rij" data-model={m.id}>
-                <label title={m.pad}>
-                  <input type="checkbox" checked={m.zichtbaar} onChange={(e) => wijzigModel(m.id, { zichtbaar: e.target.checked })} />
-                  <span className="model-naam">{m.naam}</span>
-                </label>
-                <button type="button" className="model-knop" title={t("model.verwijderen")} aria-label={t("model.verwijderen")}
-                  onClick={() => {
-                    if (confirm(t("model.verwijderenVraag", { naam: m.naam }))) verwijderModel(m.id);
-                  }}>
-                  <Icoon id="edit.delete" />
-                </button>
-                <p className={`model-stand${stand?.stand === "geenBron" || stand?.stand === "fout" ? " let-op" : ""}`} role="status">
-                  {!stand || stand.stand === "laden" ? t("model.laden")
-                    : stand.stand === "klaar" ? t("model.elementen", { aantal: stand.model.elementen.length })
-                    : stand.stand === "geenBron" ? t(isTauri() ? "model.geenBron" : "model.geenBronBrowser")
-                    : t("model.fout", { fout: stand.melding })}
-                  {(stand?.stand === "geenBron" || stand?.stand === "fout") && (
-                    <button type="button" className="model-link" onClick={() => void kiesBronOpnieuw(m.id)}>{t("model.kiesBestand")}</button>
-                  )}
-                </p>
-              </div>
-            );
-          })}
-          <button type="button" className="model-koppelen" title={t("model.koppelenUitleg")} onClick={() => void koppelModel()}>
-            <Icoon id="ifc.import" />
-            {t("model.koppelen")}
-          </button>
-        </section>
-
-        {(stramien.length > 0 || peilen.length > 0) && (
-          <section>
-            <h3>{t("model.orientatie")}</h3>
-            {stramien.length > 0 && (
-              <label className="model-keuze">
-                <input type="checkbox" checked={beeld.stramien} onChange={(e) => useModelBeeld.setState({ stramien: e.target.checked })} />
-                <span>{t("model.stramien")}</span><span className="model-teller">{stramien.length}</span>
-              </label>
-            )}
-            {peilen.length > 0 && (
-              <label className="model-keuze">
-                <input type="checkbox" checked={beeld.peilen} onChange={(e) => useModelBeeld.setState({ peilen: e.target.checked })} />
-                <span>{t("model.peilen")}</span><span className="model-teller">{peilen.length}</span>
-              </label>
-            )}
-          </section>
-        )}
-
-        {lagen.length > 0 && (
-          <section>
-            <h3>{t("model.bouwlagen")}</h3>
-            {lagen.map(([naam, aantal]) => (
-              <label key={naam} className="model-keuze" data-laag={naam}>
-                <input type="checkbox" checked={!beeld.lagenUit[naam]} onChange={(e) => wissel("lagenUit", naam, e.target.checked)} />
-                <span>{naam || t("model.zonderBouwlaag")}</span><span className="model-teller">{aantal}</span>
-              </label>
-            ))}
-          </section>
-        )}
-
-        {soorten.length > 0 && (
-          <section>
-            <h3>{t("model.soorten")}</h3>
-            {soorten.map(([naam, aantal]) => (
-              <label key={naam} className="model-keuze" data-soort={naam}>
-                <input type="checkbox" checked={!beeld.soortenUit[naam]} onChange={(e) => wissel("soortenUit", naam, e.target.checked)} />
-                <span>{naam}</span><span className="model-teller">{aantal}</span>
-              </label>
-            ))}
-          </section>
-        )}
-      </aside>
-
       <div className="model-beeld" ref={vak}>
         {geenWebgl && <p className="model-melding">{t("model.geenWebgl")}</p>}
         {!geenWebgl && inBeeld.length === 0 && (
@@ -217,23 +212,85 @@ export default function ModelPaneel() {
             <p>{t(modellen.length ? "model.nietsInBeeld" : "model.leegUitleg")}</p>
           </div>
         )}
-        {!geenWebgl && (
-          <div className="calc-3d-knoppen">
-            {STANDPUNTEN.map((s) => (
-              <button key={s} type="button" className={s === standpunt ? "gekozen" : undefined}
-                onClick={() => {
-                  zetStandpunt(s);
-                  kijker.current?.kies(s);
-                }}>
-                {tr(`drieD.standpunt.${s}`)}
-              </button>
-            ))}
-            <button type="button" title={tr("drieD.passend")} aria-label={tr("drieD.passend")} onClick={() => kijker.current?.kies(standpunt)}>
-              <Icoon id="view.fit" />
-            </button>
-          </div>
-        )}
       </div>
+
+      <aside className="model-lijst">
+        <Sectie titel={t("model.modellen")} teller={modellen.length}>
+          {modellen.map((m) => {
+            const stand = geladen[m.id];
+            const mis = stand?.stand === "geenBron" || stand?.stand === "fout";
+            return (
+              <div key={m.id} className="model-rij" data-model={m.id}>
+                <label className="model-keuze" title={m.pad}>
+                  <input type="checkbox" checked={m.zichtbaar} onChange={(e) => wijzigModel(m.id, { zichtbaar: e.target.checked })} />
+                  <span className="model-keuze-naam">{m.naam}</span>
+                  {stand?.stand === "klaar" && <span className="model-teller">{stand.model.elementen.length}</span>}
+                </label>
+                <button type="button" className="model-knop" title={t("model.verwijderen")} aria-label={t("model.verwijderen")}
+                  onClick={() => {
+                    if (confirm(t("model.verwijderenVraag", { naam: m.naam }))) verwijderModel(m.id);
+                  }}>
+                  <Icoon id="edit.delete" />
+                </button>
+                {stand?.stand !== "klaar" && (
+                  <p className={`model-stand${mis ? " let-op" : ""}`} role="status">
+                    {!stand || stand.stand === "laden" ? t("model.laden")
+                      : stand.stand === "geenBron" ? t(isTauri() ? "model.geenBron" : "model.geenBronBrowser")
+                      : t("model.fout", { fout: stand.melding })}
+                    {mis && <button type="button" className="model-link" onClick={() => void kiesBronOpnieuw(m.id)}>{t("model.kiesBestand")}</button>}
+                  </p>
+                )}
+              </div>
+            );
+          })}
+          <button type="button" className="model-koppelen" title={t("model.koppelenUitleg")} onClick={() => void koppelModel()}>
+            <Icoon id="ifc.import" />
+            {t("model.koppelen")}
+          </button>
+        </Sectie>
+
+        {(stramien.length > 0 || peilen.length > 0) && (
+          <Sectie titel={t("model.weergave")}>
+            {stramien.length > 0 && <Keuze naam={t("model.stramien")} aan={beeld.stramien} zet={(aan) => useModelBeeld.setState({ stramien: aan })} />}
+            {peilen.length > 0 && <Keuze naam={t("model.peilen")} aan={beeld.peilen} zet={(aan) => useModelBeeld.setState({ peilen: aan })} />}
+          </Sectie>
+        )}
+
+        {lagen.length > 1 && (
+          <Sectie titel={t("model.bouwlagen")}>
+            {lagen.map(([naam, aantal]) => (
+              <Keuze key={naam} data-laag={naam} naam={naam || t("model.zonderBouwlaag")} aantal={aantal}
+                aan={!beeld.lagenUit[naam]} zet={(aan) => wissel("lagenUit", naam, aan)} />
+            ))}
+          </Sectie>
+        )}
+
+        {soortenOpNaam.length > 1 && (
+          <Sectie titel={t("model.categorieen")}>
+            {soortenOpNaam.map(([klasse, naam, aantal]) => (
+              <Keuze key={klasse} data-soort={klasse} naam={naam} aantal={aantal}
+                aan={!beeld.soortenUit[klasse]} zet={(aan) => wissel("soortenUit", klasse, aan)} />
+            ))}
+          </Sectie>
+        )}
+
+        {inBeeld.length > 0 && (
+          <Sectie titel={t("model.eigenschappen")}>
+            {gekozen ? (
+              <dl className="model-eigenschappen">
+                {eigenschappen.map(([naam, waarde]) => (
+                  <div key={naam}>
+                    <dt>{naam}</dt>
+                    <dd title={waarde}>{waarde}</dd>
+                  </div>
+                ))}
+              </dl>
+            ) : (
+              <p className="panel-placeholder">{t("model.geenKeuze")}</p>
+            )}
+          </Sectie>
+        )}
+      </aside>
     </div>
   );
 }
