@@ -100,6 +100,7 @@ export {
   type IfcxBelasting,
   type IfcxGelezenProject,
   type IfcxProjectInvoer,
+  type IfcxProjectModel,
 } from './ifcx/document.js';
 export { metVreemdeGegevens, vreemdeGegevens, type IfcxVreemd } from './ifcx/vreemd.js';
 export { bouwProjectStep, type StepOpties } from './ifcx/step.js';

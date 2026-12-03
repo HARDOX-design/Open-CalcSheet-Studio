@@ -93,6 +93,14 @@ export interface IfcCalcSheet {
    * een kopie van de laatst gelezen tekst, zodat het blad ook zonder het bestand rekent.
    */
   includes?: { sleutel: string; pad: string; tekst: string; gelezenOp: string; hash: string }[];
+  /** Requirements (docs/requirements.md): het document van een plan-, oppervlakte-, PvE-, oplever-, quickscan-, Bbl- of energieblad. */
+  plan?: Record<string, unknown>;
+  oppervlakte?: Record<string, unknown>;
+  pve?: Record<string, unknown>;
+  oplevering?: Record<string, unknown>;
+  quickscan?: Record<string, unknown>;
+  bbl?: Record<string, unknown>;
+  energie?: Record<string, unknown>;
   /** De antwoorden van Open FEM Studio op de @toets-blokken, per hash van de invoer. */
   toetsingen?: Record<string, VastgelegdeToets>;
   /** Varianten van het blad: andere invoer naast het blad, met per variant alleen de eigen waarden. */

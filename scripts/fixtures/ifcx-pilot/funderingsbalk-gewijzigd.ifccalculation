@@ -89,7 +89,14 @@
                   "graaf",
                   "tekenblad",
                   "jupyter",
-                  "marimo"
+                  "marimo",
+                  "plan",
+                  "oppervlakte",
+                  "pve",
+                  "oplevering",
+                  "quickscan",
+                  "bbl",
+                  "energie"
                 ]
               }
             },
