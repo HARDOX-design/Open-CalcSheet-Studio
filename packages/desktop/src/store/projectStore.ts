@@ -42,6 +42,7 @@ import { metBladRefs } from "./bladRefs";
 import { variantInvoer, type Varianten } from "./varianten";
 import type { Controle, Registratie } from "./controle";
 import type { IncludeKopie } from "./includes";
+import { leesModellen, modellenVoorOpslag, nieuweModelId, type ProjectModel } from "./modellen";
 import { EERSTE_RAPPORT, isProjectRapporten, nieuweRapportId, rapportenVan, rapportenVoorOpslag, type ProjectRapporten, type RapportDeel } from "./rapporten";
 
 const STORE_KEY = "projectState";
@@ -55,6 +56,9 @@ export const PROJECT_ID = "__projectgegevens__";
  * `__x__`-id kan nooit met een blad botsen.
  */
 export const RAPPORT_ID = "__rapport__";
+
+/** Vaste id van het scherm Model (de 3D-modellen van het project, store/modellen.ts); geen exemplaar. */
+export const MODEL_ID = "__model__";
 
 /**
  * Eén rekenblad in het project.
@@ -190,6 +194,8 @@ interface Persisted {
   rapport?: Rapport;
   /** Alleen bij meer dan één rapport (store/rapporten.ts); `exemplaren`, `rapport` en `activeId` zijn die van het open rapport. */
   rapporten?: ProjectRapporten;
+  /** De gekoppelde 3D-modellen (store/modellen.ts); ontbreekt zonder modellen. */
+  modellen?: ProjectModel[];
   /** Ontbreekt als niets verborgen is. */
   verborgen?: Verborgen;
   /** Gegevens van een ander programma uit het geopende bestand (core: ifcx/vreemd.ts). */
@@ -216,7 +222,9 @@ interface ProjectState {
    * rapport telt alleen voor zijn plek: zijn inhoud staat hierboven. Lees de lijst met `rapportenVan`.
    */
   rapporten: RapportDeel[];
-  /** Wat er in de werkruimte staat: een exemplaar-id, PROJECT_ID of RAPPORT_ID. */
+  /** De gekoppelde 3D-modellen van het project; ze gelden voor alle rapporten (store/modellen.ts). */
+  modellen: ProjectModel[];
+  /** Wat er in de werkruimte staat: een exemplaar-id, PROJECT_ID, RAPPORT_ID of MODEL_ID. */
   activeId: string;
   /** Uit de projectboom gehaald (projectgegevens, rapport). */
   verborgen: Verborgen;
@@ -375,6 +383,15 @@ interface ProjectState {
   /** Een rapport met al zijn bladen uit het project halen; het laatste rapport blijft. Eén stap ongedaan maken. */
   verwijderRapport: (id: string) => void;
 
+  /** Een 3D-model aan het project koppelen. Eén stap ongedaan maken. Geeft zijn id. */
+  voegModelToe: (model: Omit<ProjectModel, "id">) => string;
+  /** De naam of de zichtbaarheid van een model. Eén stap ongedaan maken. */
+  wijzigModel: (id: string, deel: Partial<Pick<ProjectModel, "naam" | "zichtbaar">>) => void;
+  /** Het resultaat van een nieuwe lezing van het bestand. Geen stap in de geschiedenis. */
+  werkModelBij: (id: string, lezing: Partial<Pick<ProjectModel, "pad" | "relatief" | "soort" | "gelezenOp" | "hash" | "peilen" | "stramien">>) => void;
+  /** Een model uit het project halen. Eén stap ongedaan maken. */
+  verwijderModel: (id: string) => void;
+
   ongedaan: () => void;
   opnieuw: () => void;
 
@@ -397,6 +414,7 @@ interface Momentopname {
   activeId: string;
   rapportId: string;
   rapporten: RapportDeel[];
+  modellen: ProjectModel[];
 }
 
 const MAX_GESCHIEDENIS = 200;
@@ -428,6 +446,7 @@ function metGeschiedenis(s: ProjectState, sleutel: string | null) {
     activeId: s.activeId,
     rapportId: s.rapportId,
     rapporten: s.rapporten,
+    modellen: s.modellen,
   };
   return {
     verleden: [...s.verleden, punt].slice(-MAX_GESCHIEDENIS),
@@ -550,6 +569,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
   gegevens: beginGegevens,
   exemplaren: [],
   ...eenRapport(nieuwRapport(beginGegevens)),
+  modellen: [],
   activeId: PROJECT_ID,
   verborgen: {},
   dirty: false,
@@ -1152,6 +1172,32 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       };
     }),
 
+  voegModelToe: (model) => {
+    const id = nieuweModelId(get().modellen.map((m) => m.id));
+    set((s) => ({ ...metGeschiedenis(s, null), modellen: [...s.modellen, { ...model, id }], dirty: true }));
+    return id;
+  },
+
+  wijzigModel: (id, deel) =>
+    set((s) => {
+      const model = s.modellen.find((m) => m.id === id);
+      if (!model || (Object.keys(deel) as (keyof typeof deel)[]).every((k) => model[k] === deel[k])) return s;
+      return { ...metGeschiedenis(s, null), modellen: s.modellen.map((m) => (m.id === id ? { ...m, ...deel } : m)), dirty: true };
+    }),
+
+  werkModelBij: (id, lezing) =>
+    set((s) => {
+      const model = s.modellen.find((m) => m.id === id);
+      if (!model) return s;
+      const nieuw = { ...model, ...lezing };
+      // Alleen een ander bestand of een andere inhoud is een wijziging van het project.
+      const anders = JSON.stringify({ ...nieuw, gelezenOp: "" }) !== JSON.stringify({ ...model, gelezenOp: "" });
+      return { modellen: s.modellen.map((m) => (m.id === id ? nieuw : m)), ...(anders ? { dirty: true } : {}) };
+    }),
+
+  verwijderModel: (id) =>
+    set((s) => (s.modellen.some((m) => m.id === id) ? { ...metGeschiedenis(s, null), modellen: s.modellen.filter((m) => m.id !== id), dirty: true } : s)),
+
   ongedaan: () =>
     set((s) => {
       const vorige = s.verleden[s.verleden.length - 1];
@@ -1168,6 +1214,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
             activeId: s.activeId,
             rapportId: s.rapportId,
             rapporten: s.rapporten,
+            modellen: s.modellen,
           },
         ],
         exemplaren: vorige.exemplaren,
@@ -1176,6 +1223,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
         activeId: vorige.activeId,
         rapportId: vorige.rapportId,
         rapporten: vorige.rapporten,
+        modellen: vorige.modellen,
         dirty: true,
       };
     }),
@@ -1196,6 +1244,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
             activeId: s.activeId,
             rapportId: s.rapportId,
             rapporten: s.rapporten,
+            modellen: s.modellen,
           },
         ].slice(-MAX_GESCHIEDENIS),
         exemplaren: volgende.exemplaren,
@@ -1204,6 +1253,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
         activeId: volgende.activeId,
         rapportId: volgende.rapportId,
         rapporten: volgende.rapporten,
+        modellen: volgende.modellen,
         dirty: true,
       };
     }),
@@ -1222,6 +1272,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       gegevens,
       exemplaren: [],
       ...eenRapport(nieuwRapport(gegevens)),
+      modellen: [],
       activeId: PROJECT_ID,
       dirty: false,
       verleden: [],
@@ -1242,6 +1293,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       bestandspad: p.bestandspad ?? null,
       gegevens,
       ...rapportenUit(p, gegevens, p.exemplaren ?? [], p.exemplaren?.[0]?.id ?? PROJECT_ID),
+      modellen: leesModellen(p.modellen),
       dirty: false,
       verleden: [],
       toekomst: [],
@@ -1442,6 +1494,7 @@ void getSetting<Persisted | null>(STORE_KEY, null).then((saved) => {
       // Net zo aangevuld als een ingelezen bestand: de opslag kan van een
       // oudere versie van de app zijn, met bladen zonder tekst of invoer.
       ...rapportenUit(saved, gegevens, normaliseerExemplaren(saved.exemplaren, projectNaam), saved.activeId ?? PROJECT_ID, (lijst) => normaliseerExemplaren(lijst, projectNaam)),
+      modellen: leesModellen(saved.modellen),
       verborgen: saved.verborgen ?? {},
       vreemd: saved.vreemd,
       dirty: false,
@@ -1463,6 +1516,7 @@ void getSetting<Persisted | null>(STORE_KEY, null).then((saved) => {
       exemplaren: s.exemplaren,
       rapport: s.rapport,
       rapporten: rapportenVoorOpslag(s),
+      modellen: modellenVoorOpslag(s.modellen),
       activeId: s.activeId,
       verborgen: s.verborgen,
       vreemd: s.vreemd,

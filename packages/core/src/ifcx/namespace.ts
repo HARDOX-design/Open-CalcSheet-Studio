@@ -209,6 +209,9 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       // De andere rapporten van een project met meer dan één rapport; het open rapport staat
       // als knopen in het document. De app controleert de lijst bij het lezen.
       rapporten: opt(object({ actief: TEKST, lijst: lijst(VRIJ) })),
+      // De gekoppelde 3D-modellen van het project: waar het bestand staat, en de peilen en
+      // het stramien eruit. De app controleert de lijst bij het lezen.
+      modellen: opt(lijst(VRIJ)),
     }),
   },
   [ATTR.rapport]: { value: RAPPORT },

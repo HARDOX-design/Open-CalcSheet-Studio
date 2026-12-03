@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { modulesPerTemplate } from "./projectTree";
-import { useProjectStore, type Exemplaar } from "../../store/projectStore";
+import { useProjectStore, MODEL_ID, type Exemplaar } from "../../store/projectStore";
 import { useModuleKiezer } from "../../store/moduleKiezer";
 import { useBladBijwerken } from "../../store/bladBijwerken";
 import { useBladResultaat } from "../../rekenen/doorrekening";
@@ -324,6 +324,9 @@ export default function ProjectBrowser() {
   const hernoemRapport = useProjectStore((s) => s.hernoemRapport);
   const verwijderRapport = useProjectStore((s) => s.verwijderRapport);
   const meerdere = rapporten.length > 1;
+  // De gekoppelde 3D-modellen van het project (store/modellen.ts); ze gelden voor alle rapporten.
+  const aantalModellen = useProjectStore((s) => s.modellen.length);
+  const kiesModel = useProjectStore((s) => s.selecteer);
   // De bladen van het open rapport ingeklapt, en het rapport waarvan de titel wordt getypt.
   const [ingeklapt, setIngeklapt] = useState(false);
   const [titelVan, setTitelVan] = useState<string | null>(null);
@@ -391,6 +394,12 @@ export default function ProjectBrowser() {
         {/* Projectgegevens, het rapport en de inhoud staan niet meer in de boom: het rapport
             bestaat uit bladen. Hun gegevens blijven bewaard in het projectbestand. */}
         <Sectie titel={projectNaam || tw("browser.bladen")} teller={meerdere ? rapporten.length : exemplaren.length}>
+          <button className={`pb-rij pb-model${activeId === MODEL_ID ? " gekozen" : ""}`} title={tw("model.browserUitleg")}
+            onClick={() => kiesModel(MODEL_ID)}>
+            <Icoon id="panel.model-tree" />
+            <span className="pb-naam">{tw("model.browser")}</span>
+            {aantalModellen > 0 && <span className="pb-teller">{aantalModellen}</span>}
+          </button>
           {/* Eén rapport: de bladen staan direct onder het project, zoals altijd. */}
           {!meerdere && bladen}
 

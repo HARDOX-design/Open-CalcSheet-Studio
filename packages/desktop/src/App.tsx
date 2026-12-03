@@ -30,6 +30,7 @@ import TekenEditor from "./components/tekenen/TekenEditor";
 import { BladVersieKop, BladVersieMelding } from "./components/calc/BladVersieKop";
 import { BladNormMelding } from "./components/calc/BladNorm";
 import IfcViewerPanel from "./components/calc/IfcViewerPanel";
+import ModelPaneel from "./components/model/ModelPaneel";
 import { PdfBladInfo, PdfBladWeergave } from "./components/calc/PdfBladWeergave";
 import { SpreadsheetBladInfo, SpreadsheetBladWeergave, SpreadsheetHouder } from "./components/calc/SpreadsheetBladWeergave";
 import { MarkdownBladInfo, MarkdownBron, MarkdownWeergave } from "./components/calc/MarkdownBladWeergave";
@@ -53,7 +54,7 @@ import { JupyterBladInfo, JupyterBladWeergave, JupyterHouder, MarimoBladInfo } f
 import { isJupyterBlad } from "./store/jupyterBlad";
 import { isMarimoBlad } from "./store/marimoBlad";
 import { getSetting } from "./store";
-import { useProjectStore, PROJECT_ID, RAPPORT_ID } from "./store/projectStore";
+import { useProjectStore, MODEL_ID, PROJECT_ID, RAPPORT_ID } from "./store/projectStore";
 import { usePrintStore } from "./store/printStore";
 import { useCodeVerzoek } from "./store/codeVerzoek";
 import { useRecentFiles } from "./hooks/useRecentFiles";
@@ -290,7 +291,9 @@ export default function App() {
   const toontRapport = activeId === RAPPORT_ID;
   const rapportVoorbeeld = printVoorbeeld && printSoort === "rapport";
   const rapportWerkruimte = toontRapport && (rapportVoorbeeld || activeView !== "ifc");
-  const hasDesigner = designerPane !== null && !toontProjectGegevens;
+  // Het scherm Model (de 3D-modellen van het project) is ook geen rekenblad.
+  const toontModel = activeId === MODEL_ID;
+  const hasDesigner = designerPane !== null && !toontProjectGegevens && !toontModel;
   // Een PDF-blad heeft geen code, beeld of uitwerking: alleen zijn pagina's.
   const pdfBlad = actief !== null && isPdfBlad(actief);
   // Idem een spreadsheet-blad: alleen zijn werkmap.
@@ -532,6 +535,8 @@ export default function App() {
             </>
           ) : activeView === "ifc" ? (
             <IfcViewerPanel />
+          ) : toontModel ? (
+            <ModelPaneel />
           ) : toontProjectGegevens ? (
             <ProjectGegevensPanel />
           ) : !actief ? (

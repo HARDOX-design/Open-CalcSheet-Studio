@@ -220,6 +220,55 @@ Wat nog niet kan:
 - MCP en de REST-API werken met het open rapport; er is nog geen tool om van rapport te
   wisselen. De rekendienst bewaart de andere rapporten ongewijzigd.
 
+## 3D-modellen van het project
+
+Een project kan één of meer IFC-modellen hebben (`store/modellen.ts`): een `.ifc` of een
+`.ifcx`. Een model is van het project en geldt voor alle rapporten. Het staat in de
+projectbrowser onder **Model**; dat scherm toont de modellen in één draaibaar beeld.
+
+Een model wordt gekoppeld, niet ingesloten. Het project bewaart:
+
+- waar het bestand staat: absoluut, en relatief tot het projectbestand, zodat een
+  verplaatste projectmap met het model erin blijft werken;
+- wanneer het laatst gelezen is, en de hash van die lezing;
+- of het model in beeld staat;
+- de peilen (de bouwlagen met hun hoogte) en het stramien uit het model, in meters.
+
+De geometrie staat niet in het project. De app leest haar uit het bestand als het scherm
+Model opent, eerst op de plek naast het project en dan op het absolute pad, en opnieuw als
+het bestand gewijzigd is (bekeken bij focus van het venster). Staat het bestand er niet,
+dan zegt het scherm dat en kun je het opnieuw aanwijzen. In de browser is er geen
+bestandstoegang: daar kies je het bestand na het openen van het project opnieuw.
+
+Links in het scherm staat wat er aan en uit kan:
+
+| wat | bewaard |
+|---|---|
+| een model | in het project (`zichtbaar`), één stap ongedaan maken |
+| het stramien en de peilen | alleen zolang de app open is |
+| een bouwlaag, een soort element (`IfcBeam`, `IfcColumn`, …) | alleen zolang de app open is |
+
+Het lezen staat in `model/ifcLezen.ts` en loopt in een worker (`model/ifcWorker.ts`). Een
+`.ifc` gaat door web-ifc, een `.ifcx` door de lezer van de kern. Alles komt eruit in meters
+met z omhoog. Per element: de GlobalId (bij IFCX het pad), de naam, de klasse, de bouwlaag
+en de vorm in driehoeken. De bouwlaag komt uit `IfcRelContainedInSpatialStructure`, ook
+voor een deel van een geheel (`IfcRelAggregates`). De peilen komen uit `IfcBuildingStorey`,
+het stramien uit `IfcGrid` met zijn plaatsing. Het beeld staat in `model/modelKijker.ts`.
+
+In het bestand staan de modellen in `ocss::project` onder `modellen`. Een project zonder
+modellen schrijft de lijst niet.
+
+Wat nog niet kan:
+
+- Een rekenblad aan een element in het model koppelen, en de plek van dat element in het
+  rapport tonen. `elementen` op een blad (hieronder) is daarvoor bedoeld.
+- Gegevens uit het model als invoer van een blad gebruiken.
+- Een stramienlijn die een boog is, wordt overgeslagen. Een IFCX-document levert geen
+  peilen of stramien.
+- Elk element is een eigen vorm in het beeld. Bij een model met tienduizenden elementen
+  wordt draaien traag.
+- MCP en de REST-API kennen de modellen niet; de rekendienst bewaart ze ongewijzigd.
+
 ## Koppeling met een model
 
 `elementen` legt vast over welke elementen in een bronmodel dit blad gaat. Leeg

@@ -33,6 +33,7 @@ import { leesVarianten } from "./varianten.ts";
 import { controleVoorBestand, leesControle } from "./controle.ts";
 import { leesIncludeKopieen } from "./includes.ts";
 import { isProjectRapporten, type ProjectRapporten } from "./rapporten.ts";
+import { leesModellen, modellenVoorOpslag, type ProjectModel } from "./modellen.ts";
 
 /**
  * Het projectbestand: één `.ifccalculation` met de héle berekening erin.
@@ -127,6 +128,8 @@ export interface ProjectPayload {
    * hierboven zijn die van het open rapport.
    */
   rapporten?: ProjectRapporten;
+  /** De gekoppelde 3D-modellen (store/modellen.ts). */
+  modellen?: ProjectModel[];
   /** Gegevens van een ander programma uit het geopende bestand; ze gaan ongewijzigd terug. */
   vreemd?: IfcxVreemd;
 }
@@ -145,6 +148,8 @@ export interface GelezenProject {
   verborgen?: Verborgen;
   /** Alleen bij meer dan één rapport; `exemplaren` en `rapport` zijn die van het open rapport. */
   rapporten?: ProjectRapporten;
+  /** De gekoppelde 3D-modellen (store/modellen.ts). */
+  modellen?: ProjectModel[];
   /** Alleen bij een IFCX-bestand waarin een ander programma iets heeft gezet. */
   vreemd?: IfcxVreemd;
 }
@@ -171,6 +176,7 @@ function eigenDocument(payload: ProjectPayload, bladen: IfcCalcSheet[] | null): 
     belastingen: belastingenVoorIfc(payload.rapport),
     verborgen: payload.verborgen,
     rapporten: rapportenVoorBestand(payload.rapporten),
+    modellen: modellenVoorOpslag(payload.modellen ?? []),
     bladen: payload.exemplaren.map((ex): IfcCalcSheet => ({
       nodes: [],
       ...uitkomsten.get(ex.id),
@@ -212,6 +218,7 @@ function vreemdUit(bron: IfcxBestand, p: GelezenProject): IfcxVreemd | undefined
     rapport: p.rapport,
     verborgen: p.verborgen,
     rapporten: p.rapporten,
+    modellen: p.modellen,
   };
   return vreemdeGegevens(bron, eigenDocument(payload, bladenVoorIfc(payload)));
 }
@@ -321,6 +328,8 @@ export function leesProjectBestand(raw: string, bestandsnaam: string): GelezenPr
       };
       const rapporten = leesRapporten((p as { rapporten?: unknown }).rapporten, gelezen, bestandsnaam);
       if (rapporten) gelezen.rapporten = rapporten;
+      const modellen = leesModellen((p as { modellen?: unknown }).modellen);
+      if (modellen.length) gelezen.modellen = modellen;
       if (isProjectIfcx(parsed)) {
         const vreemd = vreemdUit(parsed, gelezen);
         if (vreemd) gelezen.vreemd = vreemd;

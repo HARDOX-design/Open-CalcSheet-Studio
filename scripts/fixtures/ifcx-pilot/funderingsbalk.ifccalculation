@@ -78,6 +78,15 @@
                 }
               },
               "optional": true
+            },
+            "modellen": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object"
+                }
+              },
+              "optional": true
             }
           }
         }
