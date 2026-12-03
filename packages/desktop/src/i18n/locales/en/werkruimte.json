@@ -1191,6 +1191,42 @@
       "IfcSpace": "Spaces",
       "IfcBuildingElementProxy": "Other"
     },
+    "aanzicht": {
+      "titel": "Views",
+      "doos": "Section box",
+      "snijden": "Clip the view to the box",
+      "omSelectie": "Around the selection",
+      "omModel": "Around the model",
+      "van": "From",
+      "tot": "To",
+      "eenheid": "In metres, in the coordinates of the model.",
+      "doosOngeldig": "Enter six numbers, each 'from' smaller than the 'to' next to it.",
+      "naam": "Name",
+      "soort": "Type",
+      "richting": "Viewing direction",
+      "soorten": {
+        "3d": "3D",
+        "plattegrond": "Floor plan",
+        "aanzicht": "Elevation"
+      },
+      "richtingen": {
+        "voor": "Front",
+        "achter": "Back",
+        "links": "Left",
+        "rechts": "Right"
+      },
+      "bewaar": "Save as view",
+      "bewaarUitleg": "Saves what is shown now: the type, the box if it is on, and which models, storeys and categories are on. For 3D also the camera position",
+      "naamloos": "View {{nr}}",
+      "geen": "No view saved yet.",
+      "toon": "Show this view",
+      "verwijderen": "Delete view",
+      "verwijderenVraag": "Delete view {{naam}}? It also disappears from the printout of the sheets that show it.",
+      "inUitdraai": "In the printout of",
+      "geenBladen": "Not on a sheet yet. Add the view to a calculation sheet to show it in the printout.",
+      "bijBlad": "Add to a sheet…",
+      "vanBlad": "Remove the view from the printout of this sheet"
+    },
     "geenWebgl": "This device cannot show a 3D view."
   },
   "rapporten": {

@@ -24,6 +24,7 @@ interface Exemplaar {
   source: string;                      // eigen kopie van de rekentekst
   waarden: Record<string, string>;     // eigen invoer
   elementen?: ElementRef[];            // elementen in een bronmodel; leeg = losstaand
+  aanzichten?: string[];               // aanzichten op het model die het blad op papier toont
 }
 ```
 
@@ -131,13 +132,14 @@ bestand. De opbouw staat in [ifc-export.md](ifc-export.md).
 |---|---|---|
 | Identiteit van het project (UUID) | het pad van het project, ook in `header.id` | bron |
 | Projectnaam | `bsi::ifc::prop::Name` op het project | bron |
-| Projectgegevens (ook de normen met editie en NB), verborgen onderdelen | `ocss::project` | bron |
+| Projectgegevens (ook de normen met editie en NB), verborgen onderdelen, de gekoppelde modellen en de aanzichten erop | `ocss::project` | bron |
 | Constructierapport | `ocss::rapport` | bron |
 | Naam van een blad | `bsi::ifc::prop::Name` op het blad | bron |
 | Id, volgorde, `templateId`, `bronVersie`, `ref` | `ocss::blad` | bron |
 | Rekentekst | `ocss::blad::rekentekst` | bron |
 | Invoer | `ocss::blad::invoer` | bron |
 | Elementen uit een bronmodel | `ocss::blad::elementen` | bron |
+| Aanzichten op het model die het blad op papier toont (ids) | `ocss::blad::aanzichten` | bron |
 | PDF | `ocss::blad::pdf` | bron |
 | Werkmap | `ocss::blad::xlsx` | bron |
 | Markdown-tekst, met de afbeeldingen die naast het bestand stonden | `ocss::blad::markdown` | bron |
@@ -248,6 +250,7 @@ Rechts in het scherm staat een paneel in secties. Daarin staat wat er aan en uit
 | een model | in het project (`zichtbaar`), één stap ongedaan maken |
 | het stramien en de peilen | alleen zolang de app open is |
 | een bouwlaag, een categorie (liggers, kolommen, …) | alleen zolang de app open is |
+| de doorsnededoos | alleen zolang de app open is; in een bewaard aanzicht in het project |
 
 Een klik op een element selecteert het: het kleurt in de accentkleur en de sectie
 Eigenschappen toont de naam, de categorie, de bouwlaag, het model en de GlobalId. Een klik
@@ -300,8 +303,79 @@ waarde staat daarna in het blad zelf; verandert het model, dan verandert het bla
 Elementen waar een rekenblad over gaat, hebben in het beeld een lichte accentkleur; dat
 staat uit te zetten onder Weergave.
 
-In het bestand staan de modellen in `ocss::project` onder `modellen`. Een project zonder
-modellen schrijft de lijst niet.
+### Aanzichten
+
+Een aanzicht is een bewaarde blik op het model, om bij een rekenblad op papier te zetten:
+welk deel van het gebouw, welke ruimte, welke kant. Zo is bij een berekening te zien waar ze
+over gaat en hoe ze tot stand kwam. Een aanzicht is van het project en geldt voor alle
+rapporten (`store/aanzichten.ts`).
+
+```ts
+interface Aanzicht {
+  id: string;                          // a1, a2, …
+  naam: string;
+  soort: "3d" | "plattegrond" | "aanzicht";
+  richting?: "voor" | "achter" | "links" | "rechts";   // alleen bij een aanzicht van opzij
+  camera?: { positie: Punt3; doel: Punt3 };            // alleen bij 3d
+  doos?: { min: Punt3; max: Punt3 };   // de doorsnededoos; ontbreekt = het hele model
+  modellen?: string[];                 // de modellen die meedoen; ontbreekt = alle
+  lagenUit?: string[];                 // bouwlagen die uit staan
+  soortenUit?: string[];               // categorieën die uit staan
+}
+```
+
+Alle punten staan in de coördinaten van het model: meters, z omhoog.
+
+| soort | camera |
+|---|---|
+| `3d` | perspectief, in de kijkrichting van de bewaarde stand |
+| `plattegrond` | orthografisch, recht van boven, met +y boven in het beeld |
+| `aanzicht` | orthografisch, horizontaal, met z boven; de voorkant is de kant van −y, zoals op de kubus |
+
+**De doos.** Onder **Aanzichten** in het paneel zet je de doorsnededoos aan. Hij begint om het
+gekozen element met een halve meter marge, of zonder selectie om het hele model; de knoppen
+*Om de selectie* en *Om het model* zetten hem opnieuw. De zes getallen (van en tot langs x,
+y en z, in meters) pas je met de hand aan. De doos staat als draadmodel in het beeld. Met
+*Beeld afsnijden* is alleen wat binnen de doos valt nog te zien, en is wat is afgesneden
+ook niet aan te klikken. De doos snijdt alleen de elementen af, niet het raster, het
+stramien en de peilen.
+
+**Bewaren.** *Bewaar als aanzicht* legt vast wat nu in beeld is: de naam, de soort (en bij
+een aanzicht van opzij de kijkrichting), de doos als die aan staat, welke modellen in beeld
+staan, en welke bouwlagen en categorieën uit staan. Bij 3D ook de stand van de camera. De
+lijst eronder toont de bewaarde aanzichten. Een klik zet het scherm in die stand: de doos,
+wat er aan staat, en de camera. Het scherm heeft altijd perspectief: een plattegrond of
+een aanzicht van opzij zie je daar vanuit de goede richting, en pas op papier
+orthografisch. Onder de lijst hernoem je het gekozen aanzicht; de prullenbak verwijdert
+het, ook bij de bladen die het tonen. Bewaren, hernoemen en verwijderen zijn elk één stap
+ongedaan maken.
+
+**In het rapport.** Bij het gekozen aanzicht staat *In de uitdraai van*: daar zet je het
+bij een rekenblad en haal je het weer weg. De koppeling staat op het blad, in `aanzichten`
+(de ids, op volgorde), zoals `elementen`. Een blad kan meer aanzichten hebben, bijvoorbeeld
+een 3D-beeld en een plattegrond, en één aanzicht kan bij meer bladen staan. Op papier staan
+ze onder de kop van het blad, direct na het plekbeeld
+(`components/model/Aanzichtbeeld.tsx`): elk 82 × 56 mm, twee naast elkaar, met eronder de
+naam van het aanzicht, de soort en de naam van het model. Dat geldt voor de losse uitdraai
+en voor bijlage A van het rapport. Gaat het blad over elementen, dan zijn die in het
+aanzicht gekleurd en is de rest doorschijnend grijs, zoals in het plekbeeld; anders is het
+model egaal grijs met zijn randen.
+
+Het beeld wordt buiten het scherm getekend door `model/plekbeeld.ts`, dezelfde tekenaar als
+het plekbeeld: `modelbeeld(modellen, ids, breedte, hoogte, aanzicht)`. De camera komt uit
+`aanzichtStand` en past het kader in het beeld: het deel van het model binnen de doos
+(`kaderVan`). Een 3D-aanzicht houdt dus zijn kijkrichting, maar niet zijn afstand: het
+beeld op papier heeft een andere verhouding dan het scherm. De doos snijdt af met zes
+vlakken (`doosVlakken`), dezelfde als in het scherm Model. De meetkunde staat in
+`store/aanzichten.ts` in gewone getallen, zonder three.js, en wordt zo getoetst
+(`scripts/check-model.mjs`).
+
+Een aanzicht waarvan geen model gelezen is, staat niet op papier, net als het plekbeeld. Een
+blad dat een aanzicht noemt dat niet meer bestaat, toont het niet.
+
+In het bestand staan de modellen in `ocss::project` onder `modellen` en de aanzichten onder
+`aanzichten`; een blad noemt zijn aanzichten in `ocss::blad::aanzichten`. Een project zonder
+modellen of zonder aanzichten schrijft die lijsten niet.
 
 Wat nog niet kan:
 
@@ -309,7 +383,17 @@ Wat nog niet kan:
   opnieuw over. Eigenschappen uit het model (materiaal, profiel, property sets) worden niet
   gelezen; alleen de maten uit de vorm.
 - Het plekbeeld heeft één vast aanzicht en één vaste maat; een blad in de opmaak van het
-  rapport (H1 … H6) en een canvasblad in die opmaak krijgen er geen.
+  rapport (H1 … H6) en een canvasblad in die opmaak krijgen er geen, en ook geen aanzichten.
+- Een aanzicht heeft geen gevulde snijvlakken: waar de doos een element doorsnijdt, kijk je
+  erin. Er is geen maatvoering, geen schaal en geen noordpijl, en het stramien en de peilen
+  staan niet in het beeld op papier. De maat van het beeld ligt vast.
+- De doos stel je in met getallen; slepen in het beeld kan niet. Hij ligt langs de assen
+  van het model en kan niet draaien.
+- Een aanzicht kijkt naar de geometrie van een gekoppeld model, een `.ifc` of een `.ifcx`.
+  Het wordt niet als view in een IFCX-document geschreven dat een ander programma kan
+  openen, en het scherm Model is geen volledige 3D-viewer: er is geen orthografische
+  weergave op het scherm en geen doorsnede langs een vrij vlak.
+- Een aanzicht tonen zet geen model aan of uit: dat is een wijziging van het project.
 - Een stramienlijn die een boog is, wordt overgeslagen. Een IFCX-document levert geen
   peilen of stramien.
 - Elk element is een eigen vorm in het beeld. Bij een model met tienduizenden elementen

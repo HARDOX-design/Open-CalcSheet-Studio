@@ -20,6 +20,7 @@ import { OrbitControls } from "three/examples/jsm/controls/OrbitControls.js";
 import { ViewCube, type ViewCubeLabels } from "./ViewCube";
 import type { GelezenModel, ModelElement } from "./ifcLezen";
 import type { ModelAs, ModelPeil } from "../store/modellen";
+import { doosVlakken, type CameraStand, type Doos, type Punt3 } from "../store/aanzichten";
 
 /** Wat er van een model in beeld moet. */
 export interface ModelInBeeld {
@@ -42,6 +43,10 @@ const HOME_ICON = `<svg class="oa-icon" width="16" height="16" aria-hidden="true
 const MAX_MET_RANDEN = 400_000;
 /** De kijkrichting van het startaanzicht, zoals in de Blueprint. */
 const START = new THREE.Vector3(12, 10, 12).normalize();
+
+/** Van de coördinaten van het model (z omhoog) naar die van de weergave (y omhoog), en terug. */
+const naarBeeld = (p: Punt3) => new THREE.Vector3(p[0], p[2], -p[1]);
+const naarModel = (v: THREE.Vector3): Punt3 => [v.x, -v.z, v.y].map((n) => Math.round(n * 1000) / 1000) as Punt3;
 
 const token = (naam: string) => getComputedStyle(document.documentElement).getPropertyValue(naam).trim() || "#808080";
 
@@ -111,6 +116,10 @@ export class ModelKijker {
   private stramien = new THREE.Group();
   private peilen = new THREE.Group();
   private orientatie: { stramien: readonly ModelAs[]; peilen: readonly ModelPeil[] } = { stramien: [], peilen: [] };
+  /** De doorsnededoos als draadmodel, en de vlakken waarmee hij het beeld afsnijdt (leeg = niet). */
+  private doosLijnen: THREE.LineSegments | null = null;
+  private readonly doosMateriaal = new THREE.LineBasicMaterial();
+  private snij: THREE.Plane[] = [];
   private gekozen: THREE.Mesh | null = null;
   private aangeraakt = false;
   private druk: { x: number; y: number } | null = null;
@@ -126,6 +135,8 @@ export class ModelKijker {
     this.renderer = new THREE.WebGLRenderer({ antialias: true });
     this.renderer.setSize(Math.max(1, vak.clientWidth), Math.max(1, vak.clientHeight));
     this.renderer.setPixelRatio(window.devicePixelRatio);
+    // De doorsnededoos snijdt alleen de elementen af, niet het raster, het stramien of de doos zelf.
+    this.renderer.localClippingEnabled = true;
     vak.appendChild(this.renderer.domElement);
 
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);
@@ -185,6 +196,7 @@ export class ModelKijker {
     this.randMateriaal.color.set(token("--oa-border-strong"));
     this.gekozenMateriaal.color.set(token("--oa-accent"));
     this.gekoppeldMateriaal.color.set(token("--oa-accent")).lerp(new THREE.Color(token("--oa-workspace")), 0.3);
+    this.doosMateriaal.color.set(token("--oa-accent"));
     this.tekenRaster();
   }
 
@@ -262,6 +274,7 @@ export class ModelKijker {
         transparent: e.opaciteit < 1,
         opacity: e.opaciteit,
         depthWrite: e.opaciteit >= 1,
+        clippingPlanes: this.snij,
       });
       this.materialen.set(sleutel, m);
     }
@@ -382,7 +395,8 @@ export class ModelKijker {
     this.straal.setFromCamera(new THREE.Vector2(((e.clientX - r.left) / r.width) * 2 - 1, -((e.clientY - r.top) / r.height) * 2 + 1), this.camera);
     const meshes: THREE.Object3D[] = [];
     for (const m of this.modellen.values()) for (const mesh of m.groep.children) if (mesh.visible) meshes.push(mesh);
-    const raak = this.straal.intersectObjects(meshes, false)[0];
+    // Wat de doos heeft afgesneden, is niet aan te klikken.
+    const raak = this.straal.intersectObjects(meshes, false).find((r) => this.snij.every((v) => v.distanceToPoint(r.point) >= 0));
     this.kies((raak?.object as THREE.Mesh | undefined) ?? null);
   };
 
@@ -410,6 +424,68 @@ export class ModelKijker {
   zetGekoppeld(ids: ReadonlySet<string>) {
     this.gekoppeld = ids;
     this.kleurAlles();
+  }
+
+  // ── De doorsnededoos en de camerastand ──────────────────────────────────────
+
+  /**
+   * De doorsnededoos, in de coördinaten van het model: als draadmodel in beeld, en met
+   * `snijden` is alleen wat erbinnen valt nog te zien. Zonder doos is alles te zien.
+   */
+  zetDoos(doos: Doos | null, snijden: boolean) {
+    if (this.weg) return;
+    if (this.doosLijnen) {
+      this.inhoud.remove(this.doosLijnen);
+      this.doosLijnen.geometry.dispose();
+      this.doosLijnen = null;
+    }
+    if (doos) {
+      const maat = doos.max.map((v, i) => v - doos.min[i]);
+      const blok = new THREE.BoxGeometry(maat[0], maat[1], maat[2]);
+      this.doosLijnen = new THREE.LineSegments(new THREE.EdgesGeometry(blok), this.doosMateriaal);
+      blok.dispose();
+      this.doosLijnen.position.set((doos.min[0] + doos.max[0]) / 2, (doos.min[1] + doos.max[1]) / 2, (doos.min[2] + doos.max[2]) / 2);
+      this.doosLijnen.renderOrder = 5;
+      this.inhoud.add(this.doosLijnen);
+    }
+    this.snij = doos && snijden ? doosVlakken(doos).map(([nx, ny, nz, c]) => new THREE.Plane(naarBeeld([nx, ny, nz]), c)) : [];
+    for (const m of [...this.materialen.values(), this.randMateriaal, this.gekozenMateriaal, this.gekoppeldMateriaal]) {
+      m.clippingPlanes = this.snij;
+      m.needsUpdate = true;
+    }
+  }
+
+  /** Waar de camera nu staat en waar hij naar kijkt, in de coördinaten van het model. */
+  stand(): CameraStand {
+    return { positie: naarModel(this.camera.position), doel: naarModel(this.controls.target) };
+  }
+
+  /** De camera in een bewaarde stand zetten. */
+  zetStand(stand: CameraStand) {
+    if (this.weg) return;
+    this.aangeraakt = true;
+    this.controls.target.copy(naarBeeld(stand.doel));
+    this.camera.position.copy(naarBeeld(stand.positie));
+    const afstand = this.camera.position.distanceTo(this.controls.target);
+    this.camera.near = Math.max(afstand / 500, 0.01);
+    this.camera.far = Math.max(afstand * 50, this.camera.far);
+    this.camera.updateProjectionMatrix();
+    this.controls.update();
+  }
+
+  /**
+   * De camera zo zetten dat een doos helemaal in beeld is, gezien vanuit `richting` (van
+   * het doel naar de camera, in de coördinaten van het model): recht van boven voor een
+   * plattegrond, recht van opzij voor een aanzicht.
+   */
+  kijkVanuit(richting: Punt3, kader: Doos) {
+    const min = naarBeeld(kader.min);
+    const max = naarBeeld(kader.max);
+    const bol = new THREE.Box3().setFromPoints([min, max]).getBoundingSphere(new THREE.Sphere());
+    const halveHoek = THREE.MathUtils.degToRad(this.camera.fov / 2);
+    const afstand = (Math.max(bol.radius, 0.01) / Math.sin(Math.min(halveHoek, Math.atan(Math.tan(halveHoek) * this.camera.aspect)))) * 1.05;
+    const positie = bol.center.clone().addScaledVector(naarBeeld(richting).normalize(), afstand);
+    this.zetStand({ positie: [positie.x, -positie.z, positie.y], doel: [bol.center.x, -bol.center.z, bol.center.y] });
   }
 
   /** De selectie opheffen, bijvoorbeeld met Escape. */
@@ -441,6 +517,8 @@ export class ModelKijker {
     this.randMateriaal.dispose();
     this.gekozenMateriaal.dispose();
     this.gekoppeldMateriaal.dispose();
+    this.doosLijnen?.geometry.dispose();
+    this.doosMateriaal.dispose();
     this.raster?.dispose();
     this.modellen.clear();
     this.materialen.clear();

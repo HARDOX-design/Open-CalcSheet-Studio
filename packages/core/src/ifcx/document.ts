@@ -3,7 +3,8 @@
  *
  * De boom:
  *
- *   Project (IfcProject)                  ocss::project: gegevens, verborgen, rapporten, modellen
+ *   Project (IfcProject)                  ocss::project: gegevens, verborgen, rapporten, modellen,
+ *   │                                     aanzichten
  *   ├─ Site (IfcSite)
  *   │  └─ Gebouw (IfcBuilding)
  *   │     └─ Bouwlaag (IfcBuildingStorey)
@@ -85,6 +86,8 @@ export interface IfcxProjectInvoer {
   rapporten?: unknown;
   /** De gekoppelde 3D-modellen van het project. Komt ongewijzigd in `ocss::project`. */
   modellen?: unknown[];
+  /** De aanzichten op die modellen. Komt ongewijzigd in `ocss::project`. */
+  aanzichten?: unknown[];
 }
 
 /** Eén blad zoals het uit een document terugkomt: de velden van een exemplaar. */
@@ -95,6 +98,8 @@ export interface IfcxGelezenBlad {
   source: string;
   waarden: Record<string, string>;
   elementen: ElementRef[];
+  /** De aanzichten op het model die het blad op papier toont (ids). */
+  aanzichten?: string[];
   bronVersie?: string;
   /** Het kenmerk voor verwijzingen uit andere bladen (#1.R_paal, verwijzing.ts). */
   ref?: string;
@@ -129,6 +134,8 @@ export interface IfcxGelezenProject {
   rapporten?: unknown;
   /** De gekoppelde 3D-modellen, zoals ze in `ocss::project` staan. */
   modellen?: unknown[];
+  /** De aanzichten op die modellen, zoals ze in `ocss::project` staan. */
+  aanzichten?: unknown[];
 }
 
 const KLASSE_VAN: Record<ElementSoort, string> = { paal: 'IfcPile', fundering: 'IfcFooting', balk: 'IfcBeam' };
@@ -344,6 +351,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
     if (!isLos || blad.source) attributes[ATTR.rekentekst] = blad.source ?? '';
     if (!isLos || Object.keys(blad.waarden ?? {}).length > 0) attributes[ATTR.invoer] = paren(blad.waarden);
     if (blad.elementen && blad.elementen.length > 0) attributes[ATTR.elementen] = blad.elementen;
+    if (blad.aanzichten && blad.aanzichten.length > 0) attributes[ATTR.aanzichten] = blad.aanzichten;
     if (blad.pdf) {
       attributes[ATTR.pdf] = {
         bestandsnaam: blad.pdf.bestandsnaam,
@@ -514,6 +522,7 @@ export function bouwProjectIfcx(invoer: IfcxProjectInvoer, opties: IfcGeneration
         ...(invoer.verborgen && Object.values(invoer.verborgen).some(Boolean) ? { verborgen: schoonVerborgen(invoer.verborgen) } : {}),
         ...(invoer.rapporten ? { rapporten: invoer.rapporten } : {}),
         ...(invoer.modellen?.length ? { modellen: invoer.modellen } : {}),
+        ...(invoer.aanzichten?.length ? { aanzichten: invoer.aanzichten } : {}),
       },
     },
   });
@@ -694,7 +703,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
   const knopen = [...platteKnopen(metHuidigeNaamruimte(doc).data).values()];
   const wortel = knopen.find((k) => k.attributes?.[ATTR.project]);
   if (!wortel) throw new Error('Dit IFCX-bestand bevat geen project van deze app.');
-  const project = wortel.attributes![ATTR.project] as { formaatversie?: unknown; gegevens?: unknown; verborgen?: unknown; rapporten?: unknown; modellen?: unknown };
+  const project = wortel.attributes![ATTR.project] as { formaatversie?: unknown; gegevens?: unknown; verborgen?: unknown; rapporten?: unknown; modellen?: unknown; aanzichten?: unknown };
 
   const bladKnopen = knopen.filter((k) => k.attributes?.[ATTR.blad]);
   bladKnopen.sort((a, b) => {
@@ -722,6 +731,7 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
       elementen: Array.isArray(a[ATTR.elementen]) ? (a[ATTR.elementen] as ElementRef[]) : [],
     };
     if (typeof b.bronVersie === 'string') blad.bronVersie = b.bronVersie;
+    if (Array.isArray(a[ATTR.aanzichten])) blad.aanzichten = (a[ATTR.aanzichten] as unknown[]).filter((x): x is string => typeof x === 'string');
     if (typeof b.ref === 'string' && /^[A-Za-z0-9_]+$/.test(b.ref)) blad.ref = b.ref;
     if (pdf && typeof pdf.data === 'string') {
       blad.pdf = {
@@ -787,5 +797,6 @@ export function leesProjectIfcx(doc: IfcxBestand): IfcxGelezenProject {
   if (project.verborgen && typeof project.verborgen === 'object') uit.verborgen = project.verborgen as IfcxGelezenProject['verborgen'];
   if (project.rapporten && typeof project.rapporten === 'object') uit.rapporten = project.rapporten;
   if (Array.isArray(project.modellen)) uit.modellen = project.modellen;
+  if (Array.isArray(project.aanzichten)) uit.aanzichten = project.aanzichten;
   return uit;
 }

@@ -1209,6 +1209,42 @@
       "IfcSpace": "Patalpos",
       "IfcBuildingElementProxy": "Kita"
     },
+    "aanzicht": {
+      "titel": "Vaizdai",
+      "doos": "Pjūvio dėžė",
+      "snijden": "Apkirpti vaizdą pagal dėžę",
+      "omSelectie": "Aplink pasirinkimą",
+      "omModel": "Aplink modelį",
+      "van": "Nuo",
+      "tot": "Iki",
+      "eenheid": "Metrais, modelio koordinatėmis.",
+      "doosOngeldig": "Įveskite šešis skaičius; kiekvienas „nuo“ turi būti mažesnis už šalia esantį „iki“.",
+      "naam": "Pavadinimas",
+      "soort": "Rūšis",
+      "richting": "Žiūrėjimo kryptis",
+      "soorten": {
+        "3d": "3D",
+        "plattegrond": "Planas",
+        "aanzicht": "Vaizdas iš šono"
+      },
+      "richtingen": {
+        "voor": "Priekis",
+        "achter": "Galas",
+        "links": "Kairė",
+        "rechts": "Dešinė"
+      },
+      "bewaar": "Išsaugoti kaip vaizdą",
+      "bewaarUitleg": "Išsaugo tai, kas dabar rodoma: rūšį, dėžę, jei ji įjungta, ir kurie modeliai, aukštai ir kategorijos įjungti. 3D vaizdui taip pat kameros padėtį",
+      "naamloos": "Vaizdas {{nr}}",
+      "geen": "Dar neišsaugotas joks vaizdas.",
+      "toon": "Rodyti šį vaizdą",
+      "verwijderen": "Šalinti vaizdą",
+      "verwijderenVraag": "Šalinti vaizdą {{naam}}? Jis dings ir iš lapų, kurie jį rodo, spaudinio.",
+      "inUitdraai": "Spaudinyje prie",
+      "geenBladen": "Dar nepridėtas prie jokio lapo. Pridėkite vaizdą prie skaičiavimo lapo, kad jis būtų spaudinyje.",
+      "bijBlad": "Pridėti prie lapo…",
+      "vanBlad": "Pašalinti vaizdą iš šio lapo spaudinio"
+    },
     "geenWebgl": "Šis įrenginys negali rodyti 3D vaizdo."
   },
   "rapporten": {

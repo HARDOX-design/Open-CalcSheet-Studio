@@ -673,6 +673,15 @@
     },
     "plek": "Plaats in het model",
     "plekAlt": "Het model, met de elementen van dit blad gekleurd",
+    "aanzichtAlt": "Aanzicht {{naam}} van het model",
+    "aanzichtSoort": {
+      "3d": "3D",
+      "plattegrond": "Plattegrond",
+      "voor": "Vooraanzicht",
+      "achter": "Achteraanzicht",
+      "links": "Linkerzijaanzicht",
+      "rechts": "Rechterzijaanzicht"
+    },
     "plekMeer": "en nog {{aantal}}"
   }
 }

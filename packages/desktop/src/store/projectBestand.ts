@@ -34,6 +34,7 @@ import { controleVoorBestand, leesControle } from "./controle.ts";
 import { leesIncludeKopieen } from "./includes.ts";
 import { isProjectRapporten, type ProjectRapporten } from "./rapporten.ts";
 import { leesModellen, modellenVoorOpslag, type ProjectModel } from "./modellen.ts";
+import { aanzichtenVoorOpslag, leesAanzichten, leesBladAanzichten, type Aanzicht } from "./aanzichten.ts";
 
 /**
  * Het projectbestand: één `.ifccalculation` met de héle berekening erin.
@@ -130,6 +131,8 @@ export interface ProjectPayload {
   rapporten?: ProjectRapporten;
   /** De gekoppelde 3D-modellen (store/modellen.ts). */
   modellen?: ProjectModel[];
+  /** De aanzichten op die modellen (store/aanzichten.ts). */
+  aanzichten?: Aanzicht[];
   /** Gegevens van een ander programma uit het geopende bestand; ze gaan ongewijzigd terug. */
   vreemd?: IfcxVreemd;
 }
@@ -150,6 +153,8 @@ export interface GelezenProject {
   rapporten?: ProjectRapporten;
   /** De gekoppelde 3D-modellen (store/modellen.ts). */
   modellen?: ProjectModel[];
+  /** De aanzichten op die modellen (store/aanzichten.ts). */
+  aanzichten?: Aanzicht[];
   /** Alleen bij een IFCX-bestand waarin een ander programma iets heeft gezet. */
   vreemd?: IfcxVreemd;
 }
@@ -177,6 +182,7 @@ function eigenDocument(payload: ProjectPayload, bladen: IfcCalcSheet[] | null): 
     verborgen: payload.verborgen,
     rapporten: rapportenVoorBestand(payload.rapporten),
     modellen: modellenVoorOpslag(payload.modellen ?? []),
+    aanzichten: aanzichtenVoorOpslag(payload.aanzichten ?? []),
     bladen: payload.exemplaren.map((ex): IfcCalcSheet => ({
       nodes: [],
       ...uitkomsten.get(ex.id),
@@ -188,6 +194,7 @@ function eigenDocument(payload: ProjectPayload, bladen: IfcCalcSheet[] | null): 
       bronVersie: ex.bronVersie,
       ref: ex.ref,
       elementen: ex.elementen,
+      ...(ex.aanzichten?.length ? { aanzichten: ex.aanzichten } : {}),
       pdf: ex.pdf,
       xlsx: ex.xlsx,
       md: ex.md,
@@ -219,6 +226,7 @@ function vreemdUit(bron: IfcxBestand, p: GelezenProject): IfcxVreemd | undefined
     verborgen: p.verborgen,
     rapporten: p.rapporten,
     modellen: p.modellen,
+    aanzichten: p.aanzichten,
   };
   return vreemdeGegevens(bron, eigenDocument(payload, bladenVoorIfc(payload)));
 }
@@ -330,6 +338,8 @@ export function leesProjectBestand(raw: string, bestandsnaam: string): GelezenPr
       if (rapporten) gelezen.rapporten = rapporten;
       const modellen = leesModellen((p as { modellen?: unknown }).modellen);
       if (modellen.length) gelezen.modellen = modellen;
+      const aanzichten = leesAanzichten((p as { aanzichten?: unknown }).aanzichten);
+      if (aanzichten.length) gelezen.aanzichten = aanzichten;
       if (isProjectIfcx(parsed)) {
         const vreemd = vreemdUit(parsed, gelezen);
         if (vreemd) gelezen.vreemd = vreemd;
@@ -399,6 +409,9 @@ export function normaliseerExemplaar(x: unknown, naam: string): Exemplaar | null
   // De `#include`-bestanden met hun kopie (store/includes.ts).
   const includes = leesIncludeKopieen(e.includes);
   if (includes) ex.includes = includes;
+  // De aanzichten op het model die het blad op papier toont (store/aanzichten.ts).
+  const aanzichten = leesBladAanzichten(e.aanzichten);
+  if (aanzichten) ex.aanzichten = aanzichten;
   return ex;
 }
 

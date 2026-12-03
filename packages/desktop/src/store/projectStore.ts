@@ -43,6 +43,7 @@ import { variantInvoer, type Varianten } from "./varianten";
 import type { Controle, Registratie } from "./controle";
 import type { IncludeKopie } from "./includes";
 import { leesModellen, modellenVoorOpslag, nieuweModelId, type ProjectModel } from "./modellen";
+import { aanzichtenVoorOpslag, leesAanzichten, nieuweAanzichtId, type Aanzicht } from "./aanzichten";
 import { EERSTE_RAPPORT, isProjectRapporten, nieuweRapportId, rapportenVan, rapportenVoorOpslag, type ProjectRapporten, type RapportDeel } from "./rapporten";
 
 const STORE_KEY = "projectState";
@@ -113,6 +114,11 @@ export interface Exemplaar {
    * weet alleen de constructeur.
    */
   elementen?: ElementRef[];
+  /**
+   * De aanzichten op het model die dit blad op papier toont, op volgorde: ids uit
+   * `aanzichten` van het project (store/aanzichten.ts). Leeg of afwezig: geen.
+   */
+  aanzichten?: string[];
   /**
    * Alleen bij een PDF-blad (`templateId` PDF_BLAD, zie store/pdfBijlage.ts):
    * het PDF-bestand zelf, base64-gecodeerd. Een PDF-blad heeft een lege
@@ -196,6 +202,8 @@ interface Persisted {
   rapporten?: ProjectRapporten;
   /** De gekoppelde 3D-modellen (store/modellen.ts); ontbreekt zonder modellen. */
   modellen?: ProjectModel[];
+  /** De aanzichten op die modellen (store/aanzichten.ts); ontbreekt zonder aanzichten. */
+  aanzichten?: Aanzicht[];
   /** Ontbreekt als niets verborgen is. */
   verborgen?: Verborgen;
   /** Gegevens van een ander programma uit het geopende bestand (core: ifcx/vreemd.ts). */
@@ -224,6 +232,8 @@ interface ProjectState {
   rapporten: RapportDeel[];
   /** De gekoppelde 3D-modellen van het project; ze gelden voor alle rapporten (store/modellen.ts). */
   modellen: ProjectModel[];
+  /** De bewaarde aanzichten op die modellen; ook zij gelden voor alle rapporten (store/aanzichten.ts). */
+  aanzichten: Aanzicht[];
   /** Wat er in de werkruimte staat: een exemplaar-id, PROJECT_ID, RAPPORT_ID of MODEL_ID. */
   activeId: string;
   /** Uit de projectboom gehaald (projectgegevens, rapport). */
@@ -330,6 +340,8 @@ interface ProjectState {
 
   /** Legt vast welke elementen uit een bronmodel dit blad toetst. */
   zetElementen: (id: string, elementen: ElementRef[]) => void;
+  /** Legt vast welke aanzichten op het model dit blad op papier toont. Eén stap ongedaan maken. */
+  zetBladAanzichten: (id: string, aanzichten: string[]) => void;
   /**
    * Antwoorden van FEM Studio bij een blad, naast of in plaats van wat er al was
    * (rekenen/femToetsing.ts). Geen stap in de geschiedenis: het is geen bewerking,
@@ -392,6 +404,13 @@ interface ProjectState {
   /** Een model uit het project halen. Eén stap ongedaan maken. */
   verwijderModel: (id: string) => void;
 
+  /** Een aanzicht op het model bewaren. Eén stap ongedaan maken. Geeft zijn id. */
+  voegAanzichtToe: (aanzicht: Omit<Aanzicht, "id">) => string;
+  /** De naam van een aanzicht; doortypen is één stap. */
+  hernoemAanzicht: (id: string, naam: string) => void;
+  /** Een aanzicht uit het project halen, ook bij de bladen die het tonen. Eén stap ongedaan maken. */
+  verwijderAanzicht: (id: string) => void;
+
   ongedaan: () => void;
   opnieuw: () => void;
 
@@ -415,6 +434,7 @@ interface Momentopname {
   rapportId: string;
   rapporten: RapportDeel[];
   modellen: ProjectModel[];
+  aanzichten: Aanzicht[];
 }
 
 const MAX_GESCHIEDENIS = 200;
@@ -447,6 +467,7 @@ function metGeschiedenis(s: ProjectState, sleutel: string | null) {
     rapportId: s.rapportId,
     rapporten: s.rapporten,
     modellen: s.modellen,
+    aanzichten: s.aanzichten,
   };
   return {
     verleden: [...s.verleden, punt].slice(-MAX_GESCHIEDENIS),
@@ -570,6 +591,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
   exemplaren: [],
   ...eenRapport(nieuwRapport(beginGegevens)),
   modellen: [],
+  aanzichten: [],
   activeId: PROJECT_ID,
   verborgen: {},
   dirty: false,
@@ -997,6 +1019,22 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       dirty: true,
     })),
 
+  zetBladAanzichten: (id, aanzichten) =>
+    set((s) => {
+      const blad = s.exemplaren.find((e) => e.id === id);
+      const nieuw = [...new Set(aanzichten)];
+      if (!blad || JSON.stringify(blad.aanzichten ?? []) === JSON.stringify(nieuw)) return s;
+      return {
+        ...metGeschiedenis(s, null),
+        exemplaren: s.exemplaren.map((e) => {
+          if (e.id !== id) return e;
+          const { aanzichten: _oud, ...rest } = e;
+          return nieuw.length ? { ...rest, aanzichten: nieuw } : rest;
+        }),
+        dirty: true,
+      };
+    }),
+
   zetToetsingen: (id, bij) =>
     set((s) => ({
       exemplaren: s.exemplaren.map((e) => (e.id === id ? { ...e, toetsingen: { ...e.toetsingen, ...bij } } : e)),
@@ -1198,6 +1236,44 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
   verwijderModel: (id) =>
     set((s) => (s.modellen.some((m) => m.id === id) ? { ...metGeschiedenis(s, null), modellen: s.modellen.filter((m) => m.id !== id), dirty: true } : s)),
 
+  voegAanzichtToe: (aanzicht) => {
+    const id = nieuweAanzichtId(get().aanzichten.map((a) => a.id));
+    set((s) => ({ ...metGeschiedenis(s, null), aanzichten: [...s.aanzichten, { ...aanzicht, id }], dirty: true }));
+    return id;
+  },
+
+  hernoemAanzicht: (id, naam) =>
+    set((s) => {
+      const aanzicht = s.aanzichten.find((a) => a.id === id);
+      if (!aanzicht || aanzicht.naam === naam) return s;
+      return { ...metGeschiedenis(s, `aanzicht:${id}`), aanzichten: s.aanzichten.map((a) => (a.id === id ? { ...a, naam } : a)), dirty: true };
+    }),
+
+  verwijderAanzicht: (id) =>
+    set((s) => {
+      if (!s.aanzichten.some((a) => a.id === id)) return s;
+      // Ook weg bij de bladen die het tonen, in elk rapport: een later aanzicht kan hetzelfde id krijgen.
+      const zonder = (lijst: Exemplaar[]) => {
+        if (!lijst.some((e) => e.aanzichten?.includes(id))) return lijst;
+        return lijst.map((e) => {
+          if (!e.aanzichten?.includes(id)) return e;
+          const { aanzichten, ...rest } = e;
+          const over = aanzichten.filter((a) => a !== id);
+          return over.length ? { ...rest, aanzichten: over } : rest;
+        });
+      };
+      return {
+        ...metGeschiedenis(s, null),
+        aanzichten: s.aanzichten.filter((a) => a.id !== id),
+        exemplaren: zonder(s.exemplaren),
+        rapporten: s.rapporten.map((r) => {
+          const exemplaren = zonder(r.exemplaren);
+          return exemplaren === r.exemplaren ? r : { ...r, exemplaren };
+        }),
+        dirty: true,
+      };
+    }),
+
   ongedaan: () =>
     set((s) => {
       const vorige = s.verleden[s.verleden.length - 1];
@@ -1215,6 +1291,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
             rapportId: s.rapportId,
             rapporten: s.rapporten,
             modellen: s.modellen,
+            aanzichten: s.aanzichten,
           },
         ],
         exemplaren: vorige.exemplaren,
@@ -1224,6 +1301,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
         rapportId: vorige.rapportId,
         rapporten: vorige.rapporten,
         modellen: vorige.modellen,
+        aanzichten: vorige.aanzichten,
         dirty: true,
       };
     }),
@@ -1245,6 +1323,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
             rapportId: s.rapportId,
             rapporten: s.rapporten,
             modellen: s.modellen,
+            aanzichten: s.aanzichten,
           },
         ].slice(-MAX_GESCHIEDENIS),
         exemplaren: volgende.exemplaren,
@@ -1254,6 +1333,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
         rapportId: volgende.rapportId,
         rapporten: volgende.rapporten,
         modellen: volgende.modellen,
+        aanzichten: volgende.aanzichten,
         dirty: true,
       };
     }),
@@ -1273,6 +1353,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       exemplaren: [],
       ...eenRapport(nieuwRapport(gegevens)),
       modellen: [],
+      aanzichten: [],
       activeId: PROJECT_ID,
       dirty: false,
       verleden: [],
@@ -1294,6 +1375,7 @@ export const useProjectStore = create<ProjectState>((zet, get) => {
       gegevens,
       ...rapportenUit(p, gegevens, p.exemplaren ?? [], p.exemplaren?.[0]?.id ?? PROJECT_ID),
       modellen: leesModellen(p.modellen),
+      aanzichten: leesAanzichten(p.aanzichten),
       dirty: false,
       verleden: [],
       toekomst: [],
@@ -1495,6 +1577,7 @@ void getSetting<Persisted | null>(STORE_KEY, null).then((saved) => {
       // oudere versie van de app zijn, met bladen zonder tekst of invoer.
       ...rapportenUit(saved, gegevens, normaliseerExemplaren(saved.exemplaren, projectNaam), saved.activeId ?? PROJECT_ID, (lijst) => normaliseerExemplaren(lijst, projectNaam)),
       modellen: leesModellen(saved.modellen),
+      aanzichten: leesAanzichten(saved.aanzichten),
       verborgen: saved.verborgen ?? {},
       vreemd: saved.vreemd,
       dirty: false,
@@ -1517,6 +1600,7 @@ void getSetting<Persisted | null>(STORE_KEY, null).then((saved) => {
       rapport: s.rapport,
       rapporten: rapportenVoorOpslag(s),
       modellen: modellenVoorOpslag(s.modellen),
+      aanzichten: aanzichtenVoorOpslag(s.aanzichten),
       activeId: s.activeId,
       verborgen: s.verborgen,
       vreemd: s.vreemd,

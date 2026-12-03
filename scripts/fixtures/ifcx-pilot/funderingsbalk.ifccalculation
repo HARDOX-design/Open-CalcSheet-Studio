@@ -87,6 +87,15 @@
                 }
               },
               "optional": true
+            },
+            "aanzichten": {
+              "dataType": "Array",
+              "arrayRestrictions": {
+                "value": {
+                  "dataType": "Object"
+                }
+              },
+              "optional": true
             }
           }
         }

@@ -1191,6 +1191,42 @@
       "IfcSpace": "Ruimten",
       "IfcBuildingElementProxy": "Overig"
     },
+    "aanzicht": {
+      "titel": "Aanzichten",
+      "doos": "Doorsnededoos",
+      "snijden": "Beeld afsnijden op de doos",
+      "omSelectie": "Om de selectie",
+      "omModel": "Om het model",
+      "van": "Van",
+      "tot": "Tot",
+      "eenheid": "In meters, in de coördinaten van het model.",
+      "doosOngeldig": "Vul zes getallen in, met elke 'van' kleiner dan de 'tot' ernaast.",
+      "naam": "Naam",
+      "soort": "Soort",
+      "richting": "Kijkrichting",
+      "soorten": {
+        "3d": "3D",
+        "plattegrond": "Plattegrond",
+        "aanzicht": "Aanzicht van opzij"
+      },
+      "richtingen": {
+        "voor": "Voorzijde",
+        "achter": "Achterzijde",
+        "links": "Linkerzijde",
+        "rechts": "Rechterzijde"
+      },
+      "bewaar": "Bewaar als aanzicht",
+      "bewaarUitleg": "Bewaart wat nu in beeld is: de soort, de doos als die aan staat, en welke modellen, bouwlagen en categorieën aan staan. Bij 3D ook de stand van de camera",
+      "naamloos": "Aanzicht {{nr}}",
+      "geen": "Nog geen aanzicht bewaard.",
+      "toon": "Dit aanzicht tonen",
+      "verwijderen": "Aanzicht verwijderen",
+      "verwijderenVraag": "Aanzicht {{naam}} verwijderen? Het verdwijnt ook uit de uitdraai van de bladen die het tonen.",
+      "inUitdraai": "In de uitdraai van",
+      "geenBladen": "Nog bij geen blad. Zet het aanzicht bij een rekenblad om het in de uitdraai te tonen.",
+      "bijBlad": "Bij een blad zetten…",
+      "vanBlad": "Aanzicht uit de uitdraai van dit blad halen"
+    },
     "geenWebgl": "Dit apparaat kan geen 3D-beeld tonen."
   },
   "rapporten": {

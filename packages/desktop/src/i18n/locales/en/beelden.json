@@ -673,6 +673,15 @@
     },
     "plek": "Location in the model",
     "plekAlt": "The model, the elements of this sheet coloured",
+    "aanzichtAlt": "View {{naam}} of the model",
+    "aanzichtSoort": {
+      "3d": "3D",
+      "plattegrond": "Floor plan",
+      "voor": "Front elevation",
+      "achter": "Rear elevation",
+      "links": "Left elevation",
+      "rechts": "Right elevation"
+    },
     "plekMeer": "and {{aantal}} more"
   }
 }

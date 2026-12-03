@@ -65,6 +65,7 @@ export interface BladVoorIfc {
   waarden: Record<string, string>;
   bronVersie?: string;
   elementen?: ElementRef[];
+  aanzichten?: string[];
   pdf?: PdfBijlage;
   xlsx?: SpreadsheetBestand;
   md?: MarkdownBestand;
@@ -115,6 +116,7 @@ function bladVoorIfc(ex: BladVoorIfc, gegevens: Record<string, string>, alle: re
     waarden: ex.waarden,
     bronVersie: ex.bronVersie,
     elementen: ex.elementen,
+    ...(ex.aanzichten?.length ? { aanzichten: ex.aanzichten } : {}),
     pdf: ex.pdf,
     xlsx: ex.xlsx,
     md: ex.md,

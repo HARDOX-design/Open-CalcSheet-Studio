@@ -564,6 +564,15 @@
     },
     "plek": "Vieta modelyje",
     "plekAlt": "Modelis, šio lapo elementai nuspalvinti",
+    "aanzichtAlt": "Modelio vaizdas {{naam}}",
+    "aanzichtSoort": {
+      "3d": "3D",
+      "plattegrond": "Planas",
+      "voor": "Vaizdas iš priekio",
+      "achter": "Vaizdas iš galo",
+      "links": "Vaizdas iš kairės",
+      "rechts": "Vaizdas iš dešinės"
+    },
     "plekMeer": "ir dar {{aantal}}"
   },
   "poerDetail": {

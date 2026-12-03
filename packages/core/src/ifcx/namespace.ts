@@ -39,6 +39,7 @@ export const ATTR = {
   rekentekst: 'ocss::blad::rekentekst',
   invoer: 'ocss::blad::invoer',
   elementen: 'ocss::blad::elementen',
+  aanzichten: 'ocss::blad::aanzichten',
   pdf: 'ocss::blad::pdf',
   xlsx: 'ocss::blad::xlsx',
   markdown: 'ocss::blad::markdown',
@@ -212,6 +213,9 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       // De gekoppelde 3D-modellen van het project: waar het bestand staat, en de peilen en
       // het stramien eruit. De app controleert de lijst bij het lezen.
       modellen: opt(lijst(VRIJ)),
+      // De aanzichten op die modellen: de soort, de camerastand en de doos. De app
+      // controleert de lijst bij het lezen.
+      aanzichten: opt(lijst(VRIJ)),
     }),
   },
   [ATTR.rapport]: { value: RAPPORT },
@@ -240,6 +244,8 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
   [ATTR.elementen]: {
     value: lijst(object({ id: TEKST, naam: opt(TEKST) })),
   },
+  // De aanzichten op het model die het blad op papier toont: hun ids uit `ocss::project`.
+  [ATTR.aanzichten]: { value: lijst(TEKST) },
   [ATTR.pdf]: {
     value: object({
       bestandsnaam: TEKST,

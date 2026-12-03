@@ -3,7 +3,9 @@
  * (model/modelKijker.ts), met rechts een paneel in secties: de modellen, wat er in beeld
  * staat (stramien, peilen, bouwlagen, categorieën) en de eigenschappen van het element
  * dat je aanklikt. Bij een gekozen element staan ook de rekenbladen die erover gaan; daar
- * koppel je een blad aan het element (`elementen` op het blad).
+ * koppel je een blad aan het element (`elementen` op het blad). Onder Aanzichten staat de
+ * doorsnededoos en de bewaarde aanzichten (store/aanzichten.ts), die je bij een rekenblad
+ * zet voor de uitdraai.
  *
  * Wat een model in het project is: store/modellen.ts. Lezen en koppelen:
  * model/modelLader.ts. De weergave wordt pas geladen als dit scherm opent.
@@ -19,6 +21,11 @@ import type { ViewCubeLabels } from "../../model/ViewCube";
 import { bladSoortVan } from "../calc/bladSoorten";
 import { isRapportBlad } from "../../rapport/inhoudVanBladen";
 import { elementMaten, inEenheid, type ElementMaten } from "../../model/elementMaten";
+import { categorie } from "../../model/categorie";
+import {
+  AANZICHT_SOORTEN, KIJKRICHTINGEN, MARGE_MODEL, MARGE_SELECTIE, doosOm, geldigeDoos, grenzenVan, kaderVan, kijkrichting,
+  type Aanzicht, type AanzichtSoort, type Doos, type Kijkrichting, type Punt3,
+} from "../../store/aanzichten";
 import { leesBron } from "../../mcp/rekenen";
 import { variantVelden } from "../calc/varianten/velden";
 import Icoon from "../Icoon";
@@ -35,7 +42,15 @@ export const useModelBeeld = create<{
   peilen: boolean;
   /** Elementen waar een rekenblad over gaat, krijgen een eigen kleur. */
   bladen: boolean;
-}>(() => ({ lagenUit: {}, soortenUit: {}, stramien: true, peilen: true, bladen: true }));
+  /** De doorsnededoos, in de coördinaten van het model; `null` zolang hij niet is ingesteld of niet klopt. */
+  doos: Doos | null;
+  /** De doos staat in beeld, als draadmodel. */
+  doosAan: boolean;
+  /** Alleen wat binnen de doos valt, is te zien. */
+  snijden: boolean;
+  /** Telt op als de doos van buiten de getalvelden is gezet; de velden nemen hem dan over. */
+  doosVersie: number;
+}>(() => ({ lagenUit: {}, soortenUit: {}, stramien: true, peilen: true, bladen: true, doos: null, doosAan: false, snijden: true, doosVersie: 0 }));
 
 function wissel(veld: "lagenUit" | "soortenUit", naam: string, aan: boolean) {
   useModelBeeld.setState((s) => {
@@ -46,17 +61,7 @@ function wissel(veld: "lagenUit" | "soortenUit", naam: string, aan: boolean) {
   });
 }
 
-/**
- * De categorie van een IFC-klasse: varianten van dezelfde soort vallen samen
- * (IfcWallStandardCase is een wand, IfcStairFlight hoort bij de trap).
- */
-export function categorie(klasse: string): string {
-  const k = klasse.replace(/(StandardCase|ElementedCase|Type)$/, "");
-  if (k === "IfcStairFlight") return "IfcStair";
-  if (k === "IfcRampFlight") return "IfcRamp";
-  if (k === "IfcReinforcingMesh" || k === "IfcTendon") return "IfcReinforcingBar";
-  return k;
-}
+export { categorie };
 
 /** Een inklapbare sectie van het paneel, zoals in de projectbrowser. */
 function Sectie({ titel, teller, children }: { titel: string; teller?: number; children: ReactNode }) {
@@ -87,6 +92,43 @@ function Keuze({ naam, aantal, aan, zet, ...rest }: { naam: string; aantal?: num
   );
 }
 
+const AS = ["x", "y", "z"] as const;
+const doosTekst = (d: Doos | null) => (d ? [...d.min, ...d.max].map(String) : ["", "", "", "", "", ""]);
+
+/**
+ * De zes getallen van de doorsnededoos: van en tot langs x, y en z, in meters. Een komma
+ * mag. Zolang er geen zes getallen staan, is er geen doos.
+ */
+function DoosVelden({ doos, versie, zet, van, tot }: { doos: Doos | null; versie: number; zet: (d: Doos | null) => void; van: string; tot: string }) {
+  const [tekst, zetTekst] = useState(() => doosTekst(doos));
+  useEffect(() => {
+    zetTekst(doosTekst(doos));
+    // Alleen als de doos van buiten is gezet; wat je typt blijft staan zoals je het typt.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [versie]);
+  const wijzig = (i: number, waarde: string) => {
+    const nu = tekst.map((w, k) => (k === i ? waarde : w));
+    zetTekst(nu);
+    const g = nu.map((w) => (w.trim() === "" ? NaN : Number(w.trim().replace(",", "."))));
+    zet(g.every(Number.isFinite) ? { min: g.slice(0, 3) as Punt3, max: g.slice(3) as Punt3 } : null);
+  };
+  return (
+    <div className="model-doos" role="group">
+      <span />
+      {AS.map((a) => <span key={a} className="model-doos-as">{a}</span>)}
+      {[van, tot].map((naam, rij) => (
+        <div key={naam} className="model-doos-rij">
+          <span>{naam}</span>
+          {AS.map((a, k) => (
+            <input key={a} type="text" inputMode="decimal" aria-label={`${naam} ${a}`} data-doos={`${rij ? "max" : "min"}-${a}`}
+              value={tekst[rij * 3 + k]} onChange={(e) => wijzig(rij * 3 + k, e.target.value)} />
+          ))}
+        </div>
+      ))}
+    </div>
+  );
+}
+
 export default function ModelPaneel() {
   const { t, i18n } = useTranslation("werkruimte");
   const modellen = useProjectStore((s) => s.modellen);
@@ -96,6 +138,11 @@ export default function ModelPaneel() {
   const zetElementen = useProjectStore((s) => s.zetElementen);
   const zetWaarde = useProjectStore((s) => s.zetWaarde);
   const selecteer = useProjectStore((s) => s.selecteer);
+  const aanzichten = useProjectStore((s) => s.aanzichten);
+  const voegAanzichtToe = useProjectStore((s) => s.voegAanzichtToe);
+  const hernoemAanzicht = useProjectStore((s) => s.hernoemAanzicht);
+  const verwijderAanzicht = useProjectStore((s) => s.verwijderAanzicht);
+  const zetBladAanzichten = useProjectStore((s) => s.zetBladAanzichten);
   const geladen = useModelStand((s) => s.geladen);
   const beeld = useModelBeeld();
   const vak = useRef<HTMLDivElement>(null);
@@ -104,6 +151,8 @@ export default function ModelPaneel() {
   const [geenWebgl, zetGeenWebgl] = useState(false);
   const [gekozen, zetGekozen] = useState<Gekozen | null>(null);
   const [neem, zetNeem] = useState<{ blad: string; maat: keyof ElementMaten; veld: string }>({ blad: "", maat: "lengte", veld: "" });
+  const [nieuw, zetNieuw] = useState<{ naam: string; soort: AanzichtSoort; richting: Kijkrichting }>({ naam: "", soort: "3d", richting: "voor" });
+  const [kiesAanzicht, zetKiesAanzicht] = useState("");
 
   const kubus = useMemo<ViewCubeLabels>(
     () => ({
@@ -262,6 +311,65 @@ export default function ModelPaneel() {
     );
   }
 
+  // ── De doorsnededoos en de aanzichten ───────────────────────────────────────
+  const modelGrenzen = useMemo(() => grenzenVan(inBeeld.flatMap((m) => m.model.elementen)), [inBeeld]);
+  const doosGoed = geldigeDoos(beeld.doos);
+  useEffect(() => {
+    if (klaar) kijker.current?.zetDoos(beeld.doosAan && geldigeDoos(beeld.doos) ? beeld.doos : null, beeld.snijden);
+  }, [klaar, beeld.doos, beeld.doosAan, beeld.snijden]);
+  /** De doos om de selectie, of zonder selectie om het hele model, met een marge. */
+  const zetDoosOm = (selectie: boolean) => {
+    const om = selectie && gekozen ? grenzenVan([gekozen.element]) : null;
+    const grenzen = om ?? modelGrenzen;
+    if (!grenzen) return;
+    useModelBeeld.setState((s) => ({ doos: doosOm(grenzen, om ? MARGE_SELECTIE : MARGE_MODEL), doosAan: true, doosVersie: s.doosVersie + 1 }));
+  };
+  const zetDoosAan = (aan: boolean) => {
+    if (aan && !doosGoed) zetDoosOm(true);
+    else useModelBeeld.setState({ doosAan: aan });
+  };
+  /** De kijker in de stand van een aanzicht: zijn doos, wat erin aan staat, en zijn camera. */
+  const toon = (a: Aanzicht) => {
+    zetKiesAanzicht(a.id);
+    const uit = (namen?: string[]) => Object.fromEntries((namen ?? []).map((n) => [n, true as const]));
+    useModelBeeld.setState((s) => ({
+      lagenUit: uit(a.lagenUit),
+      soortenUit: uit(a.soortenUit),
+      ...(a.doos ? { doos: a.doos, doosAan: true, snijden: true } : { doosAan: false }),
+      doosVersie: s.doosVersie + 1,
+    }));
+    const kader = kaderVan(a.doos, modelGrenzen);
+    if (a.soort === "3d" && a.camera) kijker.current?.zetStand(a.camera);
+    else if (kader) kijker.current?.kijkVanuit(kijkrichting(a), kader);
+  };
+  /** Wat nu in beeld is bewaren als aanzicht van het project. */
+  const bewaar = () => {
+    const stand = kijker.current?.stand();
+    if (!stand) return;
+    const lagenUit = Object.keys(beeld.lagenUit);
+    const soortenUit = Object.keys(beeld.soortenUit);
+    const aanzicht: Omit<Aanzicht, "id"> = {
+      naam: nieuw.naam.trim() || t("model.aanzicht.naamloos", { nr: aanzichten.length + 1 }),
+      soort: nieuw.soort,
+      ...(nieuw.soort === "aanzicht" ? { richting: nieuw.richting } : {}),
+      ...(nieuw.soort === "3d" ? { camera: stand } : {}),
+      ...(beeld.doosAan && geldigeDoos(beeld.doos) ? { doos: beeld.doos } : {}),
+      ...(inBeeld.length < modellen.length ? { modellen: inBeeld.map((m) => m.id) } : {}),
+      ...(lagenUit.length ? { lagenUit } : {}),
+      ...(soortenUit.length ? { soortenUit } : {}),
+    };
+    const id = voegAanzichtToe(aanzicht);
+    zetNieuw({ ...nieuw, naam: "" });
+    // Een plattegrond of een aanzicht van opzij meteen laten zien zoals het bewaard is.
+    if (aanzicht.soort === "3d") zetKiesAanzicht(id);
+    else toon({ ...aanzicht, id });
+  };
+  const aanzichtNu = aanzichten.find((a) => a.id === kiesAanzicht);
+  const metAanzicht = aanzichtNu ? bladen.filter((b) => b.aanzichten?.includes(aanzichtNu.id)) : [];
+  const zonderAanzicht = aanzichtNu ? bladen.filter((b) => !metAanzicht.includes(b)) : [];
+  const soortTekst = (a: Pick<Aanzicht, "soort" | "richting">) =>
+    a.soort === "aanzicht" ? t(`model.aanzicht.richtingen.${a.richting ?? "voor"}`) : t(`model.aanzicht.soorten.${a.soort}`);
+
   return (
     <div className="model-paneel">
       <div className="model-beeld" ref={vak}>
@@ -409,6 +517,112 @@ export default function ModelPaneel() {
                 </button>
                 {neemVeld && (
                   <p className="panel-placeholder">{t("model.nuWaarde", { waarde: `${neemBlad.waarden?.[neemVeld.naam] ?? neemVeld.beginwaarde} ${neemVeld.eenheid}` })}</p>
+                )}
+              </div>
+            )}
+          </Sectie>
+        )}
+
+        {(inBeeld.length > 0 || aanzichten.length > 0) && (
+          <Sectie titel={t("model.aanzicht.titel")} teller={aanzichten.length}>
+            {inBeeld.length > 0 && (
+              <>
+                <Keuze data-aanzicht="doos" naam={t("model.aanzicht.doos")} aan={beeld.doosAan} zet={zetDoosAan} />
+                {beeld.doosAan && (
+                  <>
+                    <div className="model-doos-knoppen">
+                      <button type="button" className="model-koppelen" data-aanzicht="om-selectie" disabled={!gekozen} onClick={() => zetDoosOm(true)}>
+                        {t("model.aanzicht.omSelectie")}
+                      </button>
+                      <button type="button" className="model-koppelen" data-aanzicht="om-model" onClick={() => zetDoosOm(false)}>
+                        {t("model.aanzicht.omModel")}
+                      </button>
+                    </div>
+                    <DoosVelden doos={beeld.doos} versie={beeld.doosVersie} zet={(doos) => useModelBeeld.setState({ doos })}
+                      van={t("model.aanzicht.van")} tot={t("model.aanzicht.tot")} />
+                    <p className={`model-stand model-doos-uitleg${doosGoed ? "" : " let-op"}`} role="status">
+                      {t(doosGoed ? "model.aanzicht.eenheid" : "model.aanzicht.doosOngeldig")}
+                    </p>
+                    <Keuze data-aanzicht="snijden" naam={t("model.aanzicht.snijden")} aan={beeld.snijden} zet={(aan) => useModelBeeld.setState({ snijden: aan })} />
+                  </>
+                )}
+                <div className="model-overnemen model-aanzicht-nieuw">
+                  <label>
+                    <span>{t("model.aanzicht.naam")}</span>
+                    <input type="text" data-aanzicht="naam" value={nieuw.naam} placeholder={t("model.aanzicht.naamloos", { nr: aanzichten.length + 1 })}
+                      onChange={(e) => zetNieuw({ ...nieuw, naam: e.target.value })} />
+                  </label>
+                  <label>
+                    <span>{t("model.aanzicht.soort")}</span>
+                    <select data-aanzicht="soort" value={nieuw.soort} onChange={(e) => zetNieuw({ ...nieuw, soort: e.target.value as AanzichtSoort })}>
+                      {AANZICHT_SOORTEN.map((s) => <option key={s} value={s}>{t(`model.aanzicht.soorten.${s}`)}</option>)}
+                    </select>
+                  </label>
+                  {nieuw.soort === "aanzicht" && (
+                    <label>
+                      <span>{t("model.aanzicht.richting")}</span>
+                      <select data-aanzicht="richting" value={nieuw.richting} onChange={(e) => zetNieuw({ ...nieuw, richting: e.target.value as Kijkrichting })}>
+                        {KIJKRICHTINGEN.map((r) => <option key={r} value={r}>{t(`model.aanzicht.richtingen.${r}`)}</option>)}
+                      </select>
+                    </label>
+                  )}
+                  <button type="button" className="model-koppelen" data-aanzicht="bewaar" title={t("model.aanzicht.bewaarUitleg")} disabled={!klaar} onClick={bewaar}>
+                    <Icoon id="file.save" />
+                    {t("model.aanzicht.bewaar")}
+                  </button>
+                </div>
+              </>
+            )}
+
+            {aanzichten.length === 0 && <p className="panel-placeholder">{t("model.aanzicht.geen")}</p>}
+            {aanzichten.map((a) => (
+              <div key={a.id} className={`model-rij${a.id === kiesAanzicht ? " actief" : ""}`} data-aanzicht={a.id}>
+                <button type="button" className="model-blad" title={t("model.aanzicht.toon")} aria-pressed={a.id === kiesAanzicht} onClick={() => toon(a)}>
+                  <Icoon id="section.box" />
+                  <span className="model-keuze-naam">{a.naam}</span>
+                  <span className="model-teller">{soortTekst(a)}</span>
+                </button>
+                <button type="button" className="model-knop" title={t("model.aanzicht.verwijderen")} aria-label={t("model.aanzicht.verwijderen")}
+                  onClick={() => {
+                    if (confirm(t("model.aanzicht.verwijderenVraag", { naam: a.naam }))) verwijderAanzicht(a.id);
+                  }}>
+                  <Icoon id="edit.delete" />
+                </button>
+              </div>
+            ))}
+
+            {aanzichtNu && (
+              <div className="model-overnemen model-aanzicht-detail" data-aanzicht-detail={aanzichtNu.id}>
+                <label>
+                  <span>{t("model.aanzicht.naam")}</span>
+                  <input type="text" value={aanzichtNu.naam} onChange={(e) => hernoemAanzicht(aanzichtNu.id, e.target.value)}
+                    onBlur={(e) => {
+                      if (!e.target.value.trim()) hernoemAanzicht(aanzichtNu.id, t("model.aanzicht.naamloos", { nr: aanzichten.indexOf(aanzichtNu) + 1 }));
+                    }} />
+                </label>
+                <p className="model-kopje">{t("model.aanzicht.inUitdraai")}</p>
+                {metAanzicht.length === 0 && <p className="panel-placeholder">{t("model.aanzicht.geenBladen")}</p>}
+                {metAanzicht.map((b) => (
+                  <div key={b.id} className="model-rij" data-blad={b.id}>
+                    <button type="button" className="model-blad" title={t("model.openBlad")} onClick={() => selecteer(b.id)}>
+                      <Icoon id="data.table" />
+                      <span className="model-keuze-naam">{b.naam}</span>
+                    </button>
+                    <button type="button" className="model-knop" title={t("model.aanzicht.vanBlad")} aria-label={t("model.aanzicht.vanBlad")}
+                      onClick={() => zetBladAanzichten(b.id, (b.aanzichten ?? []).filter((id) => id !== aanzichtNu.id))}>
+                      <Icoon id="edit.delete" />
+                    </button>
+                  </div>
+                ))}
+                {zonderAanzicht.length > 0 && (
+                  <select className="model-kies-blad" value="" aria-label={t("model.aanzicht.bijBlad")}
+                    onChange={(e) => {
+                      const blad = bladen.find((b) => b.id === e.target.value);
+                      if (blad) zetBladAanzichten(blad.id, [...(blad.aanzichten ?? []), aanzichtNu.id]);
+                    }}>
+                    <option value="" disabled>{t("model.aanzicht.bijBlad")}</option>
+                    {zonderAanzicht.map((b) => <option key={b.id} value={b.id}>{b.naam}</option>)}
+                  </select>
                 )}
               </div>
             )}

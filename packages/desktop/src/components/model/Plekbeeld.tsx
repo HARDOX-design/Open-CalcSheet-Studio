@@ -9,9 +9,9 @@
  */
 import { useEffect, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { useProjectStore, type Exemplaar } from "../../store/projectStore";
-import { laadModellen, useModelStand } from "../../model/modelLader";
+import type { Exemplaar } from "../../store/projectStore";
 import type { PlekModel } from "../../model/plekbeeld";
+import { useGelezenModellen } from "./useGelezenModellen";
 import type { ModelElement } from "../../model/ifcLezen";
 import "./Plekbeeld.css";
 
@@ -28,24 +28,9 @@ function gekoppeldeElementen(modellen: readonly PlekModel[], ids: readonly strin
 export default function Plekbeeld({ ex }: { ex: Exemplaar }) {
   const { t } = useTranslation("beelden");
   const ids = useMemo(() => (ex.elementen ?? []).map((e) => e.id), [ex.elementen]);
-  const modellen = useProjectStore((s) => s.modellen);
-  const geladen = useModelStand((s) => s.geladen);
   const [beeld, zetBeeld] = useState<{ sleutel: string; url: string | null } | null>(null);
-  const actief = ids.length > 0 && modellen.length > 0;
-
-  const lijst = modellen.map((m) => `${m.id}:${m.hash}`).join(" ");
-  useEffect(() => {
-    if (actief) void laadModellen();
-  }, [actief, lijst]);
-
-  const laadt = actief && modellen.some((m) => !geladen[m.id] || geladen[m.id].stand === "laden");
-  const klaar = useMemo<PlekModel[]>(
-    () => modellen.flatMap((m) => {
-      const stand = geladen[m.id];
-      return stand?.stand === "klaar" ? [{ hash: stand.hash, model: stand.model }] : [];
-    }),
-    [modellen, geladen],
-  );
+  const { laadt, klaar } = useGelezenModellen(ids.length > 0);
+  const actief = ids.length > 0 && (laadt || klaar.length > 0);
   const elementen = useMemo(() => (actief ? gekoppeldeElementen(klaar, ids) : []), [actief, klaar, ids]);
   const sleutel = `${klaar.map((m) => m.hash).join(" ")}|${ids.join(" ")}`;
 

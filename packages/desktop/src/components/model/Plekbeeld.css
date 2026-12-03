@@ -30,3 +30,44 @@
   font-weight: 600;
   color: #1c1917;
 }
+
+/* De aanzichten van een blad op papier: elk beeld met zijn naam eronder, naast elkaar als het past. */
+.print-aanzichten {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: flex-start;
+  gap: 3mm 4mm;
+  margin: 2mm 0 3mm;
+}
+
+.print-aanzichten:empty {
+  display: none;
+}
+
+.print-aanzicht {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  margin: 0;
+  break-inside: avoid;
+}
+
+.print-aanzicht:empty {
+  display: none;
+}
+
+.print-aanzicht img {
+  display: block;
+  width: 82mm;
+  height: 56mm;
+  border: 0.2mm solid #d6d3d1;
+}
+
+.print-aanzicht figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4mm;
+  max-width: 82mm;
+  font-size: 8pt;
+  color: #44403c;
+}
