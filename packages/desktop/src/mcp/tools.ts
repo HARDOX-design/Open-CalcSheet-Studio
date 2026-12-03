@@ -12,7 +12,7 @@
  * (modulebibliotheek, formules, export, afdrukken, weergave, instellingen).
  * De tools van de extensie Requirements (docs/requirements.md) staan in
  * tools/plannen.ts, oppervlakte.ts, pve.ts, bbl.ts, energie.ts, oplevering.ts,
- * quickscan.ts, bestek.ts, bestekschrijver.ts en normen.ts.
+ * quickscan.ts, bestek.ts, bestekschrijver.ts, normen.ts en rapporttemplates.ts.
  */
 import type { McpToolDef } from "./contracts.ts";
 import { PROJECTTOOLS } from "./tools/project.ts";
@@ -28,13 +28,14 @@ import { QUICKSCANTOOLS } from "./tools/quickscan.ts";
 import { BESTEKTOOLS } from "./tools/bestek.ts";
 import { BESTEKSCHRIJVERTOOLS } from "./tools/bestekschrijver.ts";
 import { NORMTOOLS } from "./tools/normen.ts";
+import { RAPPORTTEMPLATETOOLS } from "./tools/rapporttemplates.ts";
 
 export { vergeetUitkomsten } from "./tools/hulp.ts";
 
 /** De tools van de extensie Requirements; ze werken alleen in de app (dienst/tools.ts). */
 export const REQUIREMENTS_TOOLS: McpToolDef[] = [
   ...PLANTOOLS, ...OPPERVLAKTETOOLS, ...PVETOOLS, ...BBLTOOLS, ...ENERGIETOOLS, ...OPLEVERTOOLS,
-  ...QUICKSCANTOOLS, ...BESTEKTOOLS, ...BESTEKSCHRIJVERTOOLS, ...NORMTOOLS,
+  ...QUICKSCANTOOLS, ...BESTEKTOOLS, ...BESTEKSCHRIJVERTOOLS, ...NORMTOOLS, ...RAPPORTTEMPLATETOOLS,
 ];
 
 export const MCP_TOOLS: McpToolDef[] = [...PROJECTTOOLS, ...BLADTOOLS, ...REQUIREMENTS_TOOLS, ...OVERIGE_TOOLS];

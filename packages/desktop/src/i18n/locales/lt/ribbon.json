@@ -11,44 +11,7 @@
     "rekentaal": "Skaičiavimo kalba",
     "tekenen": "Braižymas",
     "spreadsheet": "Skaičiuoklė",
-    "pdf": "PDF",
-    "requirements": "Reikalavimai"
-  },
-  "requirements": {
-    "groep": {
-      "gebouw": "Pastatas ir projektas",
-      "regelgeving": "Teisės aktai",
-      "omgeving": "Aplinka (greitosios apžvalgos)",
-      "uitvoering": "Statyba",
-      "energie": "Energija",
-      "oplevering": "Perdavimas"
-    },
-    "model": "Modelis ir statybvietė",
-    "modelTitel": "Statinio IFC modelis ir statybvietės išdėstymas visam projektui",
-    "oppervlakte": "Plotų skaičiavimas",
-    "oppervlakteTitel": "Lapas su plotais pagal patalpas ir aukštus",
-    "pve": "Projektavimo užduotis",
-    "pveTitel": "Lapas su reikalavimais pagal patalpų tipus, patikrintas pagal plotų skaičiavimą",
-    "bestek": "Specifikacija",
-    "bestekTitel": "Specifikacija, sudaryta iš modelio ir projekto duomenų",
-    "bbl": "Patalpų atitikties statybos taisyklėms patikra",
-    "bblTitel": "Lapas, kuriame plotų skaičiavimo patalpos tikrinamos pagal Nyderlandų statybos taisykles",
-    "normpakketten": "Normų paketai",
-    "normpakkettenTitel": "Pasirinkite normų paketą kiekvienai temai šiame projekte ir įkelkite savo paketus",
-    "stikstof": "Azotas",
-    "archeologie": "Archeologija",
-    "oo": "Nesprogę sprogmenys",
-    "bodem": "Gruntas",
-    "ecologie": "Ekologija",
-    "quickscanTitel": "Greitoji aplinkos apžvalga: {{thema}}",
-    "blvc": "Statybvietės logistikos planas",
-    "blvcTitel": "Pasiekiamumo, gyvenamosios aplinkos, saugos ir komunikacijos planas statybų metu",
-    "vg": "Saugos ir sveikatos planas",
-    "vgTitel": "Saugos ir sveikatos planas statybos etapui",
-    "energie": "Energija (BENG)",
-    "energieTitel": "Lapas su energiniu naudingumu (BENG 1, 2 ir 3, TOjuli ir energijos klasė)",
-    "oplevering": "Perdavimo byla",
-    "opleveringTitel": "Lapas su perdavimo bylos dokumentais pagal pastato dalis"
+    "pdf": "PDF"
   },
   "spreadsheet": {
     "groep": {

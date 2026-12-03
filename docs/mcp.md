@@ -68,7 +68,7 @@ leesbare tekst: deel ze niet.
 
 ## Tools
 
-112 tools, waarvan 67 van de extensie Requirements (onderaan de tabel; zie
+114 tools, waarvan 69 van de extensie Requirements (onderaan de tabel; zie
 [requirements.md](requirements.md)); beschrijvingen en veldnamen zijn Engels (de client vertaalt zelf).
 De volledige lijst met argumenten en de bijbehorende REST-routes staat in
 [api.md](api.md#routes). In het kort:
@@ -94,6 +94,7 @@ De volledige lijst met argumenten en de bijbehorende REST-routes staat in
 | Requirements: energie | `energy_create`, `energy_read`, `energy_set`, `energy_calculate`, `energy_zones_from_areas` |
 | Requirements: opleverdossier | `handover_create`, `handover_read`, `handover_item_set`, `handover_recompose`, `handover_status_set` |
 | Requirements: quickscans | `quickscan_create`, `quickscan_read`, `quickscan_area_set`, `quickscan_fetch`, `quickscan_status_set`, `nitrogen_item_set`, `nitrogen_item_remove`, `nitrogen_settings_set`, `nitrogen_catalog`, `nitrogen_input_export`, `archaeology_disturbance_set`, `archaeology_rule_set`, `ecology_work_set`, `soil_work_set`, `oo_work_set` |
+| Requirements: rapporttemplates | `requirements_templates_list`, `requirements_template_apply` |
 
 De tools van Requirements draaien alleen in de app, niet in de rekendienst (ze hebben de
 kern, het IFC-model en de kaartdiensten nodig). Hun REST-routes beginnen met

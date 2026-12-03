@@ -25,6 +25,7 @@ import type { IProject } from "@openaec/energie";
 import type { BouwModel } from "../store/bouwmodel.ts";
 import type { BblDocument, IfcElement, NormPakket, OppervlakteDocument, OpleverDossier, PlanDocument, Punt, PveDocument, QuickscanDocument, QuickscanThema } from "../requirements/typen.ts";
 import type { kernApi } from "../requirements/kern.ts";
+import type { RapportTemplate } from "../requirements/templates/rapporttemplates.ts";
 
 /** Het PDF-bestand van een PDF-blad (zie store/pdfBijlage.ts). */
 export interface McpPdf {
@@ -103,6 +104,12 @@ export interface McpRequirements {
   normkeuze(): Record<string, string>;
   kiesNormpakket(onderwerp: string, pakket: NormPakket | null): void;
   bewaarNormpakket(pakket: NormPakket): Promise<void>;
+  /** De eigen rapporttemplates van de gebruiker (requirements/templates/); zonder: alleen de ingebouwde. */
+  eigenRapporttemplates?(): RapportTemplate[];
+  /** Voert `doe` uit als één stap in de geschiedenis; zonder: elke wijziging een eigen stap. */
+  inEenStap?<T>(doe: () => T): T;
+  /** Opent een blad in de app. */
+  selecteer?(id: string): void;
 }
 
 /** De stand van het project op één moment. */

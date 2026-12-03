@@ -6,7 +6,6 @@ import IfcTab from "./IfcTab";
 import RekentaalTab from "./RekentaalTab";
 import SpreadsheetTab from "./SpreadsheetTab";
 import PdfTab from "./PdfTab";
-import RequirementsTab from "./RequirementsTab";
 import ModuleTab from "./ModuleTab";
 import { useModuleLint } from "../../store/moduleLint";
 import TekenenTab from "../tekenen/TekenenTab";
@@ -27,7 +26,9 @@ interface RibbonProps {
   onViewChange: (view: string) => void;
 }
 
-const TABS = ["calc", "rekentaal", "tekenen", "ifc", "requirements"] as const;
+// Requirements heeft geen vaste tab: zijn bladen komen uit de bibliotheek Rapporttemplates in
+// het projectpaneel en uit Blad toevoegen (docs/rapporttemplates.md).
+const TABS = ["calc", "rekentaal", "tekenen", "ifc"] as const;
 /** Spreadsheet is er alleen als een spreadsheet-blad openstaat. */
 const MET_SPREADSHEET = [...TABS, "spreadsheet"] as const;
 /** PDF is er alleen als een PDF-blad openstaat. */
@@ -170,7 +171,6 @@ export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, o
       case "tekenen": return <TekenenTab />;
       case "spreadsheet": return <SpreadsheetTab />;
       case "pdf": return <PdfTab />;
-      case "requirements": return <RequirementsTab />;
       case "module": return <ModuleTab />;
     }
   };

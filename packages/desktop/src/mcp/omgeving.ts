@@ -22,6 +22,8 @@ import { kernApi, laadKern } from "../requirements/kern";
 import { useIfcGeheugen, zorgVoorIfc } from "../requirements/model/ifcGeheugen";
 import { bewaarEigenPakket, ingebouwdeNormen, laadEigenNormen, normpakketNu, useEigenNormen } from "../requirements/normen/normenBibliotheek";
 import { leegBouwmodel } from "../store/bouwmodel";
+import { useEigenTemplates } from "../requirements/templates/eigenTemplates";
+import { inEenStap } from "../requirements/templates/inApp";
 import { appKoppeling, type SplitModus } from "./appKoppeling";
 import { kanRapportPdfSchrijven } from "../tauri/rapportPdf";
 import { McpFout, type McpBibliotheekModule, type McpInstellingen, type McpOmgeving, type McpWeergave } from "./contracts";
@@ -216,6 +218,9 @@ export const liveOmgeving: McpOmgeving = {
     normkeuze: () => useProjectStore.getState().normpakketten?.keuze ?? {},
     kiesNormpakket: (onderwerp, pakket) => useProjectStore.getState().kiesNormpakket(onderwerp, pakket),
     bewaarNormpakket: (pakket) => bewaarEigenPakket(pakket),
+    eigenRapporttemplates: () => useEigenTemplates.getState().lijst,
+    inEenStap,
+    selecteer: (id) => useProjectStore.getState().selecteer(id),
   },
 
   bibliotheek: {

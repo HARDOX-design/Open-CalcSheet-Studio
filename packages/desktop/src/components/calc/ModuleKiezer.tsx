@@ -29,6 +29,7 @@ import {
 } from "../../store/moduleBibliotheek";
 import ModuleAfbeelding from "./ModuleAfbeelding";
 import LokaleNormen from "./LokaleNormen";
+import TemplateKiezer, { TEMPLATE_KEUZE, useTemplateTreffers, voegKeuzeToe } from "../../requirements/templates/TemplateKiezer";
 import { openBuiten } from "../../werkplek/werkplek";
 import "../settings/SettingsDialog.css";
 import "./ProjectBrowser.css";
@@ -450,6 +451,12 @@ export default function ModuleKiezer() {
       afbreken();
       return;
     }
+    // Een rapporttemplate van Requirements: één of meer bladen (requirements/templates/).
+    if (item?.id.startsWith(TEMPLATE_KEUZE)) {
+      void voegKeuzeToe(item.id);
+      afbreken();
+      return;
+    }
     if (!item?.templateId || !templates[item.templateId]) return;
     voegToe(item.templateId);
     setGekozen(null);
@@ -465,6 +472,7 @@ export default function ModuleKiezer() {
   // Geen module, maar wel een blad in het project: hier zoekt iemand ernaar.
   const z = zoek.trim().toLowerCase();
   const documenten = tab === "modules" && (!z || `${tw("kiezer.documenten")} markdown md`.toLowerCase().includes(z));
+  const templatesGevonden = useTemplateTreffers(zoek) && tab === "modules";
   const footer = (
     <>
       {kiest && <Legenda />}
@@ -531,7 +539,12 @@ export default function ModuleKiezer() {
               {tab === "modules" && (
                 <NotebookGroep zoek={zoek} gekozen={gekozen} onKies={setGekozen} onVoegToe={toevoegen} />
               )}
-              {groepen.length === 0 && !documenten && <p className="mk-leeg">{tw("kiezer.nietsGevonden", { zoek })}</p>}
+              {tab === "modules" && (
+                <TemplateKiezer zoek={zoek} gekozen={gekozen?.id ?? null}
+                  onKies={(id, label) => setGekozen({ kind: "item", id, label })}
+                  onVoegToe={(id, label) => toevoegen({ kind: "item", id, label })} />
+              )}
+              {groepen.length === 0 && !documenten && !templatesGevonden && <p className="mk-leeg">{tw("kiezer.nietsGevonden", { zoek })}</p>}
               {groepen.map((g) => (
                 <GroepBlok
                   key={g.id}

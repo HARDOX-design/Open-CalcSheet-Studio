@@ -11,44 +11,7 @@
     "rekentaal": "Calculation language",
     "tekenen": "Drawing",
     "spreadsheet": "Spreadsheet",
-    "pdf": "PDF",
-    "requirements": "Requirements"
-  },
-  "requirements": {
-    "groep": {
-      "gebouw": "Building and design",
-      "regelgeving": "Regulations",
-      "omgeving": "Surroundings (quick scans)",
-      "uitvoering": "Construction",
-      "energie": "Energy",
-      "oplevering": "Handover"
-    },
-    "model": "Model and site",
-    "modelTitel": "The IFC model of the building and the site layout, for the whole project",
-    "oppervlakte": "Area calculation",
-    "oppervlakteTitel": "A sheet with the areas per space and storey",
-    "pve": "Design brief",
-    "pveTitel": "A sheet with the requirements per space type, checked against an area calculation",
-    "bestek": "Specification",
-    "bestekTitel": "A specification, composed from the model and the project data",
-    "bbl": "Building code check of spaces",
-    "bblTitel": "A sheet that checks the spaces of an area calculation against the Dutch building code",
-    "normpakketten": "Standard packages",
-    "normpakkettenTitel": "Choose the standard package per subject for this project and read in your own packages",
-    "stikstof": "Nitrogen",
-    "archeologie": "Archaeology",
-    "oo": "Unexploded ordnance",
-    "bodem": "Soil",
-    "ecologie": "Ecology",
-    "quickscanTitel": "A quick scan of the surroundings: {{thema}}",
-    "blvc": "Site logistics plan",
-    "blvcTitel": "A plan for accessibility, liveability, safety and communication during construction",
-    "vg": "Health and safety plan",
-    "vgTitel": "A health and safety plan for the construction phase",
-    "energie": "Energy (BENG)",
-    "energieTitel": "A sheet with the energy performance (BENG 1, 2 and 3, TOjuli and energy label)",
-    "oplevering": "Handover file",
-    "opleveringTitel": "A sheet with the documents of the handover file per building part"
+    "pdf": "PDF"
   },
   "spreadsheet": {
     "groep": {

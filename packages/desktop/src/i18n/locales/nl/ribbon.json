@@ -11,44 +11,7 @@
     "rekentaal": "Rekentaal",
     "tekenen": "Tekenen",
     "spreadsheet": "Spreadsheet",
-    "pdf": "PDF",
-    "requirements": "Requirements"
-  },
-  "requirements": {
-    "groep": {
-      "gebouw": "Gebouw en ontwerp",
-      "regelgeving": "Regelgeving",
-      "omgeving": "Omgeving (quickscans)",
-      "uitvoering": "Uitvoering",
-      "energie": "Energie",
-      "oplevering": "Oplevering"
-    },
-    "model": "Model en bouwplaats",
-    "modelTitel": "Het IFC-model van het bouwwerk en de inrichting van de bouwplaats, voor het hele project",
-    "oppervlakte": "Oppervlakteberekening",
-    "oppervlakteTitel": "Een blad met de oppervlakten per ruimte en bouwlaag",
-    "pve": "Programma van eisen",
-    "pveTitel": "Een blad met de eisen per ruimtesoort, getoetst aan een oppervlakteberekening",
-    "bestek": "Bestek",
-    "bestekTitel": "Een bestek, samengesteld uit het model en de projectgegevens",
-    "bbl": "Bbl-toets op ruimten",
-    "bblTitel": "Een blad dat de ruimten van een oppervlakteberekening toetst aan het Bbl",
-    "normpakketten": "Normpakketten",
-    "normpakkettenTitel": "Kies per onderwerp het normpakket voor dit project en lees eigen pakketten in",
-    "stikstof": "Stikstof",
-    "archeologie": "Archeologie",
-    "oo": "Ontplofbare oorlogsresten",
-    "bodem": "Bodem",
-    "ecologie": "Ecologie",
-    "quickscanTitel": "Een quickscan van de omgeving: {{thema}}",
-    "blvc": "BLVC-plan",
-    "blvcTitel": "Een plan voor bereikbaarheid, leefbaarheid, veiligheid en communicatie tijdens de bouw",
-    "vg": "V&G-plan",
-    "vgTitel": "Een veiligheids- en gezondheidsplan voor de uitvoering",
-    "energie": "Energie (BENG)",
-    "energieTitel": "Een blad met de energieprestatie (BENG 1, 2 en 3, TOjuli en energielabel)",
-    "oplevering": "Opleverdossier",
-    "opleveringTitel": "Een blad met de stukken van het opleverdossier per bouwdeel"
+    "pdf": "PDF"
   },
   "spreadsheet": {
     "groep": {

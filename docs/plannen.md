@@ -23,7 +23,7 @@ projectgegevens wel via MCP doorgeven (`requirements_project_set`).
 
 ## Model en bouwplaats
 
-**Requirements → Model** in het lint opent het scherm **Model en bouwplaats**. Het toont het IFC-model in 3D (web-ifc). Een model in landelijke coördinaten krijgt een oorsprong, afgerond op 100 m. De Rust-kern leidt uit de elementen de volgende feiten af:
+**Model en bouwplaats** in de bibliotheek Rapporttemplates (groep Project) opent het scherm **Model en bouwplaats**. Het toont het IFC-model in 3D (web-ifc). Een model in landelijke coördinaten krijgt een oorsprong, afgerond op 100 m. De Rust-kern leidt uit de elementen de volgende feiten af:
 
 - hoogte en aantal bouwlagen;
 - of er een kelder is;
@@ -78,8 +78,8 @@ Plaats een object door het te kiezen en op het maaiveld te klikken. Een lijn, zo
 
 ## Plannen
 
-Voeg een plan toe via het lint: **Requirements → Uitvoering → BLVC** of **V&G**, of
-**Requirements → Gebouw en ontwerp → Bestek**. Het blad komt meteen in het project; de vragen
+Voeg een plan toe met een template uit de [bibliotheek Rapporttemplates](rapporttemplates.md):
+**BLVC-plan**, **V&G-plan** of **Bestek**, of samen in **Uitvoering** en **Bestek en oplevering**. Het blad komt meteen in het project; de vragen
 die de bibliotheek heeft, staan in de editor van het plan. Een nieuw plan wordt samengesteld
 uit zijn bibliotheek (in de Rust-kern, `crates/ors-core/bibliotheek/` in de repository van
 Open Requirements Studio):

@@ -1,7 +1,7 @@
 # Oppervlakteberekening
 
-Een oppervlakteberekening is een blad in het project (**Requirements → Gebouw en ontwerp →
-Oppervlakte** in het lint). De ruimten komen uit het IFC-model of voert u zelf in. De
+Een oppervlakteberekening is een blad in het project (template **Oppervlakteberekening** in de
+[bibliotheek Rapporttemplates](rapporttemplates.md)). De ruimten komen uit het IFC-model of voert u zelf in. De
 Rust-kern (`crates/ors-core/src/oppervlakte.rs`) rekent de maten uit per ruimte, bouwlaag,
 gebruiksfunctie en verblijfsobject:
 

@@ -2,7 +2,11 @@ import RibbonGroup from "./RibbonGroup";
 import RibbonButton from "./RibbonButton";
 import RibbonButtonStack from "./RibbonButtonStack";
 import { b2 } from "./calcIcons";
-import { useModuleLint, type LintKnop } from "../../store/moduleLint";
+import { useTranslation } from "react-i18next";
+import { useModuleLint, type LintGroep, type LintKnop } from "../../store/moduleLint";
+import { useProjectStore } from "../../store/projectStore";
+import { isRequirementsBlad } from "../../store/spreadsheetBlad";
+import { bewaarBladAlsTemplate } from "../../requirements/templates/inApp";
 
 /** Kleine knoppen na elkaar staan per drie onder elkaar, zoals in de andere tabs. */
 function inStapels(knoppen: LintKnop[]): (LintKnop | LintKnop[])[] {
@@ -29,13 +33,26 @@ function Knop({ k }: { k: LintKnop }) {
   );
 }
 
-/** Het lint van de module die openstaat: de groepen en knoppen die zijn editor aanmeldt (store/moduleLint.ts). */
+/**
+ * Het lint van de module die openstaat: de groepen en knoppen die zijn editor aanmeldt
+ * (store/moduleLint.ts). Is dat een Requirements-blad, dan komt er een groep Template bij om het
+ * blad als eigen rapporttemplate te bewaren (requirements/templates/).
+ */
 export default function ModuleTab() {
+  const { t } = useTranslation("rapporttemplates");
   const groepen = useModuleLint((s) => s.groepen);
+  const eigenaar = useModuleLint((s) => s.eigenaar);
+  const isBlad = useProjectStore((s) => s.exemplaren.some((e) => e.id === eigenaar && isRequirementsBlad(e)));
+  const alle: LintGroep[] = isBlad && eigenaar
+    ? [...groepen, {
+        label: t("lint.groep"),
+        knoppen: [{ id: "bewaar-als-template", label: t("lint.bewaar"), titel: t("lint.bewaarUitleg"), icoon: "file.save", sprite: "standard", doe: () => bewaarBladAlsTemplate(eigenaar) }],
+      }]
+    : groepen;
   return (
     <div className="ribbon-content">
       <div className="ribbon-groups">
-        {groepen.map((g) => (
+        {alle.map((g) => (
           <RibbonGroup key={g.label} label={g.label}>
             {inStapels(g.knoppen).map((x) =>
               Array.isArray(x) ? (

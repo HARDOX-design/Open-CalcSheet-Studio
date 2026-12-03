@@ -3025,6 +3025,63 @@
     "bevestigen": true
   },
   {
+    "name": "calcsheet_requirements_templates_list",
+    "description": "The report templates of the Requirements extension: ready-made starts for one Requirements sheet with presets (kind single, e.g. a design brief from the apartment template, a nitrogen quick scan for a renovation, BENG for an office) or several sheets at once (kind composite, e.g. a housing feasibility study, a building permit application, the five quick scans for excavation work, the BLVC and health and safety plans). Built-in templates plus the user's own (group eigen). Names and descriptions in the language asked (nl, en or lt; default en). Apply one with requirements_template_apply.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "group": {
+          "type": "string",
+          "enum": [
+            "rapporten",
+            "gebouw",
+            "regelgeving",
+            "omgeving",
+            "uitvoering",
+            "energie",
+            "oplevering",
+            "eigen"
+          ]
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "nl",
+            "en",
+            "lt"
+          ]
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_requirements_template_apply",
+    "description": "Apply a report template (see requirements_templates_list): its sheets are added at the end of the project, in the template's order, as one undo step, and the first one opens. Plans are composed from their library, a design brief from its template, quick scans get their work area around the project address (rd_x, rd_y) and the standard input of their theme; a design brief and a Bbl check in the same template are linked to the floor area calculation of that template. Nothing is added if any sheet cannot be made. Returns the new sheet ids; continue with the tools of each sheet kind (plan_read, program_read, quickscan_fetch and so on).",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "language": {
+          "type": "string",
+          "enum": [
+            "nl",
+            "en",
+            "lt"
+          ]
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
     "name": "calcsheet_library_list",
     "description": "The online module library (the public module repository of the OpenAEC Foundation): every module with id, version, name, category, status and norms, and whether it is installed (and an update is available). refresh=true fetches the catalog again. Needs internet.",
     "inputSchema": {

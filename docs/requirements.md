@@ -8,26 +8,34 @@ komt in het rapport zoals elk ander blad.
 
 ## Openen
 
-Het lint heeft een tab **Requirements**, naast Home, Rekentaal, Tekenen en IFC. Elke knop zet
-een nieuw blad van die soort in het project en opent het; het blad staat daarna in de
-projectboom. Een open Requirements-blad krijgt in het lint een eigen tab met de knoppen van
-die module (importeren, vaststellen en dergelijke).
+Requirements-bladen komen uit de **bibliotheek Rapporttemplates** in het projectpaneel,
+tussen de gewichtenbibliotheek en de Library (zie [rapporttemplates.md](rapporttemplates.md)).
+Een template zet één blad met een voorinstelling in het project (een PvE uit het sjabloon
+appartement, een stikstof-quickscan voor een verbouwing, BENG voor een kantoor) of meer bladen
+tegelijk (haalbaarheid woningbouw, bouwaanvraag, de vijf quickscans voor graafwerk). Dezelfde
+templates staan in **Blad toevoegen**. Het lint heeft geen eigen tab Requirements; een open
+Requirements-blad krijgt wel een tab met de knoppen van die module (importeren, vaststellen,
+**Bewaar als template** en dergelijke).
 
-| Groep | Knop | Wat | Documentatie |
-|---|---|---|---|
-| Gebouw en ontwerp | Model en bouwplaats | het IFC-model van het bouwwerk in 3D met de inrichting van de bouwplaats; één scherm per project, geen blad | [plannen.md](plannen.md#model-en-bouwplaats) |
-| Gebouw en ontwerp | Oppervlakteberekening | oppervlakten per ruimte, bouwlaag, gebruiksfunctie en verblijfsobject | [oppervlakte.md](oppervlakte.md) |
-| Gebouw en ontwerp | Programma van eisen | eisen per ruimtesoort, getoetst aan een oppervlakteberekening | [pve.md](pve.md) |
-| Gebouw en ontwerp | Bestek | bestek met nummering, staat van hoeveelheden en bestekschrijver | [bestek.md](bestek.md) |
-| Regelgeving | Bbl-toets op ruimten | de ruimten van een oppervlakteberekening getoetst aan het Bbl | [bbl.md](bbl.md) |
-| Regelgeving | Normpakketten | venster: per onderwerp het normpakket kiezen, eigen pakketten inlezen, de normenbibliotheek | [normen.md](normen.md) |
-| Omgeving (quickscans) | Stikstof, Archeologie, Ontplofbare oorlogsresten, Bodem, Ecologie | een quickscan van de omgeving met dat thema | [stikstof.md](stikstof.md), [archeologie.md](archeologie.md), [oo.md](oo.md), [bodem.md](bodem.md), [ecologie.md](ecologie.md) |
-| Uitvoering | BLVC-plan, V&G-plan | een plan uit de bibliotheek, met vragen en de bouwplaats | [plannen.md](plannen.md) |
-| Energie | Energie (BENG) | BENG 1, 2 en 3, TOjuli en het energielabel (NTA 8800) | [energie.md](energie.md) |
-| Oplevering | Opleverdossier | de stukken van het opleverdossier per bouwdeel | [oplevering.md](oplevering.md) |
+| Bladsoort | Wat | Documentatie |
+|---|---|---|
+| Oppervlakteberekening | oppervlakten per ruimte, bouwlaag, gebruiksfunctie en verblijfsobject | [oppervlakte.md](oppervlakte.md) |
+| Programma van eisen | eisen per ruimtesoort, getoetst aan een oppervlakteberekening | [pve.md](pve.md) |
+| Bestek | bestek met nummering, staat van hoeveelheden en bestekschrijver | [bestek.md](bestek.md) |
+| Bbl-toets op ruimten | de ruimten van een oppervlakteberekening getoetst aan het Bbl | [bbl.md](bbl.md) |
+| Quickscans: stikstof, archeologie, ontplofbare oorlogsresten, bodem, ecologie | een quickscan van de omgeving met dat thema | [stikstof.md](stikstof.md), [archeologie.md](archeologie.md), [oo.md](oo.md), [bodem.md](bodem.md), [ecologie.md](ecologie.md) |
+| BLVC-plan, V&G-plan | een plan uit de bibliotheek, met vragen en de bouwplaats | [plannen.md](plannen.md) |
+| Energie (BENG) | BENG 1, 2 en 3, TOjuli en het energielabel (NTA 8800) | [energie.md](energie.md) |
+| Opleverdossier | de stukken van het opleverdossier per bouwdeel | [oplevering.md](oplevering.md) |
 
-Een AI-assistent bereikt dezelfde modules met 67 MCP-tools (zie [mcp.md](mcp.md#tools)). Ze
-draaien alleen in de app, niet in de rekendienst.
+Onder **Project** in dezelfde bibliotheek staan **Model en bouwplaats** (het IFC-model van het
+bouwwerk in 3D met de inrichting van de bouwplaats; één scherm per project, geen blad, zie
+[plannen.md](plannen.md#model-en-bouwplaats)) en **Normpakketten** (venster: per onderwerp het
+normpakket kiezen, zie [normen.md](normen.md)).
+
+Een AI-assistent bereikt dezelfde modules met 69 MCP-tools (zie [mcp.md](mcp.md#tools)),
+waaronder `requirements_templates_list` en `requirements_template_apply`. Ze draaien alleen in
+de app, niet in de rekendienst.
 
 ## De kern
 
@@ -61,7 +69,10 @@ standaardwaarde, zodat een oud project en een draaiende app (HMR) blijven werken
   `quickscan` op een blad, `bouwmodel` en `normpakketten` op het project, met hun acties
   (`voeg…Toe`, `zet…`, `zetBouwmodel`, `kiesNormpakket`). Ze lopen mee in de geschiedenis,
   in het bewaren tussen sessies, in nieuw, openen en opslaan.
-- **Lint:** de tab Requirements en een tab per open module (`store/moduleLint.ts`).
+- **Lint:** een tab per open module (`store/moduleLint.ts`); geen eigen tab Requirements.
+- **Projectpaneel en Blad toevoegen:** de bibliotheek Rapporttemplates
+  (`requirements/templates/`), en de eigen templates in de instellingen van de app
+  (`requirementsRapporttemplates`).
 - **Werkruimte (`App.tsx`):** een Requirements-blad opent in zijn editor, Model en bouwplaats
   als eigen scherm, en het venster Normpakketten. Er zijn geen hooks aan `App` toegevoegd.
 - **Projectboom (`ProjectBrowser.tsx`):** een Requirements-blad krijgt een eigen icoon en
@@ -109,7 +120,7 @@ bibliotheek van de kern. Het rapport noemt per bevraging de bron en de datum.
 
 ## Volgt
 
-Nog niet overgenomen; daar staat ook geen knop voor in het lint:
+Nog niet overgenomen; daar staat ook geen template of knop voor:
 
 - **Rapportwizard:** een plan of quickscan in stappen aanmaken. Hier komt een blad meteen in
   het project en staan de vragen in de editor.
@@ -120,11 +131,12 @@ Nog niet overgenomen; daar staat ook geen knop voor in het lint:
   RD-coördinaten van de plek in (**Coördinaten vastleggen**); ze gaan als `rd_x` en `rd_y`
   naar de projectgegevens. Daarna kan het werkgebied een cirkel om die plek of het
   kadastrale perceel zijn.
-- **Model en bouwplaats in de projectboom:** het scherm is nu alleen te openen via het lint en
-  de knoppen in de editors.
+- **Model en bouwplaats in de projectboom:** het scherm is nu te openen via de bibliotheek
+  Rapporttemplates (groep Project) en de knoppen in de editors, nog niet als knoop in de
+  projectboom.
 - **Talen:** de editors, de afdrukken en de standaardnamen van de bladen zijn Nederlands. Het
-  lint, de tabs en de soortnamen zijn Nederlands, Engels en Litouws; de Litouwse teksten
-  (ook van het energieblad) zijn niet nagelezen.
+  lint, de tabs, de soortnamen en de rapporttemplates zijn Nederlands, Engels en Litouws; de
+  Litouwse teksten (ook van het energieblad en de templates) zijn niet nagelezen.
 - **Rekendienst:** de rekendienst neemt bouwmodel en normpakketten nog niet mee; een project
   dat daar wordt geopend en opgeslagen, verliest ze. De Requirements-tools draaien er niet.
 - **IFC-export:** de export van het project als IFC neemt het bouwmodel nog niet op.
@@ -140,6 +152,7 @@ Nog niet overgenomen; daar staat ook geen knop voor in het lint:
 | `scripts/check-bbl.mjs` | de Bbl-toets |
 | `scripts/check-energie.mjs` | het energieblad en `@openaec/energie` |
 | `scripts/check-quickscan.mjs` | de vijf quickscans, met nagebootste antwoorden van de diensten (geen netwerk) |
+| `scripts/check-rapporttemplates.mjs` | de rapporttemplates: elk ingebouwd template geldig en met de juiste bladen, eigen templates, bestanden, ongeldige invoer, de MCP-tools, en dat het lint geen tab Requirements meer heeft |
 
 Ze draaien mee in `npm run check`. `npm run test:energie` draait de tests van het
 energiepakket.
