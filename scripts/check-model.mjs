@@ -29,6 +29,7 @@ import { readFileSync } from "node:fs";
 import { IfcAPI } from "web-ifc";
 import { leesModellen, modelSoort, modellenVoorOpslag, nieuweModelId } from "../packages/desktop/src/store/modellen.ts";
 import { leesIfcModel, leesIfcxModel, modelGrenzen } from "../packages/desktop/src/model/ifcLezen.ts";
+import { elementMaten, inEenheid } from "../packages/desktop/src/model/elementMaten.ts";
 import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "../packages/desktop/src/store/projectBestand.ts";
 import { maakGeheugenProject } from "../packages/desktop/src/mcp/dienst/geheugen.ts";
 
@@ -77,6 +78,29 @@ const doos = (e) => {
 gelijk("de kolom staat op zijn plek, in meters, z omhoog", doos(gelezen.elementen[0]), [[1.85, 0.85, 0], [2.15, 1.15, 3]]);
 // Ligger: van x = 2,000 tot 6,000, 0,200 breed om y = 1,000, 0,400 hoog om z = 3,000.
 gelijk("de ligger ook: gedraaid in zijn plaatsing en op het peil van zijn bouwlaag", doos(gelezen.elementen[1]), [[2, 0.9, 2.8], [6, 1.1, 3.2]]);
+
+console.log("\nDe maten van een element");
+const rond = (m) => m && Object.fromEntries(Object.entries(m).map(([k, v]) => [k, mm(v)]));
+// Kolom 0,300 × 0,300, hoog 3,000: de lengte is de hoogte van de kolom; volume 0,27 m³.
+gelijk("de kolom: lengte langs de as, de doorsnede dwars erop, onder- en bovenkant, volume",
+  rond(elementMaten(gelezen.elementen[0])), { lengte: 3, breedte: 0.3, hoogte: 0.3, onderkant: 0, bovenkant: 3, volume: 0.27 });
+// Ligger 4,000 lang, 0,200 breed, 0,400 hoog: volume 0,32 m³.
+gelijk("de ligger: de breedte ligt horizontaal, de hoogte staat verticaal",
+  rond(elementMaten(gelezen.elementen[1])), { lengte: 4, breedte: 0.2, hoogte: 0.4, onderkant: 2.8, bovenkant: 3.2, volume: 0.32 });
+// Dezelfde ligger 30° gedraaid om de verticale as: de omhullende doos wordt groter, de maten blijven.
+{
+  const e = gelezen.elementen[1];
+  const [c, s] = [Math.cos(Math.PI / 6), Math.sin(Math.PI / 6)];
+  const p = new Float32Array(e.posities.length);
+  for (let i = 0; i < p.length; i += 3) {
+    p[i] = c * e.posities[i] - s * e.posities[i + 1];
+    p[i + 1] = s * e.posities[i] + c * e.posities[i + 1];
+    p[i + 2] = e.posities[i + 2];
+  }
+  const m = elementMaten({ posities: p, indices: e.indices });
+  gelijk("een schuine ligger houdt zijn eigen lengte, breedte en hoogte", [m.lengte, m.breedte, m.hoogte, m.volume].map(mm), [4, 0.2, 0.4, 0.32]);
+}
+gelijk("een lengte in de eenheid van het invoerveld; een andere eenheid niet", [inEenheid(3.0000001, "mm"), inEenheid(0.2, "cm"), inEenheid(4, "m"), inEenheid(1, "kN")], [3000, 20, 4, null]);
 gelijk("een balk heeft twaalf driehoeken", gelezen.elementen.map((e) => e.indices.length / 3), [12, 12]);
 gelijk("de peilen, van mm naar m, van laag naar hoog", gelezen.peilen, [{ naam: "Begane grond", peil: 0 }, { naam: "Verdieping 1", peil: 3 }]);
 // Het stramien is 1,000 in x geplaatst: A staat op 1,000 + 1,000, B op 1,000 + 5,000.
@@ -177,13 +201,16 @@ gelijk("heeft geen modellen", st().modellen, []);
 console.log("\nDe vertalingen en de documentatie");
 const SLEUTELS = ["browser", "browserUitleg", "modellen", "koppelen", "koppelenUitleg", "kies", "filter", "geenModel", "leeg", "leegUitleg", "nietsInBeeld", "laden",
   "geenBron", "geenBronBrowser", "fout", "kiesBestand", "verwijderen", "verwijderenVraag", "weergave", "stramien", "peilen", "bouwlagen", "zonderBouwlaag", "categorieen",
-  "eigenschappen", "geenKeuze", "naam", "soort", "bouwlaag", "inModel", "kenmerk", "bladen", "geenBladen", "koppelBlad", "openBlad", "ontkoppel", "geenWebgl"];
+  "eigenschappen", "geenKeuze", "naam", "soort", "bouwlaag", "inModel", "kenmerk", "bladen", "geenBladen", "koppelBlad", "openBlad", "ontkoppel",
+  "kleurBladen", "overnemen", "geenVelden", "naarBlad", "welkeMaat", "naarVeld", "neemOver", "nuWaarde", "geenWebgl"];
+const MATEN = ["lengte", "breedte", "hoogte", "onderkant", "bovenkant", "volume"];
 // De teksten van de kubus rechtsboven, en de namen van de categorieën.
 const KUBUS = ["top", "bottom", "front", "back", "left", "right", "home", "hint"];
 const klassen = Object.keys(JSON.parse(lees("packages/desktop/src/i18n/locales/nl/werkruimte.json")).model?.klasse ?? {});
 for (const taal of ["nl", "en", "lt"]) {
   const blok = JSON.parse(lees(`packages/desktop/src/i18n/locales/${taal}/werkruimte.json`)).model ?? {};
-  meld(SLEUTELS.every((k) => typeof blok[k] === "string" && blok[k]) && Object.keys(blok).length === SLEUTELS.length + 2, `de teksten in ${taal}`, SLEUTELS.filter((k) => !blok[k]).join());
+  meld(SLEUTELS.every((k) => typeof blok[k] === "string" && blok[k]) && Object.keys(blok).length === SLEUTELS.length + 3, `de teksten in ${taal}`, SLEUTELS.filter((k) => !blok[k]).join());
+  gelijk(`de namen van de maten in ${taal}`, Object.keys(blok.maat ?? {}), MATEN);
   gelijk(`de teksten van de kubus in ${taal}`, Object.keys(blok.kubus ?? {}), KUBUS);
   gelijk(`de categorieën in ${taal}`, Object.keys(blok.klasse ?? {}), klassen);
 }
@@ -202,6 +229,7 @@ for (const taal of ["nl", "en", "lt"]) {
   meld(["plek", "plekAlt", "plekMeer"].every((k) => typeof afdruk[k] === "string" && afdruk[k]), `de teksten van het plekbeeld in ${taal}`);
 }
 meld(lees("docs/projectmodel.md").includes("### Een blad bij een element"), "koppelen en het plekbeeld staan in de documentatie");
+meld(/zetWaarde\(neemBlad\.id/.test(paneel) && lees("docs/projectmodel.md").includes("### Een maat uit het model als invoer"), "een maat overnemen zet de invoer van het blad, en staat in de documentatie");
 
 console.log(fouten ? `\n${fouten} fout(en)` : "\nAlles in orde");
 process.exit(fouten ? 1 : 0);

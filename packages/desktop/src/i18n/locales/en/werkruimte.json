@@ -1143,6 +1143,22 @@
     "koppelBlad": "Link a sheet…",
     "openBlad": "Open this sheet",
     "ontkoppel": "Remove the link to this sheet",
+    "kleurBladen": "Colour elements that have a sheet",
+    "overnemen": "Take a dimension",
+    "geenVelden": "The linked sheet has no input field for a length (m, cm or mm).",
+    "naarBlad": "Sheet",
+    "welkeMaat": "Dimension",
+    "naarVeld": "Input field",
+    "neemOver": "Set {{veld}} = {{waarde}}",
+    "nuWaarde": "Now in the sheet: {{waarde}}",
+    "maat": {
+      "lengte": "Length",
+      "breedte": "Width",
+      "hoogte": "Height",
+      "onderkant": "Bottom",
+      "bovenkant": "Top",
+      "volume": "Volume"
+    },
     "kubus": {
       "top": "Top",
       "bottom": "Bottom",

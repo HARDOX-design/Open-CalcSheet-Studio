@@ -282,13 +282,32 @@ gelezen model (het bestand is weg, of de app draait in de browser en het bestand
 niet gekozen), dan staat er geen beeld. Zolang een model gelezen wordt, wacht het
 afdrukken (`data-afdruk-laadt`).
 
+### Een maat uit het model als invoer
+
+De sectie Eigenschappen toont ook de maten van het gekozen element, uit zijn vorm
+(`model/elementMaten.ts`): lengte, breedte, hoogte, onderkant, bovenkant en volume, in
+meters. De lengte loopt langs de hoofdrichting van het element, dus ook een schuine ligger
+krijgt zijn eigen lengte. Dwars daarop is de hoogte de verticale maat en de breedte de
+horizontale; bij een staand element is de hoogte de grootste van de twee.
+
+Is er een blad aan het element gekoppeld, dan staat er de sectie **Maat overnemen**: kies
+een maat (lengte, breedte of hoogte) en een invoerveld van het blad, en de knop zet de
+waarde in dat veld, omgerekend naar de eenheid van het veld (m, cm of mm) en afgerond op
+een tiende millimeter. Alleen invoervelden met zo'n eenheid staan in de lijst. Het is een
+gewone wijziging van de invoer: één stap ongedaan maken, en het blad rekent opnieuw. De
+waarde staat daarna in het blad zelf; verandert het model, dan verandert het blad niet mee.
+
+Elementen waar een rekenblad over gaat, hebben in het beeld een lichte accentkleur; dat
+staat uit te zetten onder Weergave.
+
 In het bestand staan de modellen in `ocss::project` onder `modellen`. Een project zonder
 modellen schrijft de lijst niet.
 
 Wat nog niet kan:
 
-- Gegevens uit het model als invoer van een blad gebruiken.
-- In het beeld van het scherm Model is niet te zien welke elementen al een blad hebben.
+- Een overgenomen maat volgt het model niet: na een wijziging van het model neem je hem
+  opnieuw over. Eigenschappen uit het model (materiaal, profiel, property sets) worden niet
+  gelezen; alleen de maten uit de vorm.
 - Het plekbeeld heeft één vast aanzicht en één vaste maat; een blad in de opmaak van het
   rapport (H1 … H6) en een canvasblad in die opmaak krijgen er geen.
 - Een stramienlijn die een boog is, wordt overgeslagen. Een IFCX-document levert geen

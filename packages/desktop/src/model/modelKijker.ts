@@ -104,6 +104,9 @@ export class ModelKijker {
   private readonly materialen = new Map<string, THREE.MeshStandardMaterial>();
   private readonly randMateriaal = new THREE.LineBasicMaterial({ transparent: true, opacity: 0.35 });
   private readonly gekozenMateriaal = new THREE.MeshStandardMaterial({ roughness: 0.5, metalness: 0.1 });
+  /** Een element waar een rekenblad over gaat: de accentkleur, lichter dan het gekozen element. */
+  private readonly gekoppeldMateriaal = new THREE.MeshStandardMaterial({ roughness: 0.6, metalness: 0.1, side: THREE.DoubleSide });
+  private gekoppeld: ReadonlySet<string> = new Set();
   private raster: THREE.GridHelper | null = null;
   private stramien = new THREE.Group();
   private peilen = new THREE.Group();
@@ -181,6 +184,7 @@ export class ModelKijker {
     this.wereld.background = new THREE.Color(token("--oa-workspace"));
     this.randMateriaal.color.set(token("--oa-border-strong"));
     this.gekozenMateriaal.color.set(token("--oa-accent"));
+    this.gekoppeldMateriaal.color.set(token("--oa-accent")).lerp(new THREE.Color(token("--oa-workspace")), 0.3);
     this.tekenRaster();
   }
 
@@ -238,6 +242,7 @@ export class ModelKijker {
       anders = true;
     }
     if (!anders) return;
+    this.kleurAlles();
     this.tekenRaster();
     if (!this.aangeraakt) this.pas();
   }
@@ -383,10 +388,28 @@ export class ModelKijker {
 
   private kies(mesh: THREE.Mesh | null) {
     if (mesh === this.gekozen) return;
-    if (this.gekozen) this.gekozen.material = this.gekozen.userData.gewoon;
+    const vorige = this.gekozen;
     this.gekozen = mesh;
-    if (mesh) mesh.material = this.gekozenMateriaal;
+    if (vorige) this.kleur(vorige);
+    if (mesh) this.kleur(mesh);
     this.opKies(mesh ? { modelId: mesh.userData.modelId, element: mesh.userData.element } : null);
+  }
+
+  /** De kleur van een element: gekozen, gekoppeld aan een rekenblad, of die uit het model. */
+  private kleur(mesh: THREE.Mesh) {
+    mesh.material = mesh === this.gekozen ? this.gekozenMateriaal
+      : this.gekoppeld.has(mesh.userData.element.id) ? this.gekoppeldMateriaal
+      : mesh.userData.gewoon;
+  }
+
+  private kleurAlles() {
+    for (const m of this.modellen.values()) for (const mesh of m.groep.children) this.kleur(mesh as THREE.Mesh);
+  }
+
+  /** De elementen waar een rekenblad over gaat (GlobalId of IFCX-pad); ze krijgen een eigen kleur. */
+  zetGekoppeld(ids: ReadonlySet<string>) {
+    this.gekoppeld = ids;
+    this.kleurAlles();
   }
 
   /** De selectie opheffen, bijvoorbeeld met Escape. */
@@ -417,6 +440,7 @@ export class ModelKijker {
     for (const m of this.materialen.values()) m.dispose();
     this.randMateriaal.dispose();
     this.gekozenMateriaal.dispose();
+    this.gekoppeldMateriaal.dispose();
     this.raster?.dispose();
     this.modellen.clear();
     this.materialen.clear();

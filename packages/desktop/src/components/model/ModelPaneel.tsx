@@ -18,6 +18,9 @@ import type { Gekozen, ModelKijker } from "../../model/modelKijker";
 import type { ViewCubeLabels } from "../../model/ViewCube";
 import { bladSoortVan } from "../calc/bladSoorten";
 import { isRapportBlad } from "../../rapport/inhoudVanBladen";
+import { elementMaten, inEenheid, type ElementMaten } from "../../model/elementMaten";
+import { leesBron } from "../../mcp/rekenen";
+import { variantVelden } from "../calc/varianten/velden";
 import Icoon from "../Icoon";
 import "./ModelPaneel.css";
 
@@ -30,7 +33,9 @@ export const useModelBeeld = create<{
   soortenUit: Record<string, true>;
   stramien: boolean;
   peilen: boolean;
-}>(() => ({ lagenUit: {}, soortenUit: {}, stramien: true, peilen: true }));
+  /** Elementen waar een rekenblad over gaat, krijgen een eigen kleur. */
+  bladen: boolean;
+}>(() => ({ lagenUit: {}, soortenUit: {}, stramien: true, peilen: true, bladen: true }));
 
 function wissel(veld: "lagenUit" | "soortenUit", naam: string, aan: boolean) {
   useModelBeeld.setState((s) => {
@@ -89,6 +94,7 @@ export default function ModelPaneel() {
   const verwijderModel = useProjectStore((s) => s.verwijderModel);
   const exemplaren = useProjectStore((s) => s.exemplaren);
   const zetElementen = useProjectStore((s) => s.zetElementen);
+  const zetWaarde = useProjectStore((s) => s.zetWaarde);
   const selecteer = useProjectStore((s) => s.selecteer);
   const geladen = useModelStand((s) => s.geladen);
   const beeld = useModelBeeld();
@@ -97,6 +103,7 @@ export default function ModelPaneel() {
   const [klaar, zetKlaar] = useState(false);
   const [geenWebgl, zetGeenWebgl] = useState(false);
   const [gekozen, zetGekozen] = useState<Gekozen | null>(null);
+  const [neem, zetNeem] = useState<{ blad: string; maat: keyof ElementMaten; veld: string }>({ blad: "", maat: "lengte", veld: "" });
 
   const kubus = useMemo<ViewCubeLabels>(
     () => ({
@@ -209,7 +216,13 @@ export default function ModelPaneel() {
     : [];
 
   // De rekenbladen van het project: die kunnen over een element gaan.
-  const bladen = exemplaren.filter((b) => !bladSoortVan(b) && !isRapportBlad(b.source));
+  const bladen = useMemo(() => exemplaren.filter((b) => !bladSoortVan(b) && !isRapportBlad(b.source)), [exemplaren]);
+  const metBlad = useMemo(() => new Set(bladen.flatMap((b) => (b.elementen ?? []).map((e) => e.id))), [bladen]);
+  const kleurBladen = beeld.bladen;
+  useEffect(() => {
+    if (klaar) kijker.current?.zetGekoppeld(kleurBladen ? metBlad : new Set());
+  }, [klaar, inBeeld, metBlad, kleurBladen]);
+  const maten = useMemo(() => (gekozen ? elementMaten(gekozen.element) : null), [gekozen]);
   const kiesId = gekozen?.element.id;
   const gekoppeld = kiesId ? bladen.filter((b) => b.elementen?.some((e) => e.id === kiesId)) : [];
   const vrij = kiesId ? bladen.filter((b) => !gekoppeld.includes(b)) : [];
@@ -222,6 +235,32 @@ export default function ModelPaneel() {
     const blad = bladen.find((b) => b.id === bladId);
     if (blad) zetElementen(blad.id, (blad.elementen ?? []).filter((e) => e.id !== kiesId));
   };
+
+  // Een maat van het element overnemen als invoer van een gekoppeld blad.
+  const neemBlad = gekoppeld.find((b) => b.id === neem.blad) ?? gekoppeld[0];
+  const lengteVelden = useMemo(() => {
+    if (!neemBlad) return [];
+    try {
+      return variantVelden(leesBron(neemBlad.source)).filter((v) => v.soort === "invoer" && inEenheid(1, v.eenheid) !== null);
+    } catch {
+      return [];
+    }
+  }, [neemBlad]);
+  const neemVeld = lengteVelden.find((v) => v.naam === neem.veld) ?? lengteVelden[0];
+  const LENGTES = ["lengte", "breedte", "hoogte"] as const;
+  const neemMaat = LENGTES.includes(neem.maat as (typeof LENGTES)[number]) ? neem.maat : "lengte";
+  const neemWaarde = maten && neemVeld ? inEenheid(maten[neemMaat], neemVeld.eenheid) : null;
+  const getal = (n: number, decimalen = 3) => n.toLocaleString(i18n.language, { minimumFractionDigits: decimalen, maximumFractionDigits: decimalen });
+  if (maten) {
+    eigenschappen.push(
+      [t("model.maat.lengte"), `${getal(maten.lengte)} m`],
+      [t("model.maat.breedte"), `${getal(maten.breedte)} m`],
+      [t("model.maat.hoogte"), `${getal(maten.hoogte)} m`],
+      [t("model.maat.onderkant"), `${getal(maten.onderkant)} m`],
+      [t("model.maat.bovenkant"), `${getal(maten.bovenkant)} m`],
+      [t("model.maat.volume"), `${getal(maten.volume)} m³`],
+    );
+  }
 
   return (
     <div className="model-paneel">
@@ -274,6 +313,7 @@ export default function ModelPaneel() {
           <Sectie titel={t("model.weergave")}>
             {stramien.length > 0 && <Keuze naam={t("model.stramien")} aan={beeld.stramien} zet={(aan) => useModelBeeld.setState({ stramien: aan })} />}
             {peilen.length > 0 && <Keuze naam={t("model.peilen")} aan={beeld.peilen} zet={(aan) => useModelBeeld.setState({ peilen: aan })} />}
+            {metBlad.size > 0 && <Keuze naam={t("model.kleurBladen")} aan={beeld.bladen} zet={(aan) => useModelBeeld.setState({ bladen: aan })} />}
           </Sectie>
         )}
 
@@ -331,6 +371,46 @@ export default function ModelPaneel() {
                 <option value="" disabled>{t("model.koppelBlad")}</option>
                 {vrij.map((b) => <option key={b.id} value={b.id}>{b.naam}</option>)}
               </select>
+            )}
+          </Sectie>
+        )}
+
+        {gekozen && maten && gekoppeld.length > 0 && (
+          <Sectie titel={t("model.overnemen")}>
+            {lengteVelden.length === 0 || !neemBlad ? (
+              <p className="panel-placeholder">{t("model.geenVelden")}</p>
+            ) : (
+              <div className="model-overnemen">
+                {gekoppeld.length > 1 && (
+                  <label>
+                    <span>{t("model.naarBlad")}</span>
+                    <select value={neemBlad.id} onChange={(e) => zetNeem({ ...neem, blad: e.target.value, veld: "" })}>
+                      {gekoppeld.map((b) => <option key={b.id} value={b.id}>{b.naam}</option>)}
+                    </select>
+                  </label>
+                )}
+                <label>
+                  <span>{t("model.welkeMaat")}</span>
+                  <select value={neemMaat} data-neem="maat" onChange={(e) => zetNeem({ ...neem, maat: e.target.value as keyof ElementMaten })}>
+                    {LENGTES.map((m) => <option key={m} value={m}>{t(`model.maat.${m}`)}</option>)}
+                  </select>
+                </label>
+                <label>
+                  <span>{t("model.naarVeld")}</span>
+                  <select value={neemVeld?.naam ?? ""} data-neem="veld" onChange={(e) => zetNeem({ ...neem, veld: e.target.value })}>
+                    {lengteVelden.map((v) => <option key={v.naam} value={v.naam}>{v.label ? `${v.toonNaam} · ${v.label}` : v.toonNaam}</option>)}
+                  </select>
+                </label>
+                <button type="button" className="model-koppelen" data-neem="doe" disabled={neemWaarde === null || !neemVeld}
+                  onClick={() => neemVeld && neemWaarde !== null && zetWaarde(neemBlad.id, neemVeld.naam, String(neemWaarde))}>
+                  {neemVeld && neemWaarde !== null
+                    ? t("model.neemOver", { veld: neemVeld.toonNaam, waarde: `${neemWaarde.toLocaleString(i18n.language)} ${neemVeld.eenheid}` })
+                    : t("model.overnemen")}
+                </button>
+                {neemVeld && (
+                  <p className="panel-placeholder">{t("model.nuWaarde", { waarde: `${neemBlad.waarden?.[neemVeld.naam] ?? neemVeld.beginwaarde} ${neemVeld.eenheid}` })}</p>
+                )}
+              </div>
             )}
           </Sectie>
         )}

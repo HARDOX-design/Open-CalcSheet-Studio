@@ -1143,6 +1143,22 @@
     "koppelBlad": "Blad koppelen…",
     "openBlad": "Dit blad openen",
     "ontkoppel": "Koppeling met dit blad verwijderen",
+    "kleurBladen": "Elementen met een rekenblad kleuren",
+    "overnemen": "Maat overnemen",
+    "geenVelden": "Het gekoppelde blad heeft geen invoerveld met een lengte (m, cm of mm).",
+    "naarBlad": "Blad",
+    "welkeMaat": "Maat",
+    "naarVeld": "Invoerveld",
+    "neemOver": "{{veld}} = {{waarde}} zetten",
+    "nuWaarde": "Nu in het blad: {{waarde}}",
+    "maat": {
+      "lengte": "Lengte",
+      "breedte": "Breedte",
+      "hoogte": "Hoogte",
+      "onderkant": "Onderkant",
+      "bovenkant": "Bovenkant",
+      "volume": "Volume"
+    },
     "kubus": {
       "top": "Boven",
       "bottom": "Onder",

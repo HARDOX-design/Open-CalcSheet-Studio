@@ -1161,6 +1161,22 @@
     "koppelBlad": "Susieti lapą…",
     "openBlad": "Atidaryti šį lapą",
     "ontkoppel": "Pašalinti sąsają su šiuo lapu",
+    "kleurBladen": "Spalvinti elementus, turinčius skaičiavimo lapą",
+    "overnemen": "Perimti matmenį",
+    "geenVelden": "Susietas lapas neturi ilgio įvesties lauko (m, cm arba mm).",
+    "naarBlad": "Lapas",
+    "welkeMaat": "Matmuo",
+    "naarVeld": "Įvesties laukas",
+    "neemOver": "Nustatyti {{veld}} = {{waarde}}",
+    "nuWaarde": "Dabar lape: {{waarde}}",
+    "maat": {
+      "lengte": "Ilgis",
+      "breedte": "Plotis",
+      "hoogte": "Aukštis",
+      "onderkant": "Apačia",
+      "bovenkant": "Viršus",
+      "volume": "Tūris"
+    },
     "kubus": {
       "top": "Viršus",
       "bottom": "Apačia",
