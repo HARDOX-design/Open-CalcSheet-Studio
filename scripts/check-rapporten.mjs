@@ -198,8 +198,9 @@ console.log("\nVerwijzen naar een blad in een ander rapport");
   gelijk("F = S + R = 40 + 20 = 60 kN: het andere rapport rekent met zijn eigen projecttekst", kN(uit.scope.F), 60);
   gelijk("het eigen blad rekent met die van het open rapport: H = 99 kN", kN(uit.scope.H), 99);
   const zonder = reken({ ref: "1", source: "F = #r1_1.R\n", waarden: {} }, r2);
+  // Zonder projecttekst is g geen belasting maar de gram: 4 g·m, en niet 99 kN/m · 4 m.
   gelijk("ook als het andere rapport geen projecttekst heeft, rekent zijn blad niet met die van het open rapport",
-    (zetRapportBladen([{ id: "r1", bladen: r1 }, { id: "r2", bladen: r2 }]), reken({ ref: "1", source: "F = #r1_1.R\n", waarden: {} }, r2).scope.ref__r1_1__R), undefined);
+    (zetRapportBladen([{ id: "r1", bladen: r1 }, { id: "r2", bladen: r2 }]), reken({ ref: "1", source: "F = #r1_1.R\n", waarden: {} }, r2).scope.ref__r1_1__R.toString()), "4 g m");
   gelijk("met projecttekst: 20 kN", kN(zonder.scope.F), 20);
   zetRapportBladen([
     { id: "r1", bladen: r1, project: () => ({ bron: "g = 5*kN/m", waarden: {} }) },
