@@ -1103,6 +1103,16 @@
     "plekUitleg": "Vieta ir dydis popieriuje. Tai nekeičia to, kas yra vaizde.",
     "uitleg": "Spustelėkite vaizdą, kad jį pažymėtumėte, vilkite, kad perkeltumėte, ir dukart spustelėkite, kad jame braižytumėte."
   },
+  "requirements": {
+    "tabPlan": "Planas",
+    "tabBestek": "Specifikacija",
+    "tabOppervlakte": "Plotų skaičiavimas",
+    "tabPve": "Projektavimo užduotis",
+    "tabBbl": "Statybos taisyklių patikra",
+    "tabEnergie": "Energija",
+    "tabOplevering": "Perdavimo byla",
+    "tabQuickscan": "Greitoji apžvalga"
+  },
   "marimo": {
     "toevoegenUitleg": "Pridėkite į projektą reaktyvią Python užrašų knygelę kaip lapą: pakeiskite reikšmę, ir viskas, kas nuo jos priklauso, atsinaujina. Užrašų knygelė saugoma projekte, o paskutinė jos išvestis spausdinama kartu.",
     "importerenUitleg": "Pridėkite esamą Marimo užrašų knygelę (.py) kaip naują lapą.",

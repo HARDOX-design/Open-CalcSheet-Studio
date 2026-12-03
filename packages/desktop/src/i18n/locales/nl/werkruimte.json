@@ -1085,6 +1085,16 @@
     "plekUitleg": "Plek en maat op papier. Wat er in de view staat, verandert hierdoor niet.",
     "uitleg": "Klik op een view om hem te kiezen, sleep om te verplaatsen, en dubbelklik om erin te tekenen."
   },
+  "requirements": {
+    "tabPlan": "Plan",
+    "tabBestek": "Bestek",
+    "tabOppervlakte": "Oppervlakteberekening",
+    "tabPve": "Programma van eisen",
+    "tabBbl": "Bbl-toets",
+    "tabEnergie": "Energie",
+    "tabOplevering": "Opleverdossier",
+    "tabQuickscan": "Quickscan"
+  },
   "marimo": {
     "toevoegenUitleg": "Voeg een reactief Python-notebook toe aan het project als blad: verander een waarde en alles wat daarvan afhangt volgt. Het notebook staat in het project, en de laatste uitvoer gaat mee op papier.",
     "importerenUitleg": "Voeg een bestaand Marimo-notebook (.py) toe als nieuw blad.",

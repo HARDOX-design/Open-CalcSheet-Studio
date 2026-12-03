@@ -32,6 +32,18 @@ import { isMarimoBlad, leesMarimoNotebook } from "./marimoBlad.ts";
 import { leesVarianten } from "./varianten.ts";
 import { controleVoorBestand, leesControle } from "./controle.ts";
 import { leesIncludeKopieen } from "./includes.ts";
+// De extensie Requirements (docs/requirements.md).
+import { isPlanBlad, leegPlan, leesPlanDocument } from "./planBlad.ts";
+import { isOppervlakteBlad, leesOppervlakteDocument } from "./oppervlakteBlad.ts";
+import { isPveBlad, leesPveDocument } from "./pveBlad.ts";
+import { isOpleverBlad, leesOpleverDossier } from "./opleverBlad.ts";
+import { isQuickscanBlad, leesQuickscan } from "./quickscanBlad.ts";
+import { isBblBlad, leesBblDocument } from "./bblBlad.ts";
+import { energieVoorBestand, isEnergieBlad, leesEnergieModel } from "./energieBlad.ts";
+import { heeftModelInhoud, leesBouwmodel, type BouwModel } from "./bouwmodel.ts";
+import { modelVoorIfcx } from "./modelIfcx.ts";
+import { heeftNormen, leesProjectNormen } from "./normpakketten.ts";
+import type { ProjectNormen } from "../requirements/typen.ts";
 
 /**
  * Het projectbestand: één `.ifccalculation` met de héle berekening erin.
@@ -118,6 +130,10 @@ export interface ProjectPayload {
   verborgen?: Verborgen;
   /** Gegevens van een ander programma uit het geopende bestand; ze gaan ongewijzigd terug. */
   vreemd?: IfcxVreemd;
+  /** Requirements: het IFC-model en de bouwplaats; alleen in het bestand als er iets in staat. */
+  bouwmodel?: BouwModel;
+  /** Requirements: de gekozen normpakketten; alleen in het bestand als er iets gekozen is. */
+  normpakketten?: ProjectNormen;
 }
 
 export interface GelezenProject {
@@ -134,6 +150,9 @@ export interface GelezenProject {
   verborgen?: Verborgen;
   /** Alleen bij een IFCX-bestand waarin een ander programma iets heeft gezet. */
   vreemd?: IfcxVreemd;
+  /** Requirements: afwezig als het bestand geen bouwmodel of normpakketten heeft. */
+  bouwmodel?: BouwModel;
+  normpakketten?: ProjectNormen;
 }
 
 /**
@@ -157,6 +176,8 @@ function eigenDocument(payload: ProjectPayload, bladen: IfcCalcSheet[] | null): 
     rapport: payload.rapport,
     belastingen: belastingenVoorIfc(payload.rapport),
     verborgen: payload.verborgen,
+    ...(heeftModelInhoud(payload.bouwmodel) ? { bouwmodel: modelVoorIfcx(payload.bouwmodel!) } : {}),
+    ...(heeftNormen(payload.normpakketten) ? { normpakketten: payload.normpakketten } : {}),
     bladen: payload.exemplaren.map((ex): IfcCalcSheet => ({
       nodes: [],
       ...uitkomsten.get(ex.id),
@@ -178,8 +199,23 @@ function eigenDocument(payload: ProjectPayload, bladen: IfcCalcSheet[] | null): 
       ...(ex.varianten ? { varianten: ex.varianten } : {}),
       ...(ex.controle ? { controle: controleVoorBestand(ex.controle) } : {}),
       ...(ex.includes?.length ? { includes: ex.includes } : {}),
+      ...requirementsVelden(ex),
     })),
   });
+}
+
+/** Requirements: het document van een plan-, oppervlakte-, PvE-, oplever-, quickscan-, Bbl- of energieblad. */
+function requirementsVelden(ex: Exemplaar): Partial<IfcCalcSheet> {
+  const als = (x: object | undefined) => x as unknown as Record<string, unknown> | undefined;
+  return {
+    ...(ex.plan ? { plan: als(ex.plan) } : {}),
+    ...(ex.oppervlakte ? { oppervlakte: als(ex.oppervlakte) } : {}),
+    ...(ex.pve ? { pve: als(ex.pve) } : {}),
+    ...(ex.oplevering ? { oplevering: als(ex.oplevering) } : {}),
+    ...(ex.quickscan ? { quickscan: als(ex.quickscan) } : {}),
+    ...(ex.bbl ? { bbl: als(ex.bbl) } : {}),
+    ...(ex.energie ? { energie: energieVoorBestand(ex.energie) } : {}),
+  };
 }
 
 /**
@@ -197,6 +233,8 @@ function vreemdUit(bron: IfcxBestand, p: GelezenProject): IfcxVreemd | undefined
     exemplaren: p.exemplaren,
     rapport: p.rapport,
     verborgen: p.verborgen,
+    bouwmodel: p.bouwmodel,
+    normpakketten: p.normpakketten,
   };
   return vreemdeGegevens(bron, eigenDocument(payload, bladenVoorIfc(payload)));
 }
@@ -242,8 +280,16 @@ export function leesProjectBestand(raw: string, bestandsnaam: string): GelezenPr
   }
 
   if (parsed) {
-    const p: { id?: unknown; naam?: unknown; gegevens?: unknown; exemplaren?: unknown; rapport?: unknown; verborgen?: unknown } | undefined =
-      isProjectIfcx(parsed) ? leesProjectIfcx(parsed) : parsed.project;
+    const p: {
+      id?: unknown;
+      naam?: unknown;
+      gegevens?: unknown;
+      exemplaren?: unknown;
+      rapport?: unknown;
+      verborgen?: unknown;
+      bouwmodel?: unknown;
+      normpakketten?: unknown;
+    } | undefined = isProjectIfcx(parsed) ? leesProjectIfcx(parsed) : parsed.project;
     if (p && Array.isArray(p.exemplaren)) {
       const projectNaam = (typeof p.naam === "string" && p.naam) || bestandsnaam;
       const gegevens: ProjectGegevens = { ...legeGegevens(), ...((p.gegevens as ProjectGegevens | undefined) ?? {}) };
@@ -261,6 +307,8 @@ export function leesProjectBestand(raw: string, bestandsnaam: string): GelezenPr
           : undefined,
         verborgen: leesVerborgen(p.verborgen),
       };
+      if (p.bouwmodel) gelezen.bouwmodel = leesBouwmodelUitBestand(p.bouwmodel);
+      if (p.normpakketten) gelezen.normpakketten = leesProjectNormen(p.normpakketten);
       if (isProjectIfcx(parsed)) {
         const vreemd = vreemdUit(parsed, gelezen);
         if (vreemd) gelezen.vreemd = vreemd;
@@ -330,7 +378,31 @@ export function normaliseerExemplaar(x: unknown, naam: string): Exemplaar | null
   // De `#include`-bestanden met hun kopie (store/includes.ts).
   const includes = leesIncludeKopieen(e.includes);
   if (includes) ex.includes = includes;
+  // Requirements: zo'n blad houdt altijd zijn document; onleesbaar wordt het leeg.
+  if (isOppervlakteBlad(ex)) ex.oppervlakte = leesOppervlakteDocument(e.oppervlakte);
+  if (isPveBlad(ex)) ex.pve = leesPveDocument(e.pve);
+  if (isOpleverBlad(ex)) ex.oplevering = leesOpleverDossier(e.oplevering);
+  if (isQuickscanBlad(ex)) ex.quickscan = leesQuickscan(e.quickscan);
+  if (isBblBlad(ex)) ex.bbl = leesBblDocument(e.bbl);
+  if (isEnergieBlad(ex)) ex.energie = leesEnergieModel(e.energie);
+  // Een onleesbaar plan wordt een leeg concept, dat bij openen opnieuw wordt samengesteld.
+  if (isPlanBlad(ex)) {
+    const bibliotheek = (e.plan as { bibliotheek?: unknown } | undefined)?.bibliotheek;
+    ex.plan = leesPlanDocument(e.plan) ?? leegPlan(typeof bibliotheek === "string" ? bibliotheek : "blvc");
+  }
   return ex;
+}
+
+/**
+ * Requirements: het bouwmodel uit een bestand. Uit IFCX komt het attribuut met de objecten
+ * apart (`{attribuut, objecten}`), uit de opgeslagen staat het model zelf.
+ */
+function leesBouwmodelUitBestand(x: unknown): BouwModel {
+  const m = x as { attribuut?: unknown; objecten?: unknown } | undefined;
+  if (m && typeof m === "object" && "attribuut" in m) {
+    return leesBouwmodel({ ...(m.attribuut as object), objecten: m.objecten });
+  }
+  return leesBouwmodel(x);
 }
 
 /** Alle bladen uit een lijst van buiten de app; wat geen blad is, valt weg. */

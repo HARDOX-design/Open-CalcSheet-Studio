@@ -8,7 +8,8 @@ import { useBladResultaat } from "../../rekenen/doorrekening";
 import { templates } from "../../templates";
 import { heeftEigenCode, huidigeModuletekst, isVerouderd, rekenversie } from "./bladVersie";
 import { isPdfBlad } from "../../store/pdfBijlage";
-import { isSpreadsheetBlad } from "../../store/spreadsheetBlad";
+import { isRequirementsBlad, isSpreadsheetBlad } from "../../store/spreadsheetBlad";
+import { requirementsTabSleutel } from "../../requirements/RequirementsBlad";
 import { isCanvasBlad } from "../../store/canvasBlad";
 import { isTekenBlad } from "../../store/tekenBlad";
 import { isMarkdownBlad } from "../../store/markdownBlad";
@@ -120,7 +121,10 @@ function ExemplaarRij({
   const tekenblad = isTekenBlad(ex);
   const jupyter = isJupyterBlad(ex);
   const marimo = isMarimoBlad(ex);
-  const stip = pdf
+  const requirements = isRequirementsBlad(ex);
+  const stip = requirements
+    ? <Icoon id="report.validate" uit="calculations" />
+    : pdf
     ? <Icoon id="report.cover" />
     : spreadsheet
     ? <Icoon id="data.table" />
@@ -137,7 +141,9 @@ function ExemplaarRij({
     : marimo
     ? <Icoon id="data.chart" />
     : <span className={`pb-stip${status ? ` pb-status-${status}` : ""}`} aria-hidden="true" />;
-  const uitleg = pdf
+  const uitleg = requirements
+    ? `${ex.naam}\n${tw(requirementsTabSleutel(ex))}\n${tw("browser.dubbelklik")}`
+    : pdf
     ? `${ex.naam}\n${tw("pdf.rij", { bestand: ex.pdf?.bestandsnaam || "—" })}\n${tw("browser.dubbelklik")}`
     : spreadsheet
     ? `${ex.naam}\n${tw("spreadsheet.rij")}\n${tw("browser.dubbelklik")}`
