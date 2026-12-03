@@ -1138,6 +1138,11 @@
     "bouwlaag": "Storey",
     "inModel": "Model",
     "kenmerk": "IFC id",
+    "bladen": "Sheets",
+    "geenBladen": "No sheet linked yet.",
+    "koppelBlad": "Link a sheet…",
+    "openBlad": "Open this sheet",
+    "ontkoppel": "Remove the link to this sheet",
     "kubus": {
       "top": "Top",
       "bottom": "Bottom",

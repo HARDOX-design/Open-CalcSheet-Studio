@@ -1156,6 +1156,11 @@
     "bouwlaag": "Aukštas",
     "inModel": "Modelis",
     "kenmerk": "IFC id",
+    "bladen": "Skaičiavimo lapai",
+    "geenBladen": "Dar nesusietas joks lapas.",
+    "koppelBlad": "Susieti lapą…",
+    "openBlad": "Atidaryti šį lapą",
+    "ontkoppel": "Pašalinti sąsają su šiuo lapu",
     "kubus": {
       "top": "Viršus",
       "bottom": "Apačia",

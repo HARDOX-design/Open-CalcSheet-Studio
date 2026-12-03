@@ -2,7 +2,8 @@
  * Het scherm Model: de gekoppelde 3D-modellen van het project in de standaard 3D-weergave
  * (model/modelKijker.ts), met rechts een paneel in secties: de modellen, wat er in beeld
  * staat (stramien, peilen, bouwlagen, categorieën) en de eigenschappen van het element
- * dat je aanklikt.
+ * dat je aanklikt. Bij een gekozen element staan ook de rekenbladen die erover gaan; daar
+ * koppel je een blad aan het element (`elementen` op het blad).
  *
  * Wat een model in het project is: store/modellen.ts. Lezen en koppelen:
  * model/modelLader.ts. De weergave wordt pas geladen als dit scherm opent.
@@ -15,6 +16,8 @@ import type { ModelAs, ModelPeil } from "../../store/modellen";
 import { isTauri, kiesBronOpnieuw, koppelModel, laadModellen, useModelStand } from "../../model/modelLader";
 import type { Gekozen, ModelKijker } from "../../model/modelKijker";
 import type { ViewCubeLabels } from "../../model/ViewCube";
+import { bladSoortVan } from "../calc/bladSoorten";
+import { isRapportBlad } from "../../rapport/inhoudVanBladen";
 import Icoon from "../Icoon";
 import "./ModelPaneel.css";
 
@@ -84,6 +87,9 @@ export default function ModelPaneel() {
   const modellen = useProjectStore((s) => s.modellen);
   const wijzigModel = useProjectStore((s) => s.wijzigModel);
   const verwijderModel = useProjectStore((s) => s.verwijderModel);
+  const exemplaren = useProjectStore((s) => s.exemplaren);
+  const zetElementen = useProjectStore((s) => s.zetElementen);
+  const selecteer = useProjectStore((s) => s.selecteer);
   const geladen = useModelStand((s) => s.geladen);
   const beeld = useModelBeeld();
   const vak = useRef<HTMLDivElement>(null);
@@ -202,6 +208,21 @@ export default function ModelPaneel() {
       ]
     : [];
 
+  // De rekenbladen van het project: die kunnen over een element gaan.
+  const bladen = exemplaren.filter((b) => !bladSoortVan(b) && !isRapportBlad(b.source));
+  const kiesId = gekozen?.element.id;
+  const gekoppeld = kiesId ? bladen.filter((b) => b.elementen?.some((e) => e.id === kiesId)) : [];
+  const vrij = kiesId ? bladen.filter((b) => !gekoppeld.includes(b)) : [];
+  const koppel = (bladId: string) => {
+    const blad = bladen.find((b) => b.id === bladId);
+    if (!blad || !gekozen) return;
+    zetElementen(blad.id, [...(blad.elementen ?? []), { id: gekozen.element.id, ...(gekozen.element.naam ? { naam: gekozen.element.naam } : {}) }]);
+  };
+  const ontkoppel = (bladId: string) => {
+    const blad = bladen.find((b) => b.id === bladId);
+    if (blad) zetElementen(blad.id, (blad.elementen ?? []).filter((e) => e.id !== kiesId));
+  };
+
   return (
     <div className="model-paneel">
       <div className="model-beeld" ref={vak}>
@@ -287,6 +308,29 @@ export default function ModelPaneel() {
               </dl>
             ) : (
               <p className="panel-placeholder">{t("model.geenKeuze")}</p>
+            )}
+          </Sectie>
+        )}
+
+        {gekozen && (
+          <Sectie titel={t("model.bladen")} teller={gekoppeld.length}>
+            {gekoppeld.length === 0 && <p className="panel-placeholder">{t("model.geenBladen")}</p>}
+            {gekoppeld.map((b) => (
+              <div key={b.id} className="model-rij" data-blad={b.id}>
+                <button type="button" className="model-blad" title={t("model.openBlad")} onClick={() => selecteer(b.id)}>
+                  <Icoon id="data.table" />
+                  <span className="model-keuze-naam">{b.naam}</span>
+                </button>
+                <button type="button" className="model-knop" title={t("model.ontkoppel")} aria-label={t("model.ontkoppel")} onClick={() => ontkoppel(b.id)}>
+                  <Icoon id="edit.delete" />
+                </button>
+              </div>
+            ))}
+            {vrij.length > 0 && (
+              <select className="model-kies-blad" value="" aria-label={t("model.koppelBlad")} onChange={(e) => koppel(e.target.value)}>
+                <option value="" disabled>{t("model.koppelBlad")}</option>
+                {vrij.map((b) => <option key={b.id} value={b.id}>{b.naam}</option>)}
+              </select>
             )}
           </Sectie>
         )}

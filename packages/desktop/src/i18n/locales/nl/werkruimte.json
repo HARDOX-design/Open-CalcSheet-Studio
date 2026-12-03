@@ -1138,6 +1138,11 @@
     "bouwlaag": "Bouwlaag",
     "inModel": "Model",
     "kenmerk": "IFC-id",
+    "bladen": "Rekenbladen",
+    "geenBladen": "Nog geen blad gekoppeld.",
+    "koppelBlad": "Blad koppelen…",
+    "openBlad": "Dit blad openen",
+    "ontkoppel": "Koppeling met dit blad verwijderen",
     "kubus": {
       "top": "Boven",
       "bottom": "Onder",

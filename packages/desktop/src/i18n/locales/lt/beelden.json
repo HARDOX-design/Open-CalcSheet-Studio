@@ -561,7 +561,10 @@
     "huisstijlBron": {
       "bureau": "Biuras",
       "openaec": "OpenAEC"
-    }
+    },
+    "plek": "Vieta modelyje",
+    "plekAlt": "Modelis, šio lapo elementai nuspalvinti",
+    "plekMeer": "ir dar {{aantal}}"
   },
   "poerDetail": {
     "titel": "Strypų žiniaraštis ir armavimo detalė",

@@ -234,3 +234,35 @@
   white-space: nowrap;
   user-select: text;
 }
+
+/* De rekenbladen bij het gekozen element. */
+.model-blad {
+  display: flex;
+  align-items: center;
+  gap: var(--oa-space-sm, 8px);
+  min-width: 0;
+  min-height: var(--oa-row, 24px);
+  padding: 0;
+  background: none;
+  border: none;
+  font: inherit;
+  color: var(--oa-text);
+  text-align: left;
+  cursor: pointer;
+}
+
+.model-blad:hover .model-keuze-naam {
+  color: var(--oa-accent);
+  text-decoration: underline;
+}
+
+.model-kies-blad {
+  margin: var(--oa-space-xs, 4px) 0;
+  height: var(--oa-row, 24px);
+  width: 100%;
+  font: inherit;
+  color: var(--oa-text);
+  background: var(--oa-raised);
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-small);
+}

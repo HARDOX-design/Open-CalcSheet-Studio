@@ -1,0 +1,32 @@
+/* Het plekbeeld van een blad op papier: het model klein, met ernaast welke elementen het zijn. */
+.print-plek {
+  display: flex;
+  align-items: flex-start;
+  gap: 4mm;
+  margin: 2mm 0 3mm;
+  break-inside: avoid;
+}
+
+.print-plek:empty {
+  display: none;
+}
+
+.print-plek img {
+  display: block;
+  width: 64mm;
+  height: 44mm;
+  border: 0.2mm solid #d6d3d1;
+}
+
+.print-plek figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.6mm;
+  font-size: 8pt;
+  color: #44403c;
+}
+
+.print-plek-kop {
+  font-weight: 600;
+  color: #1c1917;
+}

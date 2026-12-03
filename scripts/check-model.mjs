@@ -177,7 +177,7 @@ gelijk("heeft geen modellen", st().modellen, []);
 console.log("\nDe vertalingen en de documentatie");
 const SLEUTELS = ["browser", "browserUitleg", "modellen", "koppelen", "koppelenUitleg", "kies", "filter", "geenModel", "leeg", "leegUitleg", "nietsInBeeld", "laden",
   "geenBron", "geenBronBrowser", "fout", "kiesBestand", "verwijderen", "verwijderenVraag", "weergave", "stramien", "peilen", "bouwlagen", "zonderBouwlaag", "categorieen",
-  "eigenschappen", "geenKeuze", "naam", "soort", "bouwlaag", "inModel", "kenmerk", "geenWebgl"];
+  "eigenschappen", "geenKeuze", "naam", "soort", "bouwlaag", "inModel", "kenmerk", "bladen", "geenBladen", "koppelBlad", "openBlad", "ontkoppel", "geenWebgl"];
 // De teksten van de kubus rechtsboven, en de namen van de categorieën.
 const KUBUS = ["top", "bottom", "front", "back", "left", "right", "home", "hint"];
 const klassen = Object.keys(JSON.parse(lees("packages/desktop/src/i18n/locales/nl/werkruimte.json")).model?.klasse ?? {});
@@ -191,6 +191,17 @@ const paneel = lees("packages/desktop/src/components/model/ModelPaneel.tsx");
 gelijk("elke tekst van het scherm bestaat", [...paneel.matchAll(/"model\.([A-Za-z]+)"/g)].map((x) => x[1]).filter((k) => !SLEUTELS.includes(k)), []);
 meld(lees("docs/projectmodel.md").includes("## 3D-modellen van het project"), "het scherm Model staat in de documentatie");
 meld(lees("docs/CHANGELOG.md").includes("IFC-model koppelen"), "de wijziging staat in het logboek");
+
+// ── Een blad bij een element, en het plekbeeld op papier ─────────────────────
+meld(/zetElementen\(blad\.id/.test(paneel), "het scherm Model koppelt een blad via elementen op het blad");
+meld(lees("packages/desktop/src/components/calc/PrintBlad.tsx").includes("<Plekbeeld ex={ex} />"), "een blad op papier heeft zijn plekbeeld");
+const plek = lees("packages/desktop/src/components/model/Plekbeeld.tsx");
+meld(plek.includes("data-afdruk-laadt") && !/from "three"|from "\.\.\/\.\.\/model\/plekbeeld";\s*$/m.test(plek.replace(/import type[^\n]*\n/g, "")), "het plekbeeld houdt het afdrukken tegen zolang het laadt, en laadt three.js pas als het nodig is");
+for (const taal of ["nl", "en", "lt"]) {
+  const afdruk = JSON.parse(lees(`packages/desktop/src/i18n/locales/${taal}/beelden.json`)).afdruk ?? {};
+  meld(["plek", "plekAlt", "plekMeer"].every((k) => typeof afdruk[k] === "string" && afdruk[k]), `de teksten van het plekbeeld in ${taal}`);
+}
+meld(lees("docs/projectmodel.md").includes("### Een blad bij een element"), "koppelen en het plekbeeld staan in de documentatie");
 
 console.log(fouten ? `\n${fouten} fout(en)` : "\nAlles in orde");
 process.exit(fouten ? 1 : 0);

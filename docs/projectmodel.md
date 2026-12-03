@@ -265,14 +265,32 @@ het stramien uit `IfcGrid` met zijn plaatsing. De weergave staat in `model/model
 (de kubus, ongewijzigd overgenomen). De weergave heeft y omhoog; de inhoud van het model
 staat in een gedraaide groep.
 
+### Een blad bij een element
+
+Bij een gekozen element staat de sectie **Rekenbladen**: de bladen die over dat element
+gaan. Daar koppel je een rekenblad aan het element en haal je de koppeling weer weg; een
+klik op de naam opent het blad. De koppeling staat op het blad, in `elementen` (zie
+hieronder): de GlobalId of het IFCX-pad, met de naam ter herkenning. Eén blad kan bij
+meer elementen horen, en één element bij meer bladen. Koppelen is één stap ongedaan maken.
+
+Op papier krijgt een gekoppeld blad onder zijn kop een **plekbeeld**
+(`components/model/Plekbeeld.tsx`, getekend door `model/plekbeeld.ts`): de modellen van
+het project in grijs, de elementen van het blad in de accentkleur, met ernaast hun namen.
+Dat geldt voor de losse uitdraai en voor bijlage A van het rapport. Het beeld is 64 × 44 mm
+en heeft het standaardaanzicht van het scherm Model. Staat geen van de elementen in een
+gelezen model (het bestand is weg, of de app draait in de browser en het bestand is nog
+niet gekozen), dan staat er geen beeld. Zolang een model gelezen wordt, wacht het
+afdrukken (`data-afdruk-laadt`).
+
 In het bestand staan de modellen in `ocss::project` onder `modellen`. Een project zonder
 modellen schrijft de lijst niet.
 
 Wat nog niet kan:
 
-- Een rekenblad aan een element in het model koppelen, en de plek van dat element in het
-  rapport tonen. `elementen` op een blad (hieronder) is daarvoor bedoeld.
 - Gegevens uit het model als invoer van een blad gebruiken.
+- In het beeld van het scherm Model is niet te zien welke elementen al een blad hebben.
+- Het plekbeeld heeft één vast aanzicht en één vaste maat; een blad in de opmaak van het
+  rapport (H1 … H6) en een canvasblad in die opmaak krijgen er geen.
 - Een stramienlijn die een boog is, wordt overgeslagen. Een IFCX-document levert geen
   peilen of stramien.
 - Elk element is een eigen vorm in het beeld. Bij een model met tienduizenden elementen

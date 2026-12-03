@@ -670,6 +670,9 @@
     "huisstijlBron": {
       "bureau": "Office",
       "openaec": "OpenAEC"
-    }
+    },
+    "plek": "Location in the model",
+    "plekAlt": "The model, the elements of this sheet coloured",
+    "plekMeer": "and {{aantal}} more"
   }
 }
