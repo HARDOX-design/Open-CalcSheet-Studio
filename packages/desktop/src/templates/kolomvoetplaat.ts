@@ -25,6 +25,62 @@ export const kolomvoetplaat = `"Kolomvoetplaat — voetplaat met ankers volgens 
 
 '<i>Voetplaat van een I- of H-kolom op beton, met een rij ankers aan weerszijden buiten de flenzen. Het moment werkt om de sterke as van de kolom. Het blad rekent met een drukpunt onder de drukflens en een trekpunt in de ankerrij, en toetst het beton onder de plaat, de voetplaat op buiging, de ankers op trek en de dwarskracht.</i><span class="alleen-scherm"></span>
 
+@svg
+<svg class="alleen-scherm" viewBox="0 -18 470 302" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
+  <rect x="10" y="150" width="250" height="84" style="fill:#e7e5e4"/>
+  <rect x="50" y="142" width="170" height="8" style="fill:#d6d3d1"/>
+  <rect x="50" y="130" width="170" height="12" style="fill:#5eaaa0"/>
+  <rect x="104" y="10" width="62" height="120" style="fill:#f1f5f9"/>
+  <rect x="95" y="10" width="9" height="120" style="fill:#94a3b8"/>
+  <rect x="166" y="10" width="9" height="120" style="fill:#94a3b8"/>
+  <path d="M68 120V214h10" style="stroke:#1e293b; stroke-width:2.6; fill:none"/>
+  <path d="M62 126h12" style="stroke:#1e293b; stroke-width:5"/>
+  <path d="M202 120V214h10" style="stroke:#1e293b; stroke-width:2.6; fill:none"/>
+  <path d="M196 126h12" style="stroke:#1e293b; stroke-width:5"/>
+  <path d="M135 -6V250" style="stroke:#94a3b8; stroke-width:0.7; stroke-dasharray:6 3 1 3"/>
+  <path d="M95 0H175M95 -3v6M175 -3v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="135" y="-4" text-anchor="middle" style="fill:#b45309">h<tspan dy="3" font-size="8">c</tspan></text>
+  <path d="M50 246H68M50 243v6M68 243v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="59" y="258" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">x</tspan></text>
+  <path d="M68 246H135M68 243v6M135 243v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="101.5" y="258" text-anchor="middle" style="fill:#b45309">z<tspan dy="3" font-size="8">T</tspan></text>
+  <path d="M135 246H170.5M135 243v6M170.5 243v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="152.75" y="258" text-anchor="middle" style="fill:#b45309">z<tspan dy="3" font-size="8">C</tspan></text>
+  <path d="M50 264H220M50 261v6M220 261v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="135" y="276" text-anchor="middle" style="fill:#b45309">l<tspan dy="3" font-size="8">p</tspan></text>
+  <path d="M232 130V142M229 130h6M229 142h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="236" y="140" style="fill:#b45309">t<tspan dy="3" font-size="8">p</tspan></text>
+  <path d="M135 22v24m-4-7 4 7 4-7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="142" y="38" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
+  <path d="M121 62a22 22 0 1 1 0 40" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <path d="M115 57l7 5-7 6" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="124" y="86" style="fill:#0f766e">M<tspan dy="3" font-size="8">Ed</tspan></text>
+  <path d="M112 116h26m-7-4 7 4-7 4" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="142" y="120" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
+  <rect x="320" y="40" width="140" height="140" style="fill:#d5ece8; stroke:#5eaaa0"/>
+  <rect x="355" y="75" width="7" height="70" style="fill:#94a3b8"/>
+  <rect x="418" y="75" width="7" height="70" style="fill:#94a3b8"/>
+  <rect x="362" y="107" width="56" height="6" style="fill:#94a3b8"/>
+  <circle cx="335" cy="65" r="5" style="fill:#1e293b"/>
+  <circle cx="335" cy="155" r="5" style="fill:#1e293b"/>
+  <circle cx="445" cy="65" r="5" style="fill:#1e293b"/>
+  <circle cx="445" cy="155" r="5" style="fill:#1e293b"/>
+  <path d="M320 30H335M320 27v6M335 27v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="327.5" y="26" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">x</tspan></text>
+  <path d="M320 196H460M320 193v6M460 193v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="390" y="208" text-anchor="middle" style="fill:#b45309">l<tspan dy="3" font-size="8">p</tspan></text>
+  <path d="M310 40V65M307 40h6M307 65h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="306" y="56.5" text-anchor="end" style="fill:#b45309">e<tspan dy="3" font-size="8">a</tspan></text>
+  <path d="M310 65V155M307 65h6M307 155h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="306" y="114" text-anchor="end" style="fill:#b45309">w<tspan dy="3" font-size="8">a</tspan></text>
+  <path d="M282 40V180M279 40h6M279 180h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="278" y="114" text-anchor="end" style="fill:#b45309">b<tspan dy="3" font-size="8">p</tspan></text>
+  <path d="M355 62H425M355 59v6M425 59v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="390" y="58" text-anchor="middle" style="fill:#b45309">h<tspan dy="3" font-size="8">c</tspan></text>
+  <path d="M432 75V145M429 75h6M429 145h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="436" y="114" style="fill:#b45309">b<tspan dy="3" font-size="8">c</tspan></text>
+</svg>
+@end
 #hide
 kleur(u) = if(u > 1; "#b91c1c"; if(u > 0.9; "#b45309"; "#047857"))
 oordeel(u) = if(u ≤ 1; "voldoet"; "voldoet niet")
@@ -163,6 +219,12 @@ invoer_ok = ok_kolom*ok_plaat*ok_beton*ok_anker*ok_last*ok_mortel
     'Ankertabel: d | A_s (mm²), spanningsdoorsnede.
     ankertabel = [16; 20; 22; 24; 27; 30; 36 | 157; 245; 303; 353; 459; 561; 817]
     A_s = hlookup(ankertabel; anker; 1; 2)*(1 mm^2)
+    'Gemiddelde van de sleutelwijdte en de maat over de hoeken van de moer: d | d_m (mm).
+    moermaat = [16; 20; 22; 24; 27; 30; 36 | 25.9; 32.3; 34.5; 38.8; 44.2; 49.6; 59.3]
+    d_m = hlookup(moermaat; anker; 1; 2)*(1 mm)
+    'Treksterkte van de voetplaat: tabel 3.1 van EN 1993-1-1; bij een eigen vloeigrens die vloeigrens, aan de veilige kant.
+    staaltabel = [235; 275; 355; 460 | 360; 430; 490; 540]
+    f_up = if(staal_p ≡ 0; f_yp; hlookup(staaltabel; max(staal_p; 235); 1; 2)*(1 N/mm^2))
     β_j = 2/3
     #show
 
@@ -207,12 +269,11 @@ invoer_ok = ok_kolom*ok_plaat*ok_beton*ok_anker*ok_last*ok_mortel
     #else
         F_t,Rd = 0.9*f_ub*A_s/γ_M2 to kN', anker op trek, tabel 3.4'
     #end if
+    B_p,Rd = 0.6*π*d_m*t_p*f_up/γ_M2 to kN', doorponsen van de voetplaat onder de moer, tabel 3.4<span class="alleen-scherm">, met d<sub>m</sub> het gemiddelde van sleutelwijdte en hoekmaat van de moer</span>'
     #if N_Rd,a > 0 kN
-        F_t,a = min(F_t,Rd; N_Rd,a) to kN', per anker, met de verankering in het beton'
+        F_t,a = min(F_t,Rd; B_p,Rd; N_Rd,a) to kN', per anker, met de verankering in het beton'
     #else
-        #hide
-        F_t,a = F_t,Rd
-        #show
+        F_t,a = min(F_t,Rd; B_p,Rd) to kN', per anker'
     #end if
     L_b = 8*d_a + t_g + t_p + t_r + 0.4*d_a', rekbare lengte van het anker<span class="alleen-scherm">: 8d in het beton, mortel, plaat, ring en een halve moer</span>'
     L_bs = 8.8*m_x^3*A_s*(n_a/2)/(l_eff,1*t_p^3)', grens voor wrikkrachten, tabel 6.2'

@@ -20,6 +20,31 @@ export const hoeklassen = `"Hoeklassen — gelaste verbinding volgens EN 1993-1-
 
 '<i>Een hoeklas of een dubbele hoeklas met gelijke benen, getoetst met de richtingsmethode en met de vereenvoudigde methode. De belasting werkt op de lasgroep als geheel.</i><span class="alleen-scherm"></span>
 
+@svg
+<svg class="alleen-scherm" viewBox="0 0 470 200" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
+  <rect x="20" y="150" width="200" height="16" style="fill:#94a3b8"/>
+  <rect x="112" y="40" width="16" height="110" style="fill:#cbd5e1"/>
+  <path d="M112 150h-22l22-22zM128 150h22l-22-22z" style="fill:#5eaaa0"/>
+  <path d="M112 150l-11-11" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="92" y="134" text-anchor="end" style="fill:#b45309">a</text>
+  <path d="M120 34v-24m-4 7 4-7 4 7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="127" y="20" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
+  <path d="M136 70h30m-7-4 7 4-7 4" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="170" y="74" style="fill:#0f766e">V<tspan dy="3" font-size="8">dw</tspan></text>
+  <rect x="270" y="150" width="190" height="16" style="fill:#94a3b8"/>
+  <rect x="290" y="40" width="150" height="110" style="fill:#cbd5e1"/>
+  <path d="M290 150h150" style="stroke:#5eaaa0; stroke-width:5"/>
+  <path d="M290 180H440M290 177v6M440 177v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="365" y="192" text-anchor="middle" style="fill:#b45309">l<tspan dy="3" font-size="8">las</tspan></text>
+  <path d="M365 34v-24m-4 7 4-7 4 7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="372" y="20" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
+  <path d="M310 136h34m-7-4 7 4-7 4" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="348" y="140" style="fill:#0f766e">V<tspan dy="3" font-size="8">par</tspan></text>
+  <path d="M354 76a20 20 0 1 1 0 36" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <path d="M348 71l7 5-7 6" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="357" y="98" style="fill:#0f766e">M<tspan dy="3" font-size="8">Ed</tspan></text>
+</svg>
+@end
 #hide
 kleur(u) = if(u > 1; "#b91c1c"; if(u > 0.9; "#b45309"; "#047857"))
 oordeel(u) = if(u ≤ 1; "voldoet"; "voldoet niet")

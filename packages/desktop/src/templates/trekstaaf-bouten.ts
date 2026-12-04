@@ -19,6 +19,32 @@ export const trekstaafBouten = `"Geboute trekverbinding — trekstaaf aan schets
 
 '<i>Een trekstaaf met bouten aan een schetsplaat: een strip, of een hoekstaal dat met één been is aangesloten. De bouten dragen op afschuiving en stuik. Het blad toetst de boutgroep, de bruto en netto doorsnede van de staaf en de blokafscheuring in staaf en schetsplaat.</i><span class="alleen-scherm"></span>
 
+@svg
+<svg class="alleen-scherm" viewBox="0 0 470 190" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
+  <rect x="10" y="22" width="210" height="150" style="fill:#e2e8f0"/>
+  <rect x="110" y="57" width="300" height="80" style="fill:#cbd5e1; stroke:#94a3b8"/>
+  <circle cx="130" cy="77" r="5" style="fill:#1e293b"/>
+  <circle cx="130" cy="117" r="5" style="fill:#1e293b"/>
+  <circle cx="165" cy="77" r="5" style="fill:#1e293b"/>
+  <circle cx="165" cy="117" r="5" style="fill:#1e293b"/>
+  <circle cx="200" cy="77" r="5" style="fill:#1e293b"/>
+  <circle cx="200" cy="117" r="5" style="fill:#1e293b"/>
+  <path d="M110 46H130M110 43v6M130 43v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="120" y="42" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
+  <path d="M130 46H165M130 43v6M165 43v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="147.5" y="42" text-anchor="middle" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
+  <path d="M200 156H220M200 153v6M220 153v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="210" y="168" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">1s</tspan></text>
+  <path d="M250 57V77M247 57h6M247 77h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="254" y="71" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
+  <path d="M250 77V117M247 77h6M247 117h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="254" y="101" style="fill:#b45309">p<tspan dy="3" font-size="8">2</tspan></text>
+  <path d="M300 57V137M297 57h6M297 137h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="304" y="101" style="fill:#b45309">b<tspan dy="3" font-size="8">st</tspan></text>
+  <path d="M372 97h46m-8-5 8 5-8 5" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="424" y="101" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
+</svg>
+@end
 #hide
 kleur(u) = if(u > 1; "#b91c1c"; if(u > 0.9; "#b45309"; "#047857"))
 oordeel(u) = if(u ≤ 1; "voldoet"; "voldoet niet")
@@ -235,7 +261,7 @@ invoer_ok = ok_maten*ok_bout*ok_last
     l_vs = e_1s + (n_1 - 1)*p_1 - (n_1 - 0.5)*d_0
     #show
     #if staaf ≡ 1
-        A_nt = (n_2 - 1)*(p_2 - d_0)*t_st', op trek, tussen de boutlijnen'
+        A_nt = min((n_2 - 1)*(p_2 - d_0); 2*e_2 - d_0)*t_st', op trek<span class="alleen-scherm">: tussen de buitenste boutlijnen, of van die lijnen naar de twee randen als dat minder is</span>'
         A_nv = 2*l_v*t_st', op afschuiving, langs de buitenste lijnen'
         V_eff,Rd = f_u*A_nt/γ_M2 + f_y*A_nv/(sqrt(3)*γ_M0) to kN', (3.9), staaf'
     #else

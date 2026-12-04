@@ -42,6 +42,80 @@ staaltabel = [235; 275; 355; 460 | 360; 430; 490; 540 | 0.8; 0.85; 0.9; 1.0]
   Korte kopplaat, gelast aan het liggerlijf = 1
   Dubbele hoekstalen, gebout aan het liggerlijf = 2
 @end
+#if soort ≡ 1
+    @svg
+    <svg class="alleen-scherm" viewBox="0 0 470 258" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
+      <rect x="16" y="6" width="14" height="234" style="fill:#94a3b8"/>
+      <rect x="30" y="64" width="9" height="120" style="fill:#5eaaa0"/>
+      <rect x="39" y="38" width="200" height="172" style="fill:#f1f5f9"/>
+      <rect x="39" y="30" width="200" height="8" style="fill:#94a3b8"/>
+      <rect x="39" y="210" width="200" height="8" style="fill:#94a3b8"/>
+      <path d="M12 84H47M12 124H47M12 164H47" style="stroke:#1e293b; stroke-width:2.6"/>
+      <path d="M62 64V84M59 64h6M59 84h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="66" y="78" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
+      <path d="M62 84V124M59 84h6M59 124h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="66" y="108" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
+      <path d="M100 64V184M97 64h6M97 184h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="104" y="128" style="fill:#b45309">h<tspan dy="3" font-size="8">p</tspan></text>
+      <path d="M214 30V218M211 30h6M211 218h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="218" y="128" style="fill:#b45309">h<tspan dy="3" font-size="8">b</tspan></text>
+      <path d="M150 50v30m-4-7 4 7 4-7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+      <text x="157" y="68" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
+      <rect x="320" y="64" width="110" height="120" style="fill:#d5ece8; stroke:#5eaaa0"/>
+      <rect x="372" y="30" width="6" height="188" style="fill:#94a3b8"/>
+      <circle cx="345" cy="84" r="5" style="fill:#1e293b"/>
+  <circle cx="345" cy="124" r="5" style="fill:#1e293b"/>
+  <circle cx="345" cy="164" r="5" style="fill:#1e293b"/>
+  <circle cx="405" cy="84" r="5" style="fill:#1e293b"/>
+  <circle cx="405" cy="124" r="5" style="fill:#1e293b"/>
+  <circle cx="405" cy="164" r="5" style="fill:#1e293b"/>
+      <path d="M345 52H405M345 49v6M405 49v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="375" y="48" text-anchor="middle" style="fill:#b45309">p<tspan dy="3" font-size="8">3</tspan></text>
+      <path d="M405 52H430M405 49v6M430 49v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="417.5" y="48" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
+      <path d="M320 198H430M320 195v6M430 195v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="375" y="210" text-anchor="middle" style="fill:#b45309">b<tspan dy="3" font-size="8">p</tspan></text>
+    </svg>
+    @end
+#else
+    @svg
+    <svg class="alleen-scherm" viewBox="0 0 470 258" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
+      <rect x="16" y="6" width="14" height="234" style="fill:#94a3b8"/>
+      <rect x="38" y="38" width="200" height="172" style="fill:#f1f5f9"/>
+      <rect x="38" y="30" width="200" height="8" style="fill:#94a3b8"/>
+      <rect x="38" y="210" width="200" height="8" style="fill:#94a3b8"/>
+      <rect x="30" y="64" width="60" height="120" style="fill:#5eaaa0; fill-opacity:0.55; stroke:#5eaaa0"/>
+      <circle cx="64" cy="84" r="5" style="fill:#1e293b"/>
+  <circle cx="64" cy="124" r="5" style="fill:#1e293b"/>
+  <circle cx="64" cy="164" r="5" style="fill:#1e293b"/>
+      <path d="M30 20H64M30 17v6M64 17v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="47" y="16" text-anchor="middle" style="fill:#b45309">z<tspan dy="3" font-size="8">e</tspan></text>
+      <path d="M38 232H64M38 229v6M64 229v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="51" y="244" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2b</tspan></text>
+      <path d="M110 30V84M107 30h6M107 84h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="114" y="61" style="fill:#b45309">e<tspan dy="3" font-size="8">1b</tspan></text>
+      <path d="M134 64V84M131 64h6M131 84h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="138" y="78" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
+      <path d="M134 84V124M131 84h6M131 124h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="138" y="108" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
+      <path d="M190 50v30m-4-7 4 7 4-7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+      <text x="197" y="68" style="fill:#0f766e">V<tspan dy="3" font-size="8">Ed</tspan></text>
+      <rect x="372" y="30" width="6" height="188" style="fill:#94a3b8"/>
+      <rect x="318" y="64" width="54" height="120" style="fill:#d5ece8; stroke:#5eaaa0"/>
+      <rect x="378" y="64" width="54" height="120" style="fill:#d5ece8; stroke:#5eaaa0"/>
+      <circle cx="340" cy="84" r="5" style="fill:#1e293b"/>
+  <circle cx="340" cy="124" r="5" style="fill:#1e293b"/>
+  <circle cx="340" cy="164" r="5" style="fill:#1e293b"/>
+  <circle cx="410" cy="84" r="5" style="fill:#1e293b"/>
+  <circle cx="410" cy="124" r="5" style="fill:#1e293b"/>
+  <circle cx="410" cy="164" r="5" style="fill:#1e293b"/>
+      <path d="M318 52H340M318 49v6M340 49v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="329" y="48" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
+      <path d="M446 64V184M443 64h6M443 184h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="450" y="128" style="fill:#b45309">h<tspan dy="3" font-size="8">p</tspan></text>
+    </svg>
+    @end
+#end if
 
 '<h6>Ligger</h6>
 h_b = ?{300}*(mm)', hoogte<span class="kolom-3"></span>'

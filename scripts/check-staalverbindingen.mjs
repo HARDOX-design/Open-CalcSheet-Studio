@@ -549,7 +549,7 @@ function handTrek(i) {
   const l_v = (e) => e + (i.n1 - 1) * i.p1 - (i.n1 - 0.5) * d0;
   const V_st = i.hoek
     ? 0.5 * f_u * (e2 - d0 / 2) * i.t / 1.25 + f_y * l_v(i.e1) * i.t / Math.sqrt(3)
-    : f_u * (n2 - 1) * (i.p2 - d0) * i.t / 1.25 + f_y * 2 * l_v(i.e1) * i.t / Math.sqrt(3);
+    : f_u * Math.min((n2 - 1) * (i.p2 - d0), 2 * e2 - d0) * i.t / 1.25 + f_y * 2 * l_v(i.e1) * i.t / Math.sqrt(3);
   const V_pl = f_u * (n2 - 1) * (i.p2 - d0) * i.ts / 1.25 + f_y * 2 * l_v(i.e1s) * i.ts / Math.sqrt(3);
   const N = i.N * 1e3;
   const UC_afst = Math.max(1.2 * d0 / i.e1, 1.2 * d0 / i.e1s, 1.2 * d0 / e2, i.n1 > 1 ? 2.2 * d0 / i.p1 : 0, n2 > 1 ? 2.4 * d0 / i.p2 : 0);
@@ -636,12 +636,16 @@ function handVoet(i) {
   const l_1 = Math.min(l_cp, l_nc);
   const Mpl = (l) => 0.25 * l * i.tp ** 2 * i.fyp;
   const F_t = (i.gesneden ? 0.85 : 1) * 0.9 * i.fub * A_s / 1.25;
-  const F_ta = i.NRda > 0 ? Math.min(F_t, i.NRda * 1e3) : F_t;
+  // Doorponsen van de plaat onder de moer; f_u van de plaat uit tabel 3.1, bij een eigen vloeigrens die vloeigrens.
+  const d_m = { 16: 25.9, 20: 32.3, 22: 34.5, 24: 38.8, 27: 44.2, 30: 49.6, 36: 59.3 }[i.d];
+  const B_p = 0.6 * Math.PI * d_m * i.tp * (i.fup ?? { 235: 360, 275: 430, 355: 490, 460: 540 }[i.fyp]) / 1.25;
+  const F_ta = Math.min(F_t, B_p, i.NRda > 0 ? i.NRda * 1e3 : Infinity);
   const L_b = 8 * i.d + i.tg + i.tp + i.tr + 0.4 * i.d, L_grens = 8.8 * m ** 3 * A_s * (i.na / 2) / (l_1 * i.tp ** 3);
   const n = Math.min(i.ex, 1.25 * m);
   const F_T = L_b <= L_grens
     ? Math.min(4 * Mpl(l_1) / m, (2 * Mpl(l_nc) + n * i.na * F_ta) / (m + n), i.na * F_ta)
     : Math.min(2 * Mpl(l_1) / m, i.na * F_ta);
+  void B_p;
   // Evenwicht; N druk positief.
   const z_C = (i.h - i.tf) / 2, z = z_T + z_C, N = i.N * 1e3, M = Math.abs(i.M) * 1e6, V = i.V * 1e3;
   const T = (M - N * z_C) / z, C = (M + N * z_T) / z;
@@ -788,6 +792,7 @@ console.log("\n2. Onafhankelijke uitwerking");
     ["hoekstaal, twee bouten", { staaf: "2", n_1: "2", N_Ed: "100" }, { ...B, hoek: true, A: 1510, e2: 35, n1: 2, N: 100 }],
     ["hoekstaal, één bout", { staaf: "2", n_1: "1", N_Ed: "40" }, { ...B, hoek: true, A: 1510, e2: 35, n1: 1, N: 40 }],
     ["strip, één bout, enkelsnedig", { n_1: "1", n_2: "1", N_Ed: "50" }, { ...B, n1: 1, n2: 1, N: 50 }],
+    ["brede strip: het blok scheurt naar de randen", { b_st: "200", p_2: "120" }, { ...B, b: 200, p2: 120 }],
     ["lange verbinding, drie lijnen", { n_1: "8", n_2: "3", p_2: "60", b_st: "220", staalsoort: "355", N_Ed: "500" }, { ...B, n1: 8, n2: 3, p2: 60, b: 220, f_y: 355, f_u: 490, N: 500 }],
     ["M24 10.9 door de schacht, dunne schetsplaat", { bout: "24", klasse: "109", vlak: "2", d_0: "26", t_s: "6", p_1: "90", e_1: "50", e_1s: "45", p_2: "90", b_st: "200" }, { ...B, d: 24, d0: 26, klasse: 109, schacht: true, ts: 6, p1: 90, e1: 50, e1s: 45, p2: 90, b: 200 }],
   ];
@@ -798,7 +803,10 @@ console.log("\n2. Onafhankelijke uitwerking");
     waar(`trek, ${naam}: UC_max = ${r.uit.UC_max} is de hoogste UC, naar boven afgerond`, r.uit.UC_max === Math.ceil(h.UC_hoogst * 100 - 1e-9) / 100, String(h.UC_hoogst));
   }
   // Lange verbinding: L_j = 7·70 = 490 > 15·20 = 300, β_Lf = 1 − 190/4000 = 0,9525.
-  waar("lange verbinding: β_Lf = 1 − (490 − 300)/(200·20) = 0,9525", Math.abs(doorreken("trekstaaf-bouten.ts", TREK[6][1]).uit.β_Lf - 0.9525) < 1e-9);
+  waar("lange verbinding: β_Lf = 1 − (490 − 300)/(200·20) = 0,9525", Math.abs(doorreken("trekstaaf-bouten.ts", TREK[7][1]).uit.β_Lf - 0.9525) < 1e-9);
+  // Brede strip 200 mm met p_2 = 120: e_2 = 40 mm; tussen de lijnen (120 − 22)·10 = 980 mm², naar de randen
+  // (2·40 − 22)·10 = 580 mm². Het kleinste telt.
+  waar("brede strip: A_nt = (2·e_2 − d_0)·t = 580 mm², kleiner dan (p_2 − d_0)·t = 980 mm²", Math.abs(doorreken("trekstaaf-bouten.ts", TREK[6][1]).uit.A_nt - 580) < 1e-9);
   // Eén bout, enkelsnedig: de stuik is begrensd op 1,5·f_u·d·t/γ_M2 = 1,5·360·20·10/1,25 = 86,4 kN.
   waar("één bout, enkelsnedig: stuik begrensd op 1,5·f_u·d·t/γ_M2 = 86,4 kN (3.6.1(10))", Math.abs(doorreken("trekstaaf-bouten.ts", TREK[5][1]).uit.F_b_e - 86.4) < 1e-9);
 
@@ -827,6 +835,8 @@ console.log("\n2. Onafhankelijke uitwerking");
     ["trek met een klein moment: beide rijen op trek", { N_Ed: "-100", M_Ed: "5", V_Ed: "20", N_Rd_a: "150" }, { ...VP, N: -100, M: 5, V: 20, NRda: 150 }],
     ["dunne plaat: wrikkrachten", { t_p: "12", N_Ed: "100", M_Ed: "40", N_Rd_a: "150" }, { ...VP, tp: 12, N: 100, M: 40, NRda: 150 }],
     ["eigen concentratiefactor, gesneden draad, alleen wrijving", { conc: "2", k_j0: "1.5", draad: "2", schuif: "2", V_Ed: "60", N_Rd_a: "200", staal_p: "355", staal_c: "355" }, { ...VP, kj: 1.5, gesneden: true, alleenWrijving: true, V: 60, NRda: 200, fyp: 355, fyc: 355 }],
+    ["voetplaat met een eigen vloeigrens", { staal_p: "0", f_yp: "255", t_p: "10", N_Ed: "50", M_Ed: "20", N_Rd_a: "300" }, { ...VP, fyp: 255, fup: 255, tp: 10, N: 50, M: 20, NRda: 300 }],
+    ["dunne plaat met M36: doorponsen begrenst het anker", { anker: "36", t_p: "12", e_x: "60", w_a: "220", N_Ed: "100", M_Ed: "40", N_Rd_a: "450" }, { ...VP, d: 36, tp: 12, ex: 60, w: 220, N: 100, M: 40, NRda: 450 }],
     ["vier ankers M30 10.9 op een grote plaat", { anker: "30", klasse: "109", n_a: "4", l_p: "560", b_p: "500", w_a: "380", e_x: "60", t_p: "40", a_f: "8", h_c: "300", b_c: "300", t_wc: "11", t_fc: "19", N_Ed: "200", M_Ed: "300", V_Ed: "150", N_Rd_a: "400" },
       { ...VP, d: 30, fub: 1000, fyb: 900, na: 4, lp: 560, bp: 500, w: 380, ex: 60, tp: 40, af: 8, h: 300, b: 300, tw: 11, tf: 19, N: 200, M: 300, V: 150, NRda: 400 }],
   ];
@@ -837,6 +847,11 @@ console.log("\n2. Onafhankelijke uitwerking");
     const oordeel = h.UC_hoogst > 1 ? "voldoet niet" : h.trek && i.NRda <= 0 ? "niet getoetst" : "voldoet";
     const blad = r.r.voldoet === false ? "voldoet niet" : r.r.nietGetoetst ? "niet getoetst" : r.r.voldoet === true ? "voldoet" : "geen";
     waar(`voetplaat, ${naam}: ${oordeel}${oordeel === "niet getoetst" ? "" : `, UC_max = ${r.uit.UC_max}`}`, blad === oordeel && (oordeel === "niet getoetst" ? r.r.uc === null : r.uit.UC_max === Math.ceil(h.UC_hoogst * 100 - 1e-9) / 100), `${blad} ${JSON.stringify(r.r)} ${h.UC_hoogst}`);
+  }
+  // Doorponsen: B_p,Rd = 0,6·π·59,3·12·360/1,25 = 386,3 kN < F_t,Rd = 0,9·800·817/1,25 = 470,6 kN.
+  {
+    const u = doorreken("kolomvoetplaat.ts", VOET.find(([naam]) => naam.startsWith("dunne plaat met M36"))[1]).uit;
+    waar("dunne plaat met M36: B_p,Rd = 386,3 kN begrenst het anker op trek", Math.abs(u.B_p_Rd - 386.31) < 0.01 && Math.abs(u.F_t_a - u.B_p_Rd) < 1e-9, String(u.B_p_Rd));
   }
   // Dunne plaat: L_b = 8·24 + 30 + 12 + 5 + 9,6 = 248,6 mm ≤ L_b* = 8,8·53,21³·353/(210·12³) = 1290 mm, dus met wrikkracht.
   {

@@ -4,7 +4,9 @@ Modules voor staalverbindingen volgens NEN-EN 1993-1-8 met de Nederlandse nation
 bijlage (γ<sub>M0</sub> = 1,0 en γ<sub>M2</sub> = 1,25). Het zijn gewone rekenbladen in de
 rekentaal; ze staan in de catalogus onder *Staal* en hebben de status *controleren*.
 Dit document zegt per module wat het blad toetst, wat erbuiten valt en hoe de
-uitkomsten zich verhouden tot gepubliceerde, uitgewerkte rekenvoorbeelden.
+uitkomsten zich verhouden tot gepubliceerde, uitgewerkte rekenvoorbeelden. Elk blad
+heeft bovenaan een maatschets met de symbolen van de invoer; die staat alleen op het
+scherm, niet op papier.
 
 | Module | Blad | Toetst |
 |---|---|---|
@@ -62,7 +64,8 @@ met de hefboomsarm z = z<sub>T</sub> + z<sub>C</sub>.
   druk (M<sub>c,Rd</sub>/(h − t<sub>f</sub>), met W<sub>pl</sub> uit de maten zonder
   afrondingen).
 - **Trekpunt (6.2.6.11, tabel 6.2 en 6.6).** De voetplaat op buiging als T-stuk buiten de
-  flens, en de ankers op trek. Is het anker langer dan de grens L<sub>b</sub>*, dan zijn
+  flens, en de ankers op trek, begrensd door het doorponsen van de voetplaat onder de
+  moer (tabel 3.4). Is het anker langer dan de grens L<sub>b</sub>*, dan zijn
   er geen wrikkrachten en geldt vorm 1-2 (2·M<sub>pl,1</sub>/m); anders de vormen 1, 2 en
   3. Bij meer dan twee ankers per rij rekent het blad de patronen van de twee buitenste:
   aan de veilige kant.
@@ -356,7 +359,8 @@ afschuiving en stuik (categorie A).
 - **Doorsnede.** Bruto N<sub>pl,Rd</sub> en netto N<sub>u,Rd</sub> volgens 6.2.3 van
   EN 1993-1-1; een hoekstaal aan één been volgens 3.10.3 (één, twee of drie en meer
   bouten, met β<sub>2</sub> en β<sub>3</sub> uit tabel 3.8).
-- **Blokafscheuring (3.10.2).** In de strip het blok tussen de buitenste boutlijnen, in
+- **Blokafscheuring (3.10.2).** In de strip het blok tussen de buitenste boutlijnen, of
+  de twee stroken van die lijnen naar de randen als die samen smaller zijn; in
   het hoekstaal het excentrische blok naar de vrije rand (met de factor 0,5), en in de
   schetsplaat het blok rond de boutgroep.
 - **Afstanden.** De kleinste eind-, rand- en hartafstanden uit tabel 3.3.
