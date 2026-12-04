@@ -8,6 +8,7 @@ uitkomsten zich verhouden tot gepubliceerde, uitgewerkte rekenvoorbeelden.
 
 | Module | Blad | Toetst |
 |---|---|---|
+| Kolomvoetplaat | `templates/kolomvoetplaat.ts` | beton onder de plaat (T-stuk op druk), voetplaat op buiging en ankers op trek, het evenwicht met N en M, dwarskracht |
 | Liggeraansluiting op dwarskracht | `templates/ligger-dwarskracht.ts` | korte kopplaat of dubbele hoekstalen: bouten, plaat of hoekstaal op afschuiving en blokafscheuring, liggerlijf, las, vervormingscapaciteit |
 | Geboute trekverbinding | `templates/trekstaaf-bouten.ts` | boutgroep op afschuiving en stuik, bruto en netto doorsnede, blokafscheuring, afstanden |
 | Hoeklassen | `templates/hoeklassen.ts` | richtingsmethode en vereenvoudigde methode, keeldoorsnede en lengte |
@@ -31,6 +32,7 @@ het nummer van het voorbeeld:
 | [SBE-M5] | *Steel Buildings in Europe, Multi-Storey Steel Buildings, Part 5: Joint Design*, CTICM en SCI, 2010; par. 2.4 en 4.4 |
 | [SBE-S5] | *Steel Buildings in Europe, Single-Storey Steel Buildings, Part 5: Detailed Design of Trusses*, CTICM en SCI, 2010; bijlage B |
 | [P364] | M.E. Brettle, *Steel Building Design: Worked Examples – Open Sections*, SCI Publication P364, 2009; voorbeeld 17 en 18 |
+| [P398] | *Joints in Steel Construction: Moment-Resisting Joints to Eurocode 3*, SCI en BCSA, Publication P398, 2013; voorbeeld E.1 |
 | [SSSS] | J.Y.R. Liew, *Design Guide for Buildable Steel Connections*, Singapore Structural Steel Society, 2019; voorbeeld 1 |
 
 Twee dingen komen in bijna elke vergelijking terug:
@@ -41,6 +43,86 @@ Twee dingen komen in bijna elke vergelijking terug:
 - **Partiële factoren van een ander land.** Rekent de bron de netto doorsnede met
   γ<sub>M2</sub> = 1,1, dan is het gedrukte getal omgerekend naar 1,25; de rij staat dan
   als verklaard.
+
+## Kolomvoetplaat
+
+**Het blad.** Voetplaat van een I- of H-kolom op een betonnen fundering, met een rij
+ankers aan weerszijden buiten de flenzen en een moment om de sterke as. Het model is dat
+van 6.2.8: een drukpunt onder het hart van de drukflens en een trekpunt in de ankerrij,
+met de hefboomsarm z = z<sub>T</sub> + z<sub>C</sub>.
+
+- **Beton onder de plaat (6.2.5).** f<sub>jd</sub> = β<sub>j</sub>·k<sub>j</sub>·f<sub>cd</sub>
+  met β<sub>j</sub> = 2/3 en f<sub>cd</sub> = f<sub>ck</sub>/1,5 (α<sub>cc</sub> = 1,0 in
+  de NB). De concentratiefactor k<sub>j</sub> = √(A<sub>c1</sub>/A<sub>c0</sub>) volgt uit
+  de fundering onder de plaat, tot drie maal de plaatmaat en tot de plaatmaat plus de
+  hoogte (EN 1992-1-1, 6.7), of is een eigen waarde. De uitkraging c volgt uit (6.5); het
+  T-stuk onder een flens stopt bij de plaatrand en halverwege het lijf.
+- **Drukpunt.** De kleinste van het beton onder de flens en de kolomflens met lijf op
+  druk (M<sub>c,Rd</sub>/(h − t<sub>f</sub>), met W<sub>pl</sub> uit de maten zonder
+  afrondingen).
+- **Trekpunt (6.2.6.11, tabel 6.2 en 6.6).** De voetplaat op buiging als T-stuk buiten de
+  flens, en de ankers op trek. Is het anker langer dan de grens L<sub>b</sub>*, dan zijn
+  er geen wrikkrachten en geldt vorm 1-2 (2·M<sub>pl,1</sub>/m); anders de vormen 1, 2 en
+  3. Bij meer dan twee ankers per rij rekent het blad de patronen van de twee buitenste:
+  aan de veilige kant.
+- **Krachten.** Trek en druk volgen uit het evenwicht met N<sub>Ed</sub> en
+  M<sub>Ed</sub>; dat is tabel 6.7 anders opgeschreven. Bij een kleine excentriciteit
+  staan beide flenzen op druk, bij trek met een klein moment beide ankerrijen op trek.
+  Zonder moment en met druk geldt 6.2.8.2: drie T-stukken, onder de twee flenzen en het
+  lijf.
+- **Dwarskracht (6.2.2).** Wrijving met C<sub>f,d</sub> = 0,20 en de ankers op
+  afschuiving met α<sub>bc</sub> = 0,44 − 0,0003·f<sub>yb</sub>; een anker dat ook trek
+  draagt, wordt op de combinatie getoetst (tabel 3.4).
+- **Verankering in het beton.** Uittrekken, betonkegel en splijten (EN 1992-4) rekent het
+  blad niet: de rekenwaarde per anker is invoer en begrenst de ankerweerstand. Zonder
+  die waarde geeft het blad bij trek in de ankers geen eindoordeel.
+
+**Buiten het blad:** de verankering van de ankers in het beton, de lassen tussen kolom
+en voetplaat, ankers tussen de flenzen, een moment om de zwakke as, een dwarskrachtnok,
+de stijfheid van de kolomvoet, de fundering zelf, vermoeiing en brand.
+
+<!-- tabel:voetplaat -->
+**V1 — voetplaat onder alleen druk.** [JRC] par. 2.3.6, p. 126–127. kolom h = 200, b = 200, t_w = 9, t_f = 15 mm, voetplaat 340 × 340 × 18 in S235, beton f_ck = 12 N/mm², fundering 850 × 850 × 900 mm. De ankers doen niet mee.
+
+| Grootheid | Referentie | Blad | Afwijking | Opmerking |
+|---|---|---|---|---|
+| concentratiefactor k_j | 2,5 | 2,5 | −0,0 % | |
+| f_jd | 13,4 N/mm² | 13,33 N/mm² | −0,5 % | |
+| uitkraging c | 43,5 mm | 43,63 mm | +0,3 % | |
+| effectief oppervlak, drie T-stukken | 66520 mm² | 66710 mm² | +0,3 % | |
+| N_j,Rd | 891 kN | 889,5 kN | −0,2 % | |
+
+**V2 — voetplaat met normaalkracht en moment.** [JRC] par. 2.3.7, p. 127–132. kolom als V1, voetplaat 420 × 420 × 30 in S235, las a = 6 mm, beton f_ck = 25 N/mm², fundering 1600 × 1600 × 1000 mm, mortel 30 mm, twee ankers Ø22 per zijde met f_ub = 470 N/mm² (A_s = 303 mm²), 50 mm van de plaatrand en 240 mm h.o.h., N_Ed = 500 kN druk.
+
+| Grootheid | Referentie | Blad | Afwijking | Opmerking |
+|---|---|---|---|---|
+| m, anker tot de las | 53,2 mm | 53,21 mm | +0,0 % | |
+| l_eff, kleinste patroon | 210 mm | 210 mm | +0,0 % | |
+| F_T,1-2,Rd, zonder wrikkracht | 417,4 kN | 417,3 kN | −0,0 % | |
+| F_T,3,Rd, twee ankers | 205,1 kN | 205,1 kN | −0,0 % | |
+| concentratiefactor k_j | 3 | 3 | +0,0 % | |
+| f_jd | 33,3 N/mm² | 33,33 N/mm² | +0,1 % | |
+| uitkraging c | 46 mm | 45,99 mm | −0,0 % | |
+| z_T | 160 mm | 160 mm | −0,0 % | |
+| z_C | 92,5 mm | 92,5 mm | +0,0 % | |
+| M_j,Rd bij N_Ed = 500 kN | 110,2 kNm | 98,03 kNm | −11,0 % | Verklaard: de bron rekent met een plastische drukstrook waarvan de breedte uit het evenwicht volgt (arm 109,8 mm); het blad volgt tabel 6.7 met het drukpunt onder het hart van de flens (z_C = 92,5 mm): 205,1·0,2525 + 500·0,0925 = 98,0 kNm. Aan de veilige kant. |
+
+**V3 — voetplaat met vier ankers per zijde, krachten in druk- en trekpunt.** [P398] bijlage E, voorbeeld E.1, p. 143–150. kolom h = 314,5, b = 307,4, t_w = 12,0, t_f = 18,7 mm in S355, voetplaat 600 × 600 × 50 met f_y = 255 N/mm², las a = 8,4 mm, 4 ankers M24 8.8 per zijde op 75 mm van de plaatrand (buitenste 450 mm h.o.h.), f_jd = 17 N/mm². De bron rekent f_cd met α_cc = 0,85 en neemt k_j = 1,5; nagerekend met f_ck = 25,5 N/mm² en k_j = 1,5 als eigen waarde. Belasting: M_Ed = 350 kNm met N_Ed = 350 kN druk, en met 2000 kN druk.
+
+| Grootheid | Referentie | Blad | Afwijking | Opmerking |
+|---|---|---|---|---|
+| trek in de ankerrij, N_Ed = 350 kN | 799 kN | 799,8 kN | +0,1 % | |
+| druk onder de flens, N_Ed = 350 kN | 1149 kN | 1150 kN | +0,1 % | |
+| trek in de ankerrij, N_Ed = 2000 kN | 144 kN | 145,3 kN | +0,9 % | |
+| druk onder de flens, N_Ed = 2000 kN | 2144 kN | 2145 kN | +0,1 % | |
+| uitkraging c | 112 mm | 111,8 mm | −0,2 % | |
+| T-stuk onder de flens, breedte | 243 mm | 242,3 mm | −0,3 % | |
+| T-stuk onder de flens, lengte | 531 mm | 531 mm | +0,0 % | |
+| beton onder de flens | 2193 kN | 2187 kN | −0,3 % | |
+| kolomflens en lijf op druk | 2282 kN | 2317 kN | +1,5 % | |
+| F_T,3,Rd, vier ankers | 812 kN | 813,3 kN | +0,2 % | |
+| F_T,1-2,Rd, zonder wrikkracht | 1593 kN | 1304 kN | −18,1 % | Verklaard: de bron gebruikt voor vier ankers in een rij eigen patronen (l_eff = 0,5·b_p = 300 mm) en rondt m_x af op 60 mm; het blad rekent de patronen van tabel 6.6 voor de twee buitenste ankers (l_eff = 238 mm, m_x = 58,2 mm). Aan de veilige kant, en niet maatgevend: de ankers bepalen het trekpunt. |
+<!-- /tabel:voetplaat -->
 
 ## Liggeraansluiting op dwarskracht
 
