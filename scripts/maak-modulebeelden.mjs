@@ -402,7 +402,43 @@ function meerpaalspoer() {
   return b.svg();
 }
 
+/** Hoeklassen: een staande plaat op een grondplaat, met de hoeklas als driehoekige rups langs de aansluiting. */
+function hoeklassen() {
+  const b = beeld();
+  b.schaduw(-110, -70, 220, 140, 30);
+  // de grondplaat
+  b.blok(-110, -70, 0, 220, 140, 16, LEI);
+  // de las aan de achterzijde, alleen de kop is te zien
+  const z = 16;
+  const s = 15;
+  b.vlak([[90, -9, z], [90, -9 - s, z], [90, -9, z + s]], TURKOOIS.rechts);
+  // de staande plaat
+  b.blok(-90, -9, z, 180, 18, 96, LICHT);
+  // de las aan de voorzijde: het schuine vlak en de kop
+  b.vlak([[-90, 9 + s, z], [90, 9 + s, z], [90, 9, z + s], [-90, 9, z + s]], TURKOOIS.boven);
+  b.vlak([[90, 9, z], [90, 9 + s, z], [90, 9, z + s]], TURKOOIS.rechts);
+  pijlOmlaag(b, 0, 0, 190, 126);
+  return b.svg();
+}
+
+/** Geboute trekverbinding: een strip met zes bouten op een schetsplaat, plat op de grond. */
+function trekstaafBouten() {
+  const b = beeld();
+  b.schaduw(-130, -75, 190, 150, 26);
+  // de schetsplaat
+  b.blok(-130, -75, 0, 190, 150, 12, LEI);
+  // de strip erop, naar rechtsvoor door
+  b.blok(-70, -34, 12, 250, 68, 10, LICHT);
+  // de bouten: twee lijnen van drie
+  for (const x of [-46, -6, 34]) for (const y of [-17, 17]) b.schijf(x, y, 22, 9, TURKOOIS.boven, 6, TURKOOIS.rechts);
+  // de trekkracht: een pijl langs de strip
+  b.vlak([[112, -5, 22.4], [150, -5, 22.4], [150, -13, 22.4], [172, 0, 22.4], [150, 13, 22.4], [150, 5, 22.4], [112, 5, 22.4]], TURKOOIS.boven);
+  return b.svg();
+}
+
 const BEELDEN = {
+  hoeklassen,
+  "trekstaaf-bouten": trekstaafBouten,
   meerpaalspoer,
   "doorsnede-spanningen": doorsnedeSpanningen,
   tekenblad,

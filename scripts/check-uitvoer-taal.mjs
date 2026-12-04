@@ -29,6 +29,8 @@ const { meerpaalspoerEn } = await import("../packages/desktop/src/templates/meer
 const { doorsnedeSpanningenEn } = await import("../packages/desktop/src/templates/doorsnede-spanningen.en.ts");
 const { voorgespannenHeipaalEn } = await import("../packages/desktop/src/templates/voorgespannen-heipaal.en.ts");
 const { vloerOpPalenEn } = await import("../packages/desktop/src/templates/vloer-op-palen.en.ts");
+const { hoeklassenEn } = await import("../packages/desktop/src/templates/hoeklassen.en.ts");
+const { trekstaafBoutenEn } = await import("../packages/desktop/src/templates/trekstaaf-bouten.en.ts");
 
 let fouten = 0;
 const meld = (ok, wat, detail = "") => {
@@ -50,6 +52,8 @@ const MODULES = [
   { naam: "doorsnede", bron: blad("doorsnede-spanningen.ts", '"Spanningen in een doorsnede —'), v: doorsnedeSpanningenEn },
   { naam: "voorgespannen paal", bron: readFileSync("packages/desktop/src/templates/voorgespannen-heipaal.cpd", "utf8").replace(/\r\n/g, "\n"), v: voorgespannenHeipaalEn },
   { naam: "vloer op palen", bron: readFileSync("packages/desktop/src/templates/vloer-op-palen.cpd", "utf8").replace(/\r\n/g, "\n"), v: vloerOpPalenEn },
+  { naam: "trekstaaf", bron: blad("trekstaaf-bouten.ts", '"Geboute trekverbinding —'), v: trekstaafBoutenEn },
+  { naam: "hoeklassen", bron: blad("hoeklassen.ts", '"Hoeklassen —'), v: hoeklassenEn },
 ];
 
 /**
@@ -283,6 +287,42 @@ const LIGGER_GEVALLEN = [
   meld(rMeer.voldoet === true && rMeer.uc !== null && /Cap on three or four piles/.test(rMeer.titel), "meerpaalspoer: de slotregel en de kop in het Engels", JSON.stringify(rMeer));
   const rMeerNiet = leesResultaat(evaluate(parse(vm.bron), {}, PROJECT), "x");
   meld(rMeerNiet.nietGetoetst === true && rMeerNiet.voldoet === null, "meerpaalspoer: 'niet getoetst' in het Engels", JSON.stringify(rMeerNiet));
+
+  // De staalverbindingen in al hun takken: voldoet, voldoet niet en ongeldige invoer.
+  const STAAL_GEVALLEN = {
+    trekstaaf: {
+      kop: /Bolted tension connection/,
+      gevallen: [
+        {}, { staaf: "2" }, { staaf: "2", n_st: "2" }, { staaf: "2", n_1: "1" }, { staaf: "2", n_1: "2" }, { n_1: "1", n_2: "1" }, { n_1: "8" },
+        { staalsoort: "0" }, { vlak: "2", klasse: "109" }, { N_Ed: "900" }, { N_Ed: "0" }, { d_0: "20" }, { t_st: "0" },
+      ],
+      nietOk: { N_Ed: "900" },
+    },
+    hoeklassen: {
+      kop: /Fillet welds/,
+      gevallen: [
+        {}, { methode: "2" }, { staalsoort: "0" }, { n_las: "1" }, { eindkraters: "0" }, { overlap: "1", l_las: "900" }, { V_par: "80", V_dw: "40", M_Ed: "3" },
+        { N_Ed: "900" }, { N_Ed: "900", methode: "2" }, { a: "0" }, { eindkraters: "0", l_las: "8" },
+      ],
+      nietOk: { N_Ed: "900" },
+    },
+  };
+  for (const [naam, { kop, gevallen, nietOk }] of Object.entries(STAAL_GEVALLEN)) {
+    const gevonden = new Map();
+    const vs = bronVoorUitvoer(MODULES.find((m) => m.naam === naam).bron, "en");
+    for (const invoer of gevallen) {
+      const html = render(evaluate(parse(vs.bron), invoer, PROJECT), { namen: vs.namen });
+      for (const r of zoekNederlands(html)) if (!gevonden.has(r)) gevonden.set(r, JSON.stringify(invoer));
+    }
+    meld(gevonden.size === 0, `${naam}: ${gevallen.length} gevallen, geen Nederlandse woorden`,
+      [...gevonden].map(([r, g]) => `${r}   (${g})`).join("\n         "));
+    const rGoed = leesResultaat(evaluate(parse(vs.bron), {}, PROJECT), "x");
+    meld(rGoed.voldoet === true && rGoed.uc !== null && kop.test(rGoed.titel), `${naam}: de slotregel en de kop in het Engels`, JSON.stringify(rGoed));
+    const rNiet = leesResultaat(evaluate(parse(vs.bron), nietOk, PROJECT), "x");
+    meld(rNiet.voldoet === false, `${naam}: 'voldoet niet' in het Engels`, JSON.stringify(rNiet));
+    const rFout = leesResultaat(evaluate(parse(vs.bron), gevallen[gevallen.length - 1], PROJECT), "x");
+    meld(rFout.nietGetoetst === true && rFout.uc === null, `${naam}: ongeldige invoer in het Engels`, JSON.stringify(rFout));
+  }
 
   // Spanningen in een doorsnede: elke vorm, zonder en met grenswaarde, en de meldingen.
   const LAST = { N_x: "-200", M_y: "100", M_z: "10", V_y: "10", V_z: "80", f_y: "0" };

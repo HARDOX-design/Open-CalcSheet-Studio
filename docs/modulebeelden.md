@@ -25,13 +25,15 @@ Deze beelden zijn met beeldgeneratie gemaakt; hierboven staat de prompt.
 ## Getekend
 
 Deze beelden zijn getekend (SVG naar WebP, 540 × 312 pixels). De tekeningen van de
-laatste negen staan in `scripts/maak-modulebeelden.mjs`; opnieuw draaien maakt ze
+laatste elf staan in `scripts/maak-modulebeelden.mjs`; opnieuw draaien maakt ze
 opnieuw. Dat script gebruikt de kleuren van `tweepaalspoer.webp`.
 
 | Beeld | Tegel | Onderwerp |
 |---|---|---|
 | `tweepaalspoer` | Tweepaalspoer | Poer op twee palen met kolom, wapeningskorf zichtbaar |
 | `meerpaalspoer` | Poer op drie of vier palen | Poer op vier palen met kolom en drukpijl, de trekbanden over de palen op het bovenvlak |
+| `trekstaaf-bouten` | Geboute trekverbinding | Een strip met zes bouten op een schetsplaat, met de trekkracht als pijl |
+| `hoeklassen` | Hoeklassen | Een staande plaat op een grondplaat, de hoeklas als rups langs de aansluiting |
 | `doorsnede-spanningen` | Spanningen in een doorsnede | Een stuk I-profiel met het spanningsveld op de snede en de spanningsdriehoeken ernaast |
 | `tekenblad` | Lege tekening | Een vel op de tekentafel met stempelveld, driehoek en potlood |
 | `fem-project` | Open FEM Studio-project | Een raamwerk op een rastervloer, met knopen en de vervormde ligger |
