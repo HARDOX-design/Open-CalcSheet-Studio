@@ -194,7 +194,7 @@ export class ModelKijker {
     this.renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
     this.renderer.setClearColor(LUCHT, 1);
     host.appendChild(this.renderer.domElement);
-    this.renderer.domElement.className = "model-canvas";
+    this.renderer.domElement.className = "bpl-canvas";
     this.camera.up.set(0, 0, 1);
     this.camera.position.set(-60, -80, 60);
     this.controls = new OrbitControls(this.camera, this.renderer.domElement);

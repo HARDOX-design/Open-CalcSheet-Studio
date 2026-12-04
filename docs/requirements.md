@@ -132,9 +132,9 @@ Nog niet overgenomen; daar staat ook geen template of knop voor:
   RD-coördinaten van de plek in (**Coördinaten vastleggen**); ze gaan als `rd_x` en `rd_y`
   naar de projectgegevens. Daarna kan het werkgebied een cirkel om die plek of het
   kadastrale perceel zijn.
-- **Model en bouwplaats in de projectboom:** het scherm is nu te openen via de bibliotheek
-  Rapporttemplates (groep Project) en de knoppen in de editors, nog niet als knoop in de
-  projectboom.
+- **Model en bouwplaats** is de tab Bouwplaats van het scherm Model in de projectboom
+  ([projectmodel.md](projectmodel.md#eén-model-twee-tabs)); het model komt uit de gekoppelde
+  modellen van het project.
 - **Talen:** de editors, de afdrukken en de standaardnamen van de bladen zijn Nederlands. Het
   lint, de tabs, de soortnamen en de rapporttemplates zijn Nederlands, Engels en Litouws; de
   Litouwse teksten (ook van het energieblad en de templates) zijn niet nagelezen.

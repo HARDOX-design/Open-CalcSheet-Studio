@@ -30,7 +30,7 @@ import TekenEditor from "./components/tekenen/TekenEditor";
 import { BladVersieKop, BladVersieMelding } from "./components/calc/BladVersieKop";
 import { BladNormMelding } from "./components/calc/BladNorm";
 import IfcViewerPanel from "./components/calc/IfcViewerPanel";
-import ModelPaneel from "./components/model/ModelPaneel";
+import ModelScherm from "./components/model/ModelScherm";
 import { PdfBladInfo, PdfBladWeergave } from "./components/calc/PdfBladWeergave";
 import { SpreadsheetBladInfo, SpreadsheetBladWeergave, SpreadsheetHouder } from "./components/calc/SpreadsheetBladWeergave";
 import { MarkdownBladInfo, MarkdownBron, MarkdownWeergave } from "./components/calc/MarkdownBladWeergave";
@@ -57,7 +57,6 @@ import { isMarimoBlad } from "./store/marimoBlad";
 import { isRequirementsBlad } from "./store/spreadsheetBlad";
 import RequirementsBlad, { requirementsTabSleutel } from "./requirements/RequirementsBlad";
 import { BOUWMODEL_ID } from "./store/bouwmodel";
-import ModelPanel from "./requirements/model/ModelPanel";
 import NormpakkettenVenster from "./requirements/normen/NormpakkettenVenster";
 import { getSetting } from "./store";
 import { useProjectStore, MODEL_ID, PROJECT_ID, RAPPORT_ID } from "./store/projectStore";
@@ -545,10 +544,8 @@ export default function App() {
             </>
           ) : activeView === "ifc" ? (
             <IfcViewerPanel />
-          ) : toontBouwmodel ? (
-            <ModelPanel />
-          ) : toontModel ? (
-            <ModelPaneel />
+          ) : toontBouwmodel || toontModel ? (
+            <ModelScherm deel={toontBouwmodel ? "bouwplaats" : "model"} />
           ) : toontProjectGegevens ? (
             <ProjectGegevensPanel />
           ) : !actief ? (

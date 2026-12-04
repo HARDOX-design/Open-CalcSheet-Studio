@@ -1272,7 +1272,13 @@
       "inTekst": "Įdėti į lapo tekstą…",
       "inTekstUitleg": "Lapo skaičiavimo teksto pabaigoje prideda eilutę @aanzicht su šio vaizdo pavadinimu. Perkelkite eilutę ten, kur turi būti paveikslas"
     },
-    "geenWebgl": "Šis įrenginys negali rodyti 3D vaizdo."
+    "geenWebgl": "Šis įrenginys negali rodyti 3D vaizdo.",
+    "tab": {
+      "model": "Modelis",
+      "modelUitleg": "Susieti modeliai 3D: ašys ir lygiai, elementai ir jų matmenys, skaičiavimo lapų susiejimas ir vaizdų išsaugojimas",
+      "bouwplaats": "Statybvietė",
+      "bouwplaatsUitleg": "Modelis su statybvietės išdėstymu, reikalavimų programa 3D ir statybvietės patikra"
+    }
   },
   "rapporten": {
     "ref": "Šios ataskaitos lapo reikšmės kitoje ataskaitoje: #{{id}}_1.vardas, po pabraukimo brūkšnio – lapo žymė",

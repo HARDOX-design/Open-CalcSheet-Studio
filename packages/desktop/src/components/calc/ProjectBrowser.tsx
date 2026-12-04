@@ -2,6 +2,7 @@ import { useState, type ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
 import { modulesPerTemplate } from "./projectTree";
 import { useProjectStore, MODEL_ID, type Exemplaar } from "../../store/projectStore";
+import { BOUWMODEL_ID } from "../../store/bouwmodel";
 import { useModuleKiezer } from "../../store/moduleKiezer";
 import { useBladBijwerken } from "../../store/bladBijwerken";
 import { useBladResultaat } from "../../rekenen/doorrekening";
@@ -407,7 +408,7 @@ export default function ProjectBrowser() {
         {/* Projectgegevens, het rapport en de inhoud staan niet meer in de boom: het rapport
             bestaat uit bladen. Hun gegevens blijven bewaard in het projectbestand. */}
         <Sectie titel={projectNaam || tw("browser.bladen")} teller={meerdere ? rapporten.length : exemplaren.length}>
-          <button className={`pb-rij pb-model${activeId === MODEL_ID ? " gekozen" : ""}`} title={tw("model.browserUitleg")}
+          <button className={`pb-rij pb-model${activeId === MODEL_ID || activeId === BOUWMODEL_ID ? " gekozen" : ""}`} title={tw("model.browserUitleg")}
             onClick={() => kiesModel(MODEL_ID)}>
             <Icoon id="panel.model-tree" />
             <span className="pb-naam">{tw("model.browser")}</span>

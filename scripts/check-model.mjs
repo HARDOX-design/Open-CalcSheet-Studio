@@ -370,7 +370,7 @@ const KUBUS = ["top", "bottom", "front", "back", "left", "right", "home", "hint"
 const klassen = Object.keys(JSON.parse(lees("packages/desktop/src/i18n/locales/nl/werkruimte.json")).model?.klasse ?? {});
 for (const taal of ["nl", "en", "lt"]) {
   const blok = JSON.parse(lees(`packages/desktop/src/i18n/locales/${taal}/werkruimte.json`)).model ?? {};
-  meld(SLEUTELS.every((k) => typeof blok[k] === "string" && blok[k]) && Object.keys(blok).length === SLEUTELS.length + 4, `de teksten in ${taal}`, SLEUTELS.filter((k) => !blok[k]).join());
+  meld(SLEUTELS.every((k) => typeof blok[k] === "string" && blok[k]) && Object.keys(blok).length === SLEUTELS.length + 5, `de teksten in ${taal}`, SLEUTELS.filter((k) => !blok[k]).join());
   const az = blok.aanzicht ?? {};
   meld(AANZICHT_TEKSTEN.every((k) => typeof az[k] === "string" && az[k]) && Object.keys(az).length === AANZICHT_TEKSTEN.length + 2, `de teksten van de aanzichten in ${taal}`, AANZICHT_TEKSTEN.filter((k) => !az[k]).join());
   gelijk(`de soorten en de kijkrichtingen in ${taal}`, [Object.keys(az.soorten ?? {}), Object.keys(az.richtingen ?? {})], [["3d", "plattegrond", "aanzicht"], [...KIJKRICHTINGEN]]);
@@ -447,6 +447,35 @@ for (const taal of ["nl", "en", "lt"]) {
     meld(["aanzichtZonderNaam", "aanzichtGeenModel", "aanzichtOnbekend", "aanzichtMislukt"].every((k) => typeof afdruk[k] === "string"), `de meldingen van een aanzicht in de tekst in ${taal}`);
   }
   meld(lees("docs/rekentaal.md").includes("## Een view uit het 3D-model: `@aanzicht`") && lees("docs/projectmodel.md").includes("Op een plek in de tekst"), "@aanzicht staat in de documentatie");
+}
+
+// ── Eén scherm Model: de tabs Model en Bouwplaats, en één model voor beide ──
+{
+  const scherm = lees("packages/desktop/src/components/model/ModelScherm.tsx");
+  const app = lees("packages/desktop/src/App.tsx");
+  meld(app.includes('<ModelScherm deel={toontBouwmodel ? "bouwplaats" : "model"} />') && !/<ModelPanel \/>|<ModelPaneel \/>/.test(app),
+    "de werkruimte heeft één scherm Model, voor de modellen en voor de bouwplaats");
+  meld(scherm.includes("<ModelPaneel />") && scherm.includes("<ModelPanel />") && scherm.includes("selecteer(doel)") && scherm.includes("koppelIngeslotenModel()"),
+    "het scherm heeft de tabs Model en Bouwplaats, en koppelt een model dat alleen in het project staat");
+  for (const taal of ["nl", "en", "lt"]) {
+    const tab = JSON.parse(lees(`packages/desktop/src/i18n/locales/${taal}/werkruimte.json`)).model?.tab ?? {};
+    gelijk(`de teksten van de tabs in ${taal}`, Object.keys(tab).sort(), ["bouwplaats", "bouwplaatsUitleg", "model", "modelUitleg"]);
+  }
+  const samen = lees("packages/desktop/src/model/modelEnBouwplaats.ts");
+  meld(samen.includes("bijGelezen(") && samen.includes("zetNoodbron(") && samen.includes("nietVanzelf(bron.bytes.length)"),
+    "een gekoppeld IFC-model wordt het model van de bouwplaats (een groot model niet vanzelf), en de kopie in het project is de noodbron");
+  const lader = lees("packages/desktop/src/model/modelLader.ts");
+  meld(lader.includes("export function bijGelezen") && lader.includes("export async function bronBytes") && lader.includes("leesUitNoodbron(m)"),
+    "de lader meldt elk gelezen model, geeft de bytes van zijn bestand en leest de noodbron als het bestand weg is");
+  const bouwplaats = lees("packages/desktop/src/requirements/model/ModelPanel.tsx");
+  meld(!bouwplaats.includes('type="file"') && bouwplaats.includes("koppelVoorBouwplaats()") && bouwplaats.includes("gebruikVoorBouwplaats(id)"),
+    "de tab Bouwplaats leest geen eigen bestand in: het model komt uit de gekoppelde modellen");
+  // De twee panelen delen geen klassen meer: de opmaak van het ene raakt het andere niet.
+  const klassenVan = (pad) => new Set([...lees(pad).matchAll(/^\.([a-z0-9-]+)/gm)].map((m) => m[1]));
+  const a = klassenVan("packages/desktop/src/components/model/ModelPaneel.css");
+  const dubbel = [...klassenVan("packages/desktop/src/requirements/model/ModelPanel.css")].filter((k) => a.has(k));
+  gelijk("de panelen Model en Bouwplaats delen geen CSS-klassen", dubbel, []);
+  meld(lees("docs/projectmodel.md").includes("### Eén model, twee tabs"), "het ene scherm Model staat in de documentatie");
 }
 
 console.log(fouten ? `\n${fouten} fout(en)` : "\nAlles in orde");

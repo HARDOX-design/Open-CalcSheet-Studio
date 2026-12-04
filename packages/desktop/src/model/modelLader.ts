@@ -95,6 +95,42 @@ async function kiesBestand(): Promise<Bron | null> {
   });
 }
 
+// ── Eén model voor het hele project (model/modelEnBouwplaats.ts) ───────────────
+
+/** In de browser is er geen pad om opnieuw te lezen: de bytes van een gekozen bestand blijven hier. */
+const browserBron = new Map<string, Uint8Array>();
+
+type Luisteraar = (id: string, bron: Bron, soort: ModelSoort) => void;
+const luisteraars: Luisteraar[] = [];
+/** Meeluisteren met elk model dat gelezen is, met de bytes van zijn bestand. */
+export function bijGelezen(fn: Luisteraar): void {
+  luisteraars.push(fn);
+}
+
+let noodbron: ((m: ProjectModel) => Uint8Array | null) | null = null;
+/** Waar de bytes vandaan komen als het bestand van een model niet te lezen is (een kopie in het project). */
+export function zetNoodbron(fn: (m: ProjectModel) => Uint8Array | null): void {
+  noodbron = fn;
+}
+
+/** De bytes van het bestand van een model: van schijf, uit de browser of uit de noodbron. */
+export async function bronBytes(id: string): Promise<Uint8Array | null> {
+  const m = useProjectStore.getState().modellen.find((x) => x.id === id);
+  if (!m) return null;
+  if (isTauri()) {
+    const { readFile } = await import("@tauri-apps/plugin-fs");
+    for (const pad of kandidaten(m)) {
+      if ((await wijzigingstijd(pad)) === null) continue;
+      try {
+        return await readFile(pad);
+      } catch {
+        // De volgende plek proberen.
+      }
+    }
+  }
+  return browserBron.get(id) ?? noodbron?.(m) ?? null;
+}
+
 /** Wijzigingstijd per model bij de laatste lezing; alleen in de app. */
 const gelezenTijd = new Map<string, number>();
 
@@ -135,6 +171,14 @@ async function verwerk(id: string, bron: Bron, soort: ModelSoort): Promise<void>
       ...plek(bron.pad), soort, hash, gelezenOp: new Date().toISOString(), peilen: model.peilen, stramien: model.stramien,
     });
     zet(id, { stand: "klaar", model, hash });
+    if (!isTauri()) browserBron.set(id, bron.bytes);
+    for (const fn of luisteraars) {
+      try {
+        fn(id, bron, soort);
+      } catch (err) {
+        console.warn("Model: een luisteraar faalde:", err);
+      }
+    }
   } catch (err) {
     console.error("Model lezen mislukt:", err);
     zet(id, { stand: "fout", melding: (err as Error)?.message ?? String(err) });
@@ -191,7 +235,15 @@ async function leesVanSchijf(m: ProjectModel): Promise<void> {
     }
     return;
   }
-  zet(m.id, { stand: "geenBron" });
+  if (!(await leesUitNoodbron(m))) zet(m.id, { stand: "geenBron" });
+}
+
+/** Het bestand staat nergens meer: lees de kopie in het project, als die er is. */
+async function leesUitNoodbron(m: ProjectModel): Promise<boolean> {
+  const bytes = noodbron?.(m);
+  if (!bytes) return false;
+  await verwerk(m.id, { pad: m.pad, bytes }, m.soort);
+  return true;
 }
 
 /**
@@ -210,7 +262,7 @@ export async function laadModellen(controleer = false): Promise<void> {
     // Een lezing van een ander bestand (een ander project met hetzelfde id) telt niet.
     const geldig = nu?.stand === "klaar" && nu.hash === m.hash;
     if (!isTauri()) {
-      if (!geldig && nu?.stand !== "fout") zet(m.id, { stand: "geenBron" });
+      if (!geldig && nu?.stand !== "fout" && !(await leesUitNoodbron(m))) zet(m.id, { stand: "geenBron" });
       continue;
     }
     if (geldig && !controleer) continue;
