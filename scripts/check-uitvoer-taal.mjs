@@ -299,7 +299,7 @@ const LIGGER_GEVALLEN = [
     dwarskracht: {
       kop: /Beam shear connection/,
       gevallen: [
-        {}, { soort: "2" }, { n_1: "1" }, { e_2o: "30" }, { soort: "2", e_2o: "30" }, { b_p: "240", p_3: "180", n_1: "2" }, { vlak: "2", klasse: "109" }, { staal_b: "355", staal_p: "235", staal_o: "460" }, { V_Ed: "900" }, { soort: "2", V_Ed: "900" }, { soort: "2", n_1: "1" }, { h_b: "100" }, { t_o: "0" }, { p_3: "20" }, { d_0: "20" }, { V_Ed: "0" },
+        { staal_b: "355", a_w: "5" }, { d_0: "24" }, { soort: "2", z_e: "30" }, { soort: "2", e_1: "60" }, {}, { soort: "2" }, { n_1: "1" }, { e_2o: "30" }, { soort: "2", e_2o: "30" }, { b_p: "240", p_3: "180", n_1: "2" }, { vlak: "2", klasse: "109" }, { staal_b: "355", staal_p: "235", staal_o: "460" }, { V_Ed: "900" }, { soort: "2", V_Ed: "900" }, { soort: "2", n_1: "1" }, { h_b: "100" }, { t_o: "0" }, { p_3: "20" }, { d_0: "20" }, { V_Ed: "0" },
       ],
       nietOk: { V_Ed: "900" },
     },
@@ -308,21 +308,21 @@ const LIGGER_GEVALLEN = [
       // Zonder de verankering in het beton geeft het blad bij trek in de ankers geen eindoordeel.
       goed: { N_Rd_a: "200" },
       gevallen: [
-        { N_Rd_a: "200" }, {}, { M_Ed: "0" }, { M_Ed: "20", N_Ed: "900" }, { N_Ed: "-100", M_Ed: "5", N_Rd_a: "150" }, { t_p: "12", N_Ed: "100", M_Ed: "40", N_Rd_a: "150" }, { conc: "2", draad: "2", schuif: "2", N_Rd_a: "200" }, { staal_p: "0", klasse: "0", N_Rd_a: "200" }, { V_Ed: "0", N_Rd_a: "200" }, { M_Ed: "400", N_Rd_a: "200" }, { M_Ed: "400" }, { N_Ed: "-300", M_Ed: "0", V_Ed: "0", N_Rd_a: "200" }, { t_p: "0" }, { l_p: "150" }, { e_x: "5" }, { n_a: "1" }, { t_g: "100" }, { conc: "2", k_j0: "4" }, { V_Ed: "-5" }, { N_Ed: "0", M_Ed: "0", V_Ed: "0" },
+        { b_f: "420", N_Rd_a: "200" }, { N_Rd_a: "200" }, {}, { M_Ed: "0" }, { M_Ed: "20", N_Ed: "900" }, { N_Ed: "-100", M_Ed: "5", N_Rd_a: "150" }, { t_p: "12", N_Ed: "100", M_Ed: "40", N_Rd_a: "150" }, { conc: "2", draad: "2", schuif: "2", N_Rd_a: "200" }, { staal_p: "0", klasse: "0", N_Rd_a: "200" }, { V_Ed: "0", N_Rd_a: "200" }, { M_Ed: "400", N_Rd_a: "200" }, { M_Ed: "400" }, { N_Ed: "-300", M_Ed: "0", V_Ed: "0", N_Rd_a: "200" }, { t_p: "0" }, { l_p: "150" }, { e_x: "5" }, { n_a: "1" }, { t_g: "100" }, { conc: "2", k_j0: "4" }, { V_Ed: "-5" }, { N_Ed: "0", M_Ed: "0", V_Ed: "0" },
       ],
       nietOk: { M_Ed: "400",N_Rd_a: "200" },
     },
     kopplaat: {
       kop: /End plate beam-to-column joint/,
       gevallen: [
-        {}, { uitstek: "0" }, { uitstek: "0", n_onder: "1", M_Ed: "40" }, { n_onder: "1" }, { zijden: "0" }, { zijden: "2", M_Ed: "60" }, { staal_c: "0", staal_p: "0" }, { V_Ed: "0" }, { "σ_c": "200" }, { t_p: "35", t_fc: "35", t_wc: "20", staal_c: "355", staal_p: "355", staal_b: "355", h_c: "400", b_c: "300" }, { klasse: "109", bout: "24", d_0: "26", w_b: "120", b_p: "240" }, { M_Ed: "400" }, { w_b: "40" }, { x_2: "15" }, { x_1: "5" }, { p_23: "20" }, { d_0: "20" }, { t_p: "0" }, { n_s: "0" }, { h_b: "0" }, { M_Ed: "0" },
+        { h_b: "700" }, { V_Ed: "300" }, { d_0: "24" }, { b_p: "150" }, {}, { uitstek: "0" }, { uitstek: "0", n_onder: "1", M_Ed: "40" }, { n_onder: "1" }, { zijden: "0" }, { zijden: "2", M_Ed: "60" }, { staal_c: "0", staal_p: "0" }, { V_Ed: "0" }, { "σ_c": "200" }, { t_p: "35", t_fc: "35", t_wc: "20", staal_c: "355", staal_p: "355", staal_b: "355", h_c: "400", b_c: "300" }, { klasse: "109", bout: "24", d_0: "26", w_b: "120", b_p: "240" }, { M_Ed: "400" }, { w_b: "40" }, { x_2: "15" }, { x_1: "5" }, { p_23: "20" }, { d_0: "20" }, { t_p: "0" }, { n_s: "0" }, { h_b: "0" }, { M_Ed: "0" },
       ],
       nietOk: { M_Ed: "400" },
     },
     trekstaaf: {
       kop: /Bolted tension connection/,
       gevallen: [
-        {}, { staaf: "2" }, { staaf: "2", n_st: "2" }, { staaf: "2", n_1: "1" }, { staaf: "2", n_1: "2" }, { n_1: "1", n_2: "1" }, { n_1: "8" },
+        { staaf: "2", been: "2" }, { staaf: "2", been: "2", b_k: "30" }, { d_0: "24" }, { staaf: "2", A_st: "200" }, {}, { staaf: "2" }, { staaf: "2", n_st: "2" }, { staaf: "2", n_1: "1" }, { staaf: "2", n_1: "2" }, { n_1: "1", n_2: "1" }, { n_1: "8" },
         { staalsoort: "0" }, { vlak: "2", klasse: "109" }, { N_Ed: "900" }, { N_Ed: "0" }, { d_0: "20" }, { t_st: "0" },
       ],
       nietOk: { N_Ed: "900" },
@@ -330,7 +330,7 @@ const LIGGER_GEVALLEN = [
     hoeklassen: {
       kop: /Fillet welds/,
       gevallen: [
-        {}, { methode: "2" }, { staalsoort: "0" }, { n_las: "1" }, { eindkraters: "0" }, { overlap: "1", l_las: "900" }, { V_par: "80", V_dw: "40", M_Ed: "3" },
+        { n_las: "1", exc: "1" }, { N_Ed: "100", V_dw: "100" }, {}, { methode: "2" }, { staalsoort: "0" }, { n_las: "1" }, { eindkraters: "0" }, { overlap: "1", l_las: "900" }, { V_par: "80", V_dw: "40", M_Ed: "3" },
         { N_Ed: "900" }, { N_Ed: "900", methode: "2" }, { a: "0" }, { eindkraters: "0", l_las: "8" },
       ],
       nietOk: { N_Ed: "900" },

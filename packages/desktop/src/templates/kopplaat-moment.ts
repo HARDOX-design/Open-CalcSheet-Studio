@@ -225,13 +225,15 @@ h_2 = h_b - t_fb/2 - x_2
 h_3 = h_2 - p_23
 ok_ligger = bool(h_b > 0 mm)*bool(b_b > 0 mm)*bool(t_wb > 0 mm)*bool(t_fb > 0 mm)*bool(r_b ≥ 0 mm)*bool(h_b > 2*(t_fb + r_b))
 ok_kolom = bool(h_c > 0 mm)*bool(b_c > 0 mm)*bool(t_wc > 0 mm)*bool(t_fc > 0 mm)*bool(r_c ≥ 0 mm)*bool(h_c > 2*(t_fc + r_c))*bool(f_yc > 0 N/mm^2)*bool(f_uc ≥ f_yc)*bool(σ_c ≥ 0 N/mm^2)
-ok_plaat = bool(b_p > 0 mm)*bool(t_p > 0 mm)*bool(a_f > 0 mm)*bool(a_w > 0 mm)*bool(a_d > 0 mm)*bool(u_o ≥ 0 mm)*bool(f_yp > 0 N/mm^2)*bool(f_up ≥ f_yp)
+ok_plaat = bool(b_p ≥ b_b)*bool(t_p > 0 mm)*bool(a_f > 0 mm)*bool(a_w > 0 mm)*bool(a_d > 0 mm)*bool(u_o ≥ 0 mm)*bool(f_yp > 0 N/mm^2)*bool(f_up ≥ f_yp)
 ok_bout = bool(d_0 > d_b)*bool(e_c > d_0/2)*bool(e_p > d_0/2)*bool(m_c > 0 mm)*bool(m_p > 0 mm)*bool(m_2 > 0 mm)*bool(n_s ≥ 1)*bool(n_s ≡ round(n_s))
 ok_rijen = (1 - r1*(1 - bool(m_x > 0 mm)*bool(e_x > d_0/2)))*(1 - r3*(1 - bool(p_23 > d_0)))*bool(h_3 > h_b/2)
 ok_last = bool(M_Ed > 0 kN*m)*bool(V_Ed ≥ 0 kN)
+'Normale gaten: 2 mm speling tot en met M24, 3 mm daarboven.
+ok_gat = bool(d_0 - d_b ≤ if(bout ≥ 27; 3 mm; 2 mm))
 '6.2.6.1(1): de afschuifweerstand van het kolomlijf geldt tot d/t_w = 69ε.
 ok_slank = bool((h_c - 2*(t_fc + r_c))/t_wc ≤ 69*sqrt((235 N/mm^2)/f_yc))
-invoer_ok = ok_ligger*ok_kolom*ok_plaat*ok_bout*ok_rijen*ok_last*ok_slank
+invoer_ok = ok_ligger*ok_kolom*ok_plaat*ok_bout*ok_gat*ok_rijen*ok_last*ok_slank
 #show
 
 #if invoer_ok ≡ 1
@@ -430,7 +432,22 @@ invoer_ok = ok_ligger*ok_kolom*ok_plaat*ok_bout*ok_rijen*ok_last*ok_slank
     F_c,wc = ω_c*k_wc*ρ_c*b_eff,c*t_wc*f_yc/γ_M1 to kN', kolomlijf op druk, (6.9)'
     W_pl,b = b_b*t_fb*(h_b - t_fb) + t_wb*(h_b - 2*t_fb)^2/4 + (4 - π)*r_b^2*(h_b/2 - t_fb - 0.2234*r_b) to cm^3', ligger, uit de maten<span class="alleen-scherm"></span>'
     W_pl,b', ligger, uit de maten<span class="alleen-afdruk"></span>'
-    F_c,fb = W_pl,b*f_yb/(γ_M0*(h_b - t_fb)) to kN', liggerflens en lijf op druk, (6.21)<span class="alleen-scherm">: M<sub>c,Rd</sub>/(h − t<sub>fb</sub>), voor een doorsnede van klasse 1 of 2</span>'
+    #hide
+    'Het lijf van de ligger op afschuiving, zonder de afrondingen (veilige kant): boven de helft daarvan daalt M_c,Rd.
+    V_pl,b = (h_b - 2*t_fb)*t_wb*f_yb/(sqrt(3)*γ_M0) to kN
+    #show
+    #if V_Ed > 0.5*V_pl,b
+        V_pl,b', lijf van de ligger op afschuiving<span class="kolom-2"></span>'
+        ρ_b = min((2*V_Ed/V_pl,b - 1)^2; 1)', (6.29) van EN 1993-1-1<span class="kolom-2"></span>'
+        M_c,Rd = (W_pl,b - ρ_b*t_wb*(h_b - 2*t_fb)^2/4)*f_yb/γ_M0 to kN*m', ligger, verlaagd voor de dwarskracht, (6.30) van EN 1993-1-1'
+    #else
+        M_c,Rd = W_pl,b*f_yb/γ_M0 to kN*m', ligger, (6.13) van EN 1993-1-1<span class="alleen-scherm">, voor een doorsnede van klasse 1 of 2</span>'
+    #end if
+    #if h_b > 600 mm
+        F_c,fb = min(M_c,Rd/(h_b - t_fb); b_b*t_fb*f_yb/(0.8*γ_M0)) to kN', liggerflens en lijf op druk, (6.21)<span class="alleen-scherm">; bij een ligger hoger dan 600 mm draagt het lijf ten hoogste 20 % bij (6.2.6.7(1))</span>'
+    #else
+        F_c,fb = M_c,Rd/(h_b - t_fb) to kN', liggerflens en lijf op druk, (6.21)'
+    #end if
     #if zijden ≡ 0
         '<i>Gelijke en tegengestelde momenten: β = 0, het kolomlijf krijgt geen afschuiving uit de verbinding en ω = 1.</i><span class="alleen-scherm"></span>
         F_gl = min(F_c,wc; F_c,fb) to kN', grens voor de som van de rijen, 6.2.7.2(7)'
@@ -492,6 +509,12 @@ invoer_ok = ok_ligger*ok_kolom*ok_plaat*ok_bout*ok_rijen*ok_last*ok_slank
     n_t = r1*bool(F_t1,Rd > 0 kN) + bool(F_t2,Rd > 0 kN) + r3*bool(F_t3,Rd > 0 kN)
     n_v = n_s + r1 + 1 + r3 - n_t
     β_w = hlookup(staaltabel; staal_b; 1; 3)
+    'Bij een eigen staalsoort van de kopplaat de hoogste β_w van tabel 4.1 (veilige kant).
+    #if staal_p ≡ 0
+        β_wp = 1.0
+    #else
+        β_wp = hlookup(staaltabel; staal_p; 1; 3)
+    #end if
     #show
     F_v,Rd = α_v*f_ub*A_s/γ_M2 to kN', bout op afschuiving, tabel 3.4'
     k_1', tabel 3.4<span class="kolom-3"></span>'
@@ -509,14 +532,13 @@ invoer_ok = ok_ligger*ok_kolom*ok_plaat*ok_bout*ok_rijen*ok_last*ok_slank
         UC_V = 0
         #show
     #end if
-    f_u,b', ligger<span class="kolom-2"></span>'
-    β_w', tabel 4.1<span class="kolom-2"></span>'
+    f_uw = min(f_u,b/β_w; f_up/β_wp) to N/mm^2', f<sub>u</sub>/β<sub>w</sub> van het zwakste deel, ligger of kopplaat, 4.5.3.2(6)'
     l_w,f = 2*b_b - t_wb - 2*r_b', laslengte om de trekflens'
-    F_w,f = a_f*f_u,b/(sqrt(2)*β_w*γ_M2)*l_w,f to kN', lassen van de trekflens, dwars belast, 4.5.3.2'
+    F_w,f = a_f*f_uw/(sqrt(2)*γ_M2)*l_w,f to kN', lassen van de trekflens, dwars belast, 4.5.3.2'
     UC_lf = (F_t1,Rd + F_t2,Rd)/F_w,f', lassen trekflens tegen de kracht van rij 1 en 2'
-    a_min = β_w*γ_M2*f_yb*t_wb/(sqrt(2)*f_u,b*γ_M0)', las lijf volledig sterk<span class="alleen-scherm"> in de trekzone</span>'
+    a_min = γ_M2*f_yb*t_wb/(sqrt(2)*f_uw*γ_M0)', las lijf volledig sterk<span class="alleen-scherm"> in de trekzone</span>'
     l_w,w = h_b - 2*(t_fb + r_b)', laslengte van het lijf'
-    F_w,w = 2*a_w*l_w,w*f_u,b/(sqrt(3)*β_w*γ_M2) to kN', lassen van het lijf op afschuiving, 4.5.3.3'
+    F_w,w = 2*a_w*l_w,w*f_uw/(sqrt(3)*γ_M2) to kN', lassen van het lijf op afschuiving, 4.5.3.3'
     UC_lw = max(a_min/a_w; V_Ed/F_w,w)', las lijf'
     #hide
     UC_hoogst = max(UC_M; UC_V; UC_lf; UC_lw; max(1.2*d_0/e_p; 1.2*d_0/e_c; 2.4*d_0/w_b; if(r1 ≡ 1; 1.2*d_0/e_x; 0); if(r3 ≡ 1; 2.2*d_0/p_23; 0)))
@@ -555,7 +577,7 @@ invoer_ok = ok_ligger*ok_kolom*ok_plaat*ok_bout*ok_rijen*ok_last*ok_slank
         '<span style="color:#b91c1c">Ongeldig: de maten van de kolom moeten groter zijn dan 0 en samen een I-profiel vormen, met een treksterkte die niet kleiner is dan de vloeigrens.</span>
     #end if
     #if ok_plaat ≡ 0
-        '<span style="color:#b91c1c">Ongeldig: de kopplaat en de lassen moeten een maat hebben, met een treksterkte die niet kleiner is dan de vloeigrens.</span>
+        '<span style="color:#b91c1c">Ongeldig: de kopplaat is ten minste zo breed als de liggerflens, de dikte en de lassen moeten een maat hebben, en de treksterkte is niet kleiner dan de vloeigrens.</span>
     #end if
     #if ok_bout ≡ 0
         '<span style="color:#b91c1c">Ongeldig: het gat moet groter zijn dan de bout, en de bouten moeten naast het lijf en de afronding, onder de las van de flens en binnen kolomflens en kopplaat vallen.</span>
@@ -568,6 +590,9 @@ invoer_ok = ok_ligger*ok_kolom*ok_plaat*ok_bout*ok_rijen*ok_last*ok_slank
     #end if
     #if ok_slank ≡ 0
         '<span style="color:#b91c1c">Ongeldig: het kolomlijf is slanker dan d/t<sub>w</sub> = 69ε; daarvoor geldt 6.2.6.1 niet.</span>
+    #end if
+    #if ok_gat ≡ 0
+        '<span style="color:#b91c1c">Ongeldig: het gat is ruimer dan een normaal gat (2 mm tot en met M24, 3 mm daarboven). Te ruime gaten en sleufgaten vallen buiten dit blad.</span>
     #end if
     '<span class="oordeel" style="color:#b91c1c"><b>Eindoordeel: ongeldige invoer, niet getoetst</b></span>
 #end if
