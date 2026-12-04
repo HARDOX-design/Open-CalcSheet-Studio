@@ -31,6 +31,7 @@ const { voorgespannenHeipaalEn } = await import("../packages/desktop/src/templat
 const { vloerOpPalenEn } = await import("../packages/desktop/src/templates/vloer-op-palen.en.ts");
 const { liggerDwarskrachtEn } = await import("../packages/desktop/src/templates/ligger-dwarskracht.en.ts");
 const { kolomvoetplaatEn } = await import("../packages/desktop/src/templates/kolomvoetplaat.en.ts");
+const { kopplaatMomentEn } = await import("../packages/desktop/src/templates/kopplaat-moment.en.ts");
 const { hoeklassenEn } = await import("../packages/desktop/src/templates/hoeklassen.en.ts");
 const { trekstaafBoutenEn } = await import("../packages/desktop/src/templates/trekstaaf-bouten.en.ts");
 
@@ -56,6 +57,7 @@ const MODULES = [
   { naam: "vloer op palen", bron: readFileSync("packages/desktop/src/templates/vloer-op-palen.cpd", "utf8").replace(/\r\n/g, "\n"), v: vloerOpPalenEn },
   { naam: "dwarskracht", bron: blad("ligger-dwarskracht.ts", '"Liggeraansluiting op dwarskracht —'), v: liggerDwarskrachtEn },
   { naam: "voetplaat", bron: blad("kolomvoetplaat.ts", '"Kolomvoetplaat —'), v: kolomvoetplaatEn },
+  { naam: "kopplaat", bron: blad("kopplaat-moment.ts", '"Kopplaatverbinding ligger-kolom —'), v: kopplaatMomentEn },
   { naam: "trekstaaf", bron: blad("trekstaaf-bouten.ts", '"Geboute trekverbinding —'), v: trekstaafBoutenEn },
   { naam: "hoeklassen", bron: blad("hoeklassen.ts", '"Hoeklassen —'), v: hoeklassenEn },
 ];
@@ -309,6 +311,13 @@ const LIGGER_GEVALLEN = [
         { N_Rd_a: "200" }, {}, { M_Ed: "0" }, { M_Ed: "20", N_Ed: "900" }, { N_Ed: "-100", M_Ed: "5", N_Rd_a: "150" }, { t_p: "12", N_Ed: "100", M_Ed: "40", N_Rd_a: "150" }, { conc: "2", draad: "2", schuif: "2", N_Rd_a: "200" }, { staal_p: "0", klasse: "0", N_Rd_a: "200" }, { V_Ed: "0", N_Rd_a: "200" }, { M_Ed: "400", N_Rd_a: "200" }, { M_Ed: "400" }, { N_Ed: "-300", M_Ed: "0", V_Ed: "0", N_Rd_a: "200" }, { t_p: "0" }, { l_p: "150" }, { e_x: "5" }, { n_a: "1" }, { t_g: "100" }, { conc: "2", k_j0: "4" }, { V_Ed: "-5" }, { N_Ed: "0", M_Ed: "0", V_Ed: "0" },
       ],
       nietOk: { M_Ed: "400",N_Rd_a: "200" },
+    },
+    kopplaat: {
+      kop: /End plate beam-to-column joint/,
+      gevallen: [
+        {}, { uitstek: "0" }, { uitstek: "0", n_onder: "1", M_Ed: "40" }, { n_onder: "1" }, { zijden: "0" }, { zijden: "2", M_Ed: "60" }, { staal_c: "0", staal_p: "0" }, { V_Ed: "0" }, { "σ_c": "200" }, { t_p: "35", t_fc: "35", t_wc: "20", staal_c: "355", staal_p: "355", staal_b: "355", h_c: "400", b_c: "300" }, { klasse: "109", bout: "24", d_0: "26", w_b: "120", b_p: "240" }, { M_Ed: "400" }, { w_b: "40" }, { x_2: "15" }, { x_1: "5" }, { p_23: "20" }, { d_0: "20" }, { t_p: "0" }, { n_s: "0" }, { h_b: "0" }, { M_Ed: "0" },
+      ],
+      nietOk: { M_Ed: "400" },
     },
     trekstaaf: {
       kop: /Bolted tension connection/,

@@ -125,6 +125,7 @@
       "doorsnede-spanningen": "Section stresses",
       "ligger-dwarskracht": "Beam shear connection (end plate or angle cleats)",
       "kolomvoetplaat": "Column base plate (with anchor bolts)",
+      "kopplaat-moment": "End plate beam-to-column joint (moment connection)",
       "trekstaaf-bouten": "Bolted tension connection (member to gusset plate)",
       "hoeklassen": "Fillet welds (welded connection)",
       "rekentaal-demo": "Open CalcSheet Studio demo",

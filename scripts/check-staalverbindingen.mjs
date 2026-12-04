@@ -1,7 +1,7 @@
 /**
  * Controlescript voor de modules voor staalverbindingen volgens NEN-EN 1993-1-8
- * (templates/hoeklassen.ts, templates/trekstaaf-bouten.ts, templates/ligger-dwarskracht.ts en
- * templates/kolomvoetplaat.ts).
+ * (templates/hoeklassen.ts, templates/trekstaaf-bouten.ts, templates/ligger-dwarskracht.ts,
+ * templates/kolomvoetplaat.ts en templates/kopplaat-moment.ts).
  * Het toepassingsgebied en de vergelijking staan in docs/staalverbindingen.md.
  *
  *   1. Gepubliceerde rekenvoorbeelden. Elk voorbeeld gaat met de invoer uit de publicatie
@@ -60,7 +60,7 @@ const pct = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1).replac
 // Bronnen (publicaties, vrij te lezen):
 //   [JRC]   Eurocodes: Background & Applications. Design of Steel Buildings. Worked Examples.
 //           M. Veljkovic e.a., JRC Science and Policy Report EUR 27346 EN, 2015. Hoofdstuk 2
-//           (F. Wald).
+//           (F. Wald) en hoofdstuk 3 (J.-P. Jaspart en K. Weynand).
 //   [SBE-M4] Steel Buildings in Europe, Multi-Storey Steel Buildings, Part 4: Detailed Design,
 //           CTICM en SCI, 2010. Bijlage A.6.
 //   [SBE-S5] Steel Buildings in Europe, Single-Storey Steel Buildings, Part 5: Detailed Design
@@ -70,7 +70,7 @@ const pct = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1).replac
 //   [P364]  M.E. Brettle, Steel Building Design: Worked Examples – Open Sections, SCI
 //           Publication P364, 2009. Voorbeeld 17 en 18.
 //   [P398]  Joints in Steel Construction: Moment-Resisting Joints to Eurocode 3, SCI en BCSA,
-//           Publication P398, 2013. Voorbeeld E.1.
+//           Publication P398, 2013. Voorbeeld C.1 en E.1; bijlage G voor de factor α.
 //   [SSSS]  J.Y.R. Liew, Design Guide for Buildable Steel Connections, Singapore Structural
 //           Steel Society, 2019. Voorbeeld 1.
 //
@@ -309,7 +309,131 @@ const VOORBEELDEN = [
         uitleg: "de bron gebruikt voor vier ankers in een rij eigen patronen (l_eff = 0,5·b_p = 300 mm) en rondt m_x af op 60 mm; het blad rekent de patronen van tabel 6.6 voor de twee buitenste ankers (l_eff = 238 mm, m_x = 58,2 mm). Aan de veilige kant, en niet maatgevend: de ankers bepalen het trekpunt" },
     ],
   },
+  {
+    groep: "kopplaat",
+    bestand: "kopplaat-moment.ts",
+    titel: "M1 — uitstekende kopplaat aan een onverstijfde kolom, enkelzijdig",
+    bron: "[JRC] par. 3.3, p. 156–176",
+    gegevens: "ligger h = 500, b = 200, t_w = 10,2, t_f = 16, r = 21 mm aan kolom h = 330, b = 300, t_w = 9,5, t_f = 16,5, r = 27 mm, alles S235; kopplaat 240 × 15, lassen a = 8 mm (flenzen) en 5 mm (lijf), 15 mm uitstek onder de ligger; bouten M24 10.9, w = 120 mm; rij 1 op 35 mm boven de flens en 50 mm van de bovenrand, rij 2 op 50 mm onder de bovenkant van de flens, rij 3 80 mm lager, één rij bij de drukflens",
+    invoer: { h_b: "500", b_b: "200", t_wb: "10.2", t_fb: "16", r_b: "21", staal_b: "235", h_c: "330", b_c: "300", t_wc: "9.5", t_fc: "16.5", r_c: "27", staal_c: "235", b_p: "240", t_p: "15", a_f: "8", a_w: "5", a_d: "8", u_o: "15", staal_p: "235", bout: "24", klasse: "109", d_0: "26", w_b: "120", x_1: "35", e_x: "50", x_2: "50", p_23: "80", M_Ed: "200", V_Ed: "100" },
+    tabel: true,
+    rijen: [
+      { naam: "m kolomflens", lees: (u) => u.m_c, ref: 33.65, eenheid: "mm" },
+      { naam: "m kopplaat", lees: (u) => u.m_p, ref: 49.24, eenheid: "mm" },
+      { naam: "m_x rij 1", lees: (u) => u.m_x, ref: 25.95, eenheid: "mm" },
+      { naam: "m_2 rij 2", lees: (u) => u.m_2, ref: 24.95, eenheid: "mm" },
+      // Hand: met α = 7,010 is λ_1,lim = 1,25/4,260 = 0,2934, λ_2,lim = 7,010·0,2934/2 = 1,0284, de exponent
+      // 0,185·7,010^1,785 = 5,985 en λ_1 = 0,2934 + 0,7066·((1,0284 − 0,2284)/1,0284)^5,985 = 0,4508: de λ_1 van het voorbeeld.
+      { naam: "α (figuur 6.11)", lees: (u) => u.α, ref: 7.21, eigen: 7.010, eenheid: "",
+        uitleg: "de bron leest α af uit de figuur; het blad lost α op uit de formules die de figuur benaderen ([P398] bijlage G): bij λ_1 = 0,451 en λ_2 = 0,228 is dat 7,01" },
+      { naam: "kolomflens, l_eff cirkelvormig", lees: (u) => u.l_c_cp, ref: 211.43, eenheid: "mm" },
+      { naam: "kolomflens, l_eff overig", lees: (u) => u.l_c_nc, ref: 247.1, eenheid: "mm" },
+      { naam: "kopplaat rij 1, l_eff", lees: (u) => u.l_p1_nc, ref: 120, eenheid: "mm" },
+      { naam: "kopplaat rij 2, l_eff cirkelvormig", lees: (u) => u.l_p2_cp, ref: 309.40, eenheid: "mm" },
+      // Hand: α·m = 7,010·49,24 = 345,2 mm.
+      { naam: "kopplaat rij 2, l_eff overig (α·m)", lees: (u) => u.l_p2_nc, ref: 355.02, eigen: 345.2, eenheid: "mm",
+        uitleg: "volgt uit α: 7,01·49,24 = 345,2 mm" },
+      { naam: "kopplaat rij 3, l_eff overig", lees: (u) => u.l_p3_nc, ref: 271.96, eenheid: "mm" },
+      { naam: "F_t,Rd per bout", lees: (u) => u.F_t_Rd, ref: 254.16, eenheid: "kN" },
+      // Hand: vorm 2 van de kolomflens = (2·3952,29 + 42,06·2·254,16)/(33,65 + 42,06) = 386,8 kN, kleiner dan vorm 1 = 401,99 kN.
+      { naam: "rij apart: kolomflens", lees: (u, t) => t.r1[0], ref: 401.99, eigen: 386.8, eenheid: "kN",
+        uitleg: "de bron rekent vorm 2 uit op 386,80 kN maar neemt bij het samenstellen vorm 1 (401,99 kN); het blad neemt de kleinste. Niet maatgevend" },
+      { naam: "rij apart: kolomlijf op trek", lees: (u, t) => t.r1[1], ref: 474.0, eenheid: "kN" },
+      { naam: "rij 1: kopplaat", lees: (u, t) => t.r1[2], ref: 244.51, eenheid: "kN" },
+      { naam: "rij 2: kopplaat", lees: (u, t) => t.r2[2], ref: 332.24, eenheid: "kN" },
+      { naam: "rij 2: liggerlijf op trek", lees: (u, t) => t.r2[3], ref: 741.63, eenheid: "kN" },
+      { naam: "rij 3: kopplaat", lees: (u, t) => t.r3[2], ref: 292.04, eenheid: "kN" },
+      { naam: "rij 3: liggerlijf op trek", lees: (u, t) => t.r3[3], ref: 651.89, eenheid: "kN" },
+      { naam: "groep 1+2: kolomflens", lees: (u, t) => t.g12[0], ref: 631.42, eenheid: "kN" },
+      { naam: "groep 1+2: kolomlijf op trek", lees: (u, t) => t.g12[1], ref: 579.04, eenheid: "kN" },
+      { naam: "groep 2+3: kolomflens", lees: (u, t) => t.g23[0], ref: 621.92, eenheid: "kN" },
+      { naam: "groep 2+3: kolomlijf op trek", lees: (u, t) => t.g23[1], ref: 573.25, eenheid: "kN" },
+      // Hand: Σl_eff = 80 + 345,2 = 425,2 mm; vorm 1 = 4·0,25·425,2·15²·235/49,24 = 456,6 kN.
+      { naam: "groep 2+3: kopplaat", lees: (u, t) => t.g23[2], ref: 467.13, eigen: 456.6, eenheid: "kN",
+        uitleg: "volgt uit α: Σl_eff = 80 + 345,2 = 425,2 mm in plaats van 435,0 mm. Niet maatgevend" },
+      // Hand: 425,2·10,2·235 = 1019,2 kN.
+      { naam: "groep 2+3: liggerlijf op trek", lees: (u, t) => t.g23[3], ref: 1042.74, eigen: 1019.2, eenheid: "kN",
+        uitleg: "volgt uit α: 425,2·10,2·235 = 1019 kN. Niet maatgevend" },
+      { naam: "groep 1+2+3: kolomflens", lees: (u, t) => t.g13[0], ref: 783.53, eenheid: "kN" },
+      { naam: "groep 1+2+3: kolomlijf op trek", lees: (u, t) => t.g13[1], ref: 653.21, eenheid: "kN" },
+      { naam: "rij 3 na de groepen", lees: (u, t) => t.r3[4], ref: 76.46, eenheid: "kN" },
+      { naam: "kolomlijf op afschuiving V_wp,Rd", lees: (u) => u.V_wp_Rd, ref: 548.88, eenheid: "kN" },
+      { naam: "kolomlijf op druk, b_eff", lees: (u) => u.b_eff_c, ref: 274.81, eenheid: "mm" },
+      { naam: "ω", lees: (u) => u.ω_c, ref: 0.834, eenheid: "" },
+      { naam: "ρ", lees: (u) => u.ρ_c, ref: 0.901, eenheid: "" },
+      { naam: "kolomlijf op druk F_c,wc,Rd", lees: (u) => u.F_c_wc, ref: 460.9, eenheid: "kN" },
+      { naam: "liggerflens op druk F_c,fb,Rd", lees: (u) => u.F_c_fb, ref: 1065.3, eenheid: "kN" },
+      { naam: "F_t1,Rd", lees: (u) => u.F_t1_Rd, ref: 244.51, eenheid: "kN" },
+      { naam: "F_t2,Rd", lees: (u) => u.F_t2_Rd, ref: 216.39, eenheid: "kN" },
+      { naam: "h_1", lees: (u) => u.h_1, ref: 527, eenheid: "mm" },
+      { naam: "h_2", lees: (u) => u.h_2, ref: 442, eenheid: "mm" },
+      { naam: "M_j,Rd", lees: (u) => u.M_j_Rd, ref: 224.5, eenheid: "kNm" },
+      { naam: "F_v,Rd per bout", lees: (u) => u.F_v_Rd, ref: 141.2, eenheid: "kN" },
+      { naam: "dwarskrachtweerstand", lees: (u) => u.V_Rd, ref: 726.2, eenheid: "kN" },
+    ],
+  },
+  {
+    groep: "kopplaat",
+    bestand: "kopplaat-moment.ts",
+    titel: "M2 — uitstekende kopplaat aan een onverstijfde kolom, tweezijdig",
+    bron: "[P398] bijlage C, voorbeeld C.1, p. 83–105",
+    gegevens: "ligger h = 533,1, b = 209,3, t_w = 10,1, t_f = 15,6, r = 12,7 mm in S275 aan kolom h = 266,7, b = 258,8, t_w = 12,8, t_f = 20,5, r = 12,7 mm; kolom en kopplaat met f_y = 265 en f_u = 410 N/mm² (eigen waarden); kopplaat 250 × 25, lassen a = 8,5 mm (trekflens) en 5,66 mm (lijf en drukflens); bouten M24 8.8, w = 100 mm; rij 1 op 40 mm boven de flens en 50 mm van de bovenrand, rij 2 op 60 mm onder de bovenkant van de flens, rij 3 90 mm lager; gelijke en tegengestelde momenten (β = 0)",
+    invoer: { h_b: "533.1", b_b: "209.3", t_wb: "10.1", t_fb: "15.6", r_b: "12.7", staal_b: "275", h_c: "266.7", b_c: "258.8", t_wc: "12.8", t_fc: "20.5", r_c: "12.7", staal_c: "0", f_yc: "265", f_uc: "410", zijden: "0", b_p: "250", t_p: "25", a_f: "8.5", a_w: "5.66", a_d: "5.66", u_o: "46.9", staal_p: "0", f_yp: "265", f_up: "410", bout: "24", klasse: "88", d_0: "26", w_b: "100", x_1: "40", e_x: "50", x_2: "60", p_23: "90", M_Ed: "400", V_Ed: "200" },
+    tabel: true,
+    rijen: [
+      { naam: "m kolomflens", lees: (u) => u.m_c, ref: 33.4, eenheid: "mm" },
+      { naam: "m kopplaat", lees: (u) => u.m_p, ref: 38.6, eenheid: "mm" },
+      { naam: "m_x rij 1", lees: (u) => u.m_x, ref: 30.4, eenheid: "mm" },
+      { naam: "m_2 rij 2", lees: (u) => u.m_2, ref: 34.8, eenheid: "mm" },
+      // Hand: met α = 7,344 is λ_1,lim = 1,25/4,594 = 0,2721, λ_2,lim = 7,344·0,2721/2 = 0,9991, de exponent
+      // 0,185·7,344^1,785 = 6,503 en λ_1 = 0,2721 + 0,7279·((0,9991 − 0,3063)/0,9991)^6,503 = 0,3395: de λ_1 van het voorbeeld.
+      { naam: "α (figuur 6.11)", lees: (u) => u.α, ref: 7.5, eigen: 7.344, eenheid: "",
+        uitleg: "de bron leest α af door interpolatie in de figuur; de formules uit bijlage G van dezelfde publicatie geven bij λ_1 = 0,339 en λ_2 = 0,306 een α van 7,34" },
+      { naam: "kolomflens, l_eff cirkelvormig", lees: (u) => u.l_c_cp, ref: 210, eenheid: "mm" },
+      { naam: "kolomflens, l_eff overig", lees: (u) => u.l_c_nc, ref: 233, eenheid: "mm" },
+      { naam: "kopplaat rij 1, l_eff", lees: (u) => u.l_p1_nc, ref: 125, eenheid: "mm" },
+      { naam: "kopplaat rij 2, l_eff cirkelvormig", lees: (u) => u.l_p2_cp, ref: 243, eenheid: "mm" },
+      // Hand: α·m = 7,344·38,55 = 283,1 mm.
+      { naam: "kopplaat rij 2, l_eff overig (α·m)", lees: (u) => u.l_p2_nc, ref: 290, eigen: 283.1, eenheid: "mm",
+        uitleg: "volgt uit α: 7,34·38,55 = 283,1 mm. Niet maatgevend: de bouten bepalen rij 2" },
+      { naam: "kopplaat rij 3, l_eff overig", lees: (u) => u.l_p3_nc, ref: 248, eenheid: "mm" },
+      { naam: "rij apart: kolomflens", lees: (u, t) => t.r1[0], ref: 398, eenheid: "kN" },
+      { naam: "rij apart: kolomlijf op trek", lees: (u, t) => t.r1[1], ref: 790, eenheid: "kN" },
+      { naam: "rij 1: kopplaat", lees: (u, t) => t.r1[2], ref: 377, eenheid: "kN" },
+      { naam: "rij 2: kopplaat", lees: (u, t) => t.r2[2], ref: 406, eenheid: "kN" },
+      { naam: "rij 2: liggerlijf op trek", lees: (u, t) => t.r2[3], ref: 675, eenheid: "kN" },
+      { naam: "groep 1+2: kolomflens", lees: (u, t) => t.g12[0], ref: 697, eenheid: "kN" },
+      { naam: "groep 1+2: kolomlijf op trek", lees: (u, t) => t.g12[1], ref: 1126, eenheid: "kN" },
+      { naam: "groep 2+3: kolomflens", lees: (u, t) => t.g23[0], ref: 691, eenheid: "kN" },
+      { naam: "groep 2+3: kolomlijf op trek", lees: (u, t) => t.g23[1], ref: 1096, eenheid: "kN" },
+      { naam: "groep 2+3: kopplaat", lees: (u, t) => t.g23[2], ref: 812, eenheid: "kN" },
+      { naam: "groep 2+3: liggerlijf op trek", lees: (u, t) => t.g23[3], ref: 1052, eenheid: "kN" },
+      { naam: "groep 1+2+3: kolomflens", lees: (u, t) => t.g13[0], ref: 988, eenheid: "kN" },
+      { naam: "groep 1+2+3: kolomlijf op trek", lees: (u, t) => t.g13[1], ref: 1431, eenheid: "kN" },
+      { naam: "rij 1 na de groepen", lees: (u, t) => t.r1[4], ref: 377, eenheid: "kN" },
+      { naam: "rij 2 na de groepen", lees: (u, t) => t.r2[4], ref: 320, eenheid: "kN" },
+      { naam: "rij 3 na de groepen", lees: (u, t) => t.r3[4], ref: 291, eenheid: "kN" },
+      { naam: "kolomlijf op druk, b_eff", lees: (u) => u.b_eff_c, ref: 248, eenheid: "mm" },
+      { naam: "kolomlijf op druk F_c,wc,Rd", lees: (u) => u.F_c_wc, ref: 841, eenheid: "kN" },
+      { naam: "liggerflens op druk F_c,fb,Rd", lees: (u) => u.F_c_fb, ref: 1254, eenheid: "kN" },
+      { naam: "F_t3,Rd na de begrenzing door de druk", lees: (u) => u.F_t3_Rd, ref: 144, eenheid: "kN" },
+      { naam: "h_1", lees: (u) => u.h_1, ref: 565, eenheid: "mm" },
+      { naam: "h_2", lees: (u) => u.h_2, ref: 465, eenheid: "mm" },
+      { naam: "h_3", lees: (u) => u.h_3, ref: 375, eenheid: "mm" },
+      { naam: "M_j,Rd", lees: (u) => u.M_j_Rd, ref: 416, eenheid: "kNm" },
+      { naam: "dwarskrachtweerstand", lees: (u) => u.V_Rd, ref: 500, eenheid: "kN" },
+    ],
+  },
 ];
+
+/** De tabel met de weerstanden per rij en per groep uit de uitvoer van de kopplaatverbinding, in kN. */
+function kopTabel(tekst) {
+  const rij = (kop) => {
+    const m = tekst.match(new RegExp(`${kop} ((?:[\\d—]+ ?){4,5})`));
+    return m ? m[1].trim().split(" ").map((x) => (x === "—" ? NaN : Number(x))) : [];
+  };
+  return { r1: rij("Rij 1"), r2: rij("Rij 2"), r3: rij("Rij 3"), g12: rij("Groep rij 1 en 2"), g23: rij("Groep rij 2 en 3"), g13: rij("Groep rij 1, 2 en 3") };
+}
 
 /** V3 met een andere belasting: dezelfde voetplaat, alleen N_Ed of M_Ed anders. */
 function voetplaatV3(anders) {
@@ -317,7 +441,7 @@ function voetplaatV3(anders) {
   return doorreken(v.bestand, { ...v.invoer, ...anders }).uit;
 }
 
-const GROEPEN = { hoeklassen: "Hoeklassen", trekstaaf: "Geboute trekverbinding", dwarskracht: "Liggeraansluiting op dwarskracht", voetplaat: "Kolomvoetplaat" };
+const GROEPEN = { hoeklassen: "Hoeklassen", trekstaaf: "Geboute trekverbinding", dwarskracht: "Liggeraansluiting op dwarskracht", voetplaat: "Kolomvoetplaat", kopplaat: "Kopplaatverbinding ligger-kolom" };
 
 console.log("\n1. Gepubliceerde rekenvoorbeelden");
 const tabellen = {};
@@ -326,7 +450,7 @@ for (const v of VOORBEELDEN) {
   const r = doorreken(v.bestand, v.invoer);
   const regels = [`**${v.titel}.** ${v.bron}. ${v.gegevens}.`, "", "| Grootheid | Referentie | Blad | Afwijking | Opmerking |", "|---|---|---|---|---|"];
   for (const rij of v.rijen) {
-    const ons = rij.lees(r.uit);
+    const ons = rij.lees(r.uit, v.tabel ? kopTabel(r.tekst) : undefined);
     const eenheid = rij.eenheid ? ` ${rij.eenheid}` : "";
     const afw = ons === undefined ? NaN : (ons - rij.ref) / rij.ref;
     if (rij.eigen === undefined) {
@@ -534,6 +658,100 @@ function handVoet(i) {
   return { UC_C, UC_T, UC_V, UC_VT, F_T_Rd: F_T / 1e3, F_C_Rd: F_C / 1e3, N_j_Rd: N_j / 1e3, UC_hoogst: Math.max(UC_C, UC_T, UC_V, UC_VT), trek: F_TEd > 0 };
 }
 
+/** Kopplaatverbinding ligger-kolom: de componentenmethode voor een willekeurig aantal rijen. N en mm. */
+function handKop(i) {
+  const STAAL = { 235: [360, 0.8], 275: [430, 0.85], 355: [490, 0.9], 460: [540, 1.0] };
+  const f_yb = i.sb, [f_ul, β_w] = STAAL[i.sb];
+  const [f_yc, f_uc] = i.kolom ?? [i.sc, STAAL[i.sc][0]];
+  const [f_yp, f_up] = i.plaat ?? [i.sp, STAAL[i.sp][0]];
+  const A_s = { 16: 157, 20: 245, 24: 353, 27: 459, 30: 561 }[i.d], f_ub = i.klasse === 109 ? 1000 : 800;
+  // Bout op trek, begrensd door het doorponsen van de dunste plaat onder kop of moer.
+  const d_m = { 16: 25.9, 20: 32.3, 24: 38.8, 27: 44.2, 30: 49.6 }[i.d];
+  const F_t = Math.min(0.9 * f_ub * A_s, 0.6 * Math.PI * d_m * Math.min(i.tp * f_up, i.tfc * f_uc)) / 1.25;
+  const e_c = (i.bc - i.w) / 2, e_p = (i.bp - i.w) / 2;
+  const m_c = (i.w - i.twc) / 2 - 0.8 * i.rc, m_p = (i.w - i.twb) / 2 - 0.8 * i.aw * Math.SQRT2;
+  const n_c = Math.min(e_c, e_p, 1.25 * m_c), n_p = Math.min(e_p, e_c, 1.25 * m_p);
+  const m_x = i.x1 - 0.8 * i.af * Math.SQRT2, n_x = Math.min(i.ex, 1.25 * m_x), m_2 = i.x2 - i.tfb - 0.8 * i.af * Math.SQRT2;
+  // α: de kromme voor een vaste α daalt met α; eerst grof aflopen, dan het interval verfijnen.
+  const λ1 = m_p / (m_p + e_p), λ2 = m_2 / (m_p + e_p);
+  const kromme = (α) => { const l1 = 1.25 / (α - 2.75), l2 = α * l1 / 2; return λ2 >= l2 ? l1 : l1 + (1 - l1) * ((l2 - λ2) / l2) ** (0.185 * α ** 1.785); };
+  let onder = 4.45, boven = 8;
+  for (let a = 4.45; a < 8; a += 0.01) if (kromme(a) > λ1) onder = a; else { boven = a; break; }
+  for (let k = 0; k < 60; k++) { const mid = (onder + boven) / 2; if (kromme(mid) > λ1) onder = mid; else boven = mid; }
+  const α = (onder + boven) / 2;
+  // Het T-stuk van tabel 6.2 voor nb bouten.
+  const Mpl = (l, t, fy) => 0.25 * l * t * t * fy;
+  const vorm1 = (l, t, fy, m) => 4 * Mpl(l, t, fy) / m;
+  const vorm2 = (l, t, fy, m, n, nb) => (2 * Mpl(l, t, fy) + n * nb * F_t) / (m + n);
+  const tstuk = (l1, l2, t, fy, m, n, nb) => Math.min(vorm1(l1, t, fy, m), vorm2(l2, t, fy, m, n, nb), nb * F_t);
+  const A_c = 2 * i.bc * i.tfc + (i.hc - 2 * i.tfc) * i.twc + (4 - Math.PI) * i.rc ** 2;
+  const A_vc = A_c - 2 * i.bc * i.tfc + (i.twc + 2 * i.rc) * i.tfc;
+  const ω = (b) => (i.β === 0 ? 1 : 1 / Math.sqrt(1 + (i.β === 1 ? 1.3 : 5.2) * (b * i.twc / A_vc) ** 2));
+  // De rijen op trek, van boven naar beneden, met hun afstand tot het hart van de drukflens.
+  const rijen = [];
+  if (i.uitstek) rijen.push({ h: i.hb - i.tfb / 2 + i.x1, soort: "boven" });
+  rijen.push({ h: i.hb - i.tfb / 2 - i.x2, soort: "eerste" });
+  if (i.tweeOnder) rijen.push({ h: i.hb - i.tfb / 2 - i.x2 - i.p23, soort: "onder" });
+  // Kolomzijde: flens op buiging en lijf op trek, voor een groep die 'span' hoog is (0 = een rij apart).
+  const kolom = (span, aantal) => {
+    const cp = 2 * Math.PI * m_c + 2 * span, nc = 4 * m_c + 1.25 * e_c + span, l1 = Math.min(cp, nc);
+    const b = vorm2(nc, i.tfc, f_yc, m_c, n_c, 2 * aantal) <= vorm1(l1, i.tfc, f_yc, m_c) ? nc : l1;
+    return Math.min(tstuk(l1, nc, i.tfc, f_yc, m_c, n_c, 2 * aantal), ω(b) * b * i.twc * f_yc);
+  };
+  // Kopplaatzijde: een rij apart, en de groep van de rijen onder de flens.
+  const plaat = (rij) => {
+    if (rij.soort === "boven") {
+      const cp = Math.min(2 * Math.PI * m_x, Math.PI * m_x + i.w, Math.PI * m_x + 2 * e_p);
+      const nc = Math.min(4 * m_x + 1.25 * i.ex, e_p + 2 * m_x + 0.625 * i.ex, 0.5 * i.bp, 0.5 * i.w + 2 * m_x + 0.625 * i.ex);
+      return tstuk(Math.min(cp, nc), nc, i.tp, f_yp, m_x, n_x, 2);
+    }
+    const cp = 2 * Math.PI * m_p, nc = rij.soort === "eerste" ? α * m_p : 4 * m_p + 1.25 * e_p, l1 = Math.min(cp, nc);
+    return Math.min(tstuk(l1, nc, i.tp, f_yp, m_p, n_p, 2), l1 * i.twb * f_yb);
+  };
+  const plaatGroep = (span) => {
+    const cp = 2 * Math.PI * m_p + 2 * span, nc = span + α * m_p, l1 = Math.min(cp, nc);
+    return Math.min(tstuk(l1, nc, i.tp, f_yp, m_p, n_p, 4), l1 * i.twb * f_yb);
+  };
+  // 6.2.7.2(6) tot (8): elke rij ten hoogste zijn eigen weerstand en wat elke groep overlaat.
+  const F = [];
+  rijen.forEach((rij, r) => {
+    let f = Math.min(kolom(0, 1), plaat(rij));
+    for (let b = 0; b < r; b++) {
+      const eerder = F.slice(b, r).reduce((x, y) => x + y, 0);
+      f = Math.min(f, kolom(rijen[b].h - rij.h, r - b + 1) - eerder);
+      if (rijen[b].soort !== "boven") f = Math.min(f, plaatGroep(rijen[b].h - rij.h) - eerder);
+    }
+    F.push(Math.max(f, 0));
+  });
+  // Druk en afschuiving begrenzen de som, van onder af.
+  const s_p = i.tp + Math.min(i.tp, Math.max(i.uo - i.ad * Math.SQRT2, 0));
+  const b_c = i.tfb + 2 * Math.SQRT2 * i.ad + 5 * (i.tfc + i.rc) + s_p;
+  const λp = 0.932 * Math.sqrt(b_c * (i.hc - 2 * (i.tfc + i.rc)) * f_yc / (210000 * i.twc ** 2));
+  const k_wc = (i.σc ?? 0) <= 0.7 * f_yc ? 1 : Math.max(1.7 - i.σc / f_yc, 0);
+  const F_cwc = ω(b_c) * k_wc * (λp <= 0.72 ? 1 : (λp - 0.2) / λp ** 2) * b_c * i.twc * f_yc;
+  const W = i.bb * i.tfb * (i.hb - i.tfb) + i.twb * (i.hb - 2 * i.tfb) ** 2 / 4 + (4 - Math.PI) * i.rb ** 2 * (i.hb / 2 - i.tfb - 0.2234 * i.rb);
+  let rest = Math.min(i.β === 0 ? Infinity : 0.9 * f_yc * A_vc / Math.sqrt(3) / i.β, F_cwc, W * f_yb / (i.hb - i.tfb));
+  const T = F.map((f) => { const t = Math.max(Math.min(f, rest), 0); rest -= t; return t; });
+  // 6.2.7.2(9).
+  for (let x = 0; x < T.length; x++) if (T[x] > 1.9 * F_t) for (let r = x + 1; r < T.length; r++) T[r] = Math.min(T[r], T[x] * rijen[r].h / rijen[x].h);
+  const M = T.reduce((som, t, r) => som + t * rijen[r].h, 0);
+  // Dwarskracht: rijen zonder trek volledig, bouten op trek voor 0,4/1,4.
+  const n_t = T.filter((t) => t > 0).length, n_v = i.ns + T.length - n_t;
+  const k1 = Math.min(2.8 * Math.min(e_p, e_c) / i.d0 - 1.7, 1.4 * i.w / i.d0 - 1.7, 2.5);
+  const α_d = i.tweeOnder ? Math.min(i.p23 / (3 * i.d0) - 0.25, 1) : 1;
+  const stuik = (fu, t) => k1 * Math.min(α_d, f_ub / fu, 1) * fu * i.d * t / 1.25;
+  const V_Rd = (2 * n_v + 2 * n_t * 0.4 / 1.4) * Math.min((i.klasse === 109 ? 0.5 : 0.6) * f_ub * A_s / 1.25, stuik(f_up, i.tp), stuik(f_uc, i.tfc));
+  const flens = T.reduce((som, t, r) => som + (rijen[r].soort === "onder" ? 0 : t), 0);
+  const u = {
+    UC_M: i.M * 1e6 / M,
+    UC_V: i.V > 0 ? i.V * 1e3 / V_Rd : 0,
+    UC_lf: flens / (i.af * f_ul / (Math.SQRT2 * β_w * 1.25) * (2 * i.bb - i.twb - 2 * i.rb)),
+    UC_lw: Math.max(β_w * 1.25 * f_yb * i.twb / (Math.SQRT2 * f_ul) / i.aw, i.V * 1e3 / (2 * i.aw * (i.hb - 2 * (i.tfb + i.rb)) * f_ul / (Math.sqrt(3) * β_w * 1.25))),
+    UC_afst: Math.max(1.2 * i.d0 / e_p, 1.2 * i.d0 / e_c, 2.4 * i.d0 / i.w, i.uitstek ? 1.2 * i.d0 / i.ex : 0, i.tweeOnder ? 2.2 * i.d0 / i.p23 : 0),
+  };
+  return { ...u, α, M_j_Rd: M / 1e6, V_Rd: V_Rd / 1e3, UC_hoogst: Math.max(...Object.values(u)) };
+}
+
 function vergelijk(naam, uit, hand, namen, tol = 1e-6) {
   for (const n of namen) {
     getest++;
@@ -626,6 +844,44 @@ console.log("\n2. Onafhankelijke uitwerking");
     waar("dunne plaat: L_b = 248,6 mm ≤ L_b* = 1290 mm, vorm 1 = 4·M_pl,1/m = 133,5 kN maatgevend", Math.abs(u.L_b - 248.6) < 1e-6 && Math.abs(u.L_bs - 1289.8) < 0.1 && Math.abs(u.F_T_1 - 133.55) < 0.01 && Math.abs(u.F_T_Rd - u.F_T_1) < 1e-9, `${u.L_b} ${u.L_bs} ${u.F_T_1}`);
   }
 
+  const KP = { hb: 360, bb: 170, twb: 8, tfb: 12.7, rb: 18, sb: 235, hc: 240, bc: 240, twc: 10, tfc: 17, rc: 21, sc: 235, β: 1, bp: 200, tp: 20, uo: 20, af: 7, aw: 4, ad: 5, sp: 235,
+    d: 20, klasse: 88, d0: 22, w: 100, uitstek: true, x1: 40, ex: 40, x2: 60, tweeOnder: true, p23: 80, ns: 1, M: 100, V: 100 };
+  const KOP = [
+    ["standaard", {}, KP],
+    ["vlakke kopplaat, één rij onder de flens", { uitstek: "0", n_onder: "1", M_Ed: "40" }, { ...KP, uitstek: false, tweeOnder: false, M: 40 }],
+    ["vlakke kopplaat, twee rijen", { uitstek: "0", M_Ed: "60", V_Ed: "0" }, { ...KP, uitstek: false, M: 60, V: 0 }],
+    ["tweezijdig, gelijk gerichte momenten", { zijden: "2", M_Ed: "60" }, { ...KP, β: 2, M: 60 }],
+    ["tweezijdig, tegengestelde momenten, S355", { zijden: "0", staal_b: "355", staal_c: "355", staal_p: "355", M_Ed: "150" }, { ...KP, β: 0, sb: 355, sc: 355, sp: 355, M: 150 }],
+    ["dikke plaat en flens: 6.2.7.2(9) begrenst de rijen eronder", { t_p: "35", t_fc: "35", t_wc: "20", staal_c: "355", staal_p: "355", staal_b: "355", h_c: "400", b_c: "300" }, { ...KP, tp: 35, tfc: 35, twc: 20, sc: 355, sp: 355, sb: 355, hc: 400, bc: 300 }],
+    ["drukspanning in het kolomlijf boven 0,7·f_y", { σ_c: "200" }, { ...KP, σc: 200 }],
+    ["dunne kopplaat met M24: doorponsen begrenst de bout", { bout: "24", d_0: "26", t_p: "8", M_Ed: "40" }, { ...KP, d: 24, d0: 26, tp: 8, M: 40 }],
+    ["M24 10.9, eigen staal voor kolom en plaat, twee rijen bij de drukflens", { bout: "24", klasse: "109", d_0: "26", w_b: "120", staal_c: "0", f_yc: "345", f_uc: "470", staal_p: "0", f_yp: "345", f_up: "470", b_p: "240", x_1: "45", e_x: "45", x_2: "65", p_23: "90", n_s: "2", h_b: "450", b_b: "190", t_wb: "9.4", t_fb: "14.6", r_b: "21", staal_b: "355", h_c: "300", b_c: "300", t_wc: "11", t_fc: "19", r_c: "27", a_f: "9", a_w: "5", M_Ed: "250", V_Ed: "200" },
+      { ...KP, d: 24, klasse: 109, d0: 26, w: 120, kolom: [345, 470], plaat: [345, 470], bp: 240, x1: 45, ex: 45, x2: 65, p23: 90, ns: 2, hb: 450, bb: 190, twb: 9.4, tfb: 14.6, rb: 21, sb: 355, hc: 300, bc: 300, twc: 11, tfc: 19, rc: 27, af: 9, aw: 5, M: 250, V: 200 }],
+  ];
+  for (const [naam, invoer, i] of KOP) {
+    const r = doorreken("kopplaat-moment.ts", invoer);
+    const h = handKop(i);
+    vergelijk(`kopplaat, ${naam}`, { UC_V: 0, ...r.uit }, h, ["α", "M_j_Rd", "V_Rd", "UC_M", "UC_V", "UC_lf", "UC_lw", "UC_afst"], 1e-6);
+    waar(`kopplaat, ${naam}: UC_max = ${r.uit.UC_max} is de hoogste UC, naar boven afgerond`, r.uit.UC_max === Math.ceil(h.UC_hoogst * 100 - 1e-9) / 100, String(h.UC_hoogst));
+  }
+  // 6.2.7.2(9): rij 1 draagt 2·F_t,Rd = 282,24 kN > 1,9·141,12 = 268,1 kN, dus rij 2 ≤ 282,24·293,65/393,65 = 210,54 kN
+  // en rij 3 ≤ 282,24·213,65/393,65 = 153,18 kN.
+  {
+    const u = doorreken("kopplaat-moment.ts", KOP[5][1]).uit;
+    waar("6.2.7.2(9): rij 2 = 210,54 kN en rij 3 = 153,18 kN, naar hun afstand tot het drukpunt", Math.abs(u.F_t1_Rd - 282.24) < 1e-6 && Math.abs(u.F_t2_Rd - 210.542) < 1e-3 && Math.abs(u.F_t3_Rd - 153.183) < 1e-3, `${u.F_t1_Rd} ${u.F_t2_Rd} ${u.F_t3_Rd}`);
+  }
+  // Doorponsen: B_p,Rd = 0,6·π·38,8·8·360/1,25 = 168,5 kN < F_t,Rd = 0,9·800·353/1,25 = 203,3 kN.
+  {
+    const u = doorreken("kopplaat-moment.ts", { bout: "24", d_0: "26", t_p: "8", M_Ed: "40" }).uit;
+    waar("dunne kopplaat: B_p,Rd = 0,6·π·d_m·t_p·f_u/γ_M2 = 168,5 kN begrenst de bout op trek", Math.abs(u.B_p_Rd - 168.51) < 0.01 && Math.abs(u.F_t_Rd - u.B_p_Rd) < 1e-9, String(u.B_p_Rd));
+  }
+  // α op de rand van de figuur: ver van de flens (λ_2 groot) is α = 4 + 1,25·e/m, de waarde van een rij zonder flens.
+  {
+    const u = doorreken("kopplaat-moment.ts", { x_2: "150", p_23: "50", h_b: "600" }).uit;
+    const verwacht = 4 + 1.25 * u.e_p / u.m_p;
+    waar(`α ver onder de flens = 4 + 1,25·e/m = ${Number(verwacht.toPrecision(5))}`, Math.abs(u.α - verwacht) < 1e-6, String(u.α));
+  }
+
   // De lage kopplaat: h_p = 2·40 + 70 = 150 < 1,36·180 = 244,8, dus buiging in het vlak:
   // V_Rd,m = 2·(10·150²/6)·235/((180 − 7,1)/2) = 2·37500·235/86,45 = 203,9 kN.
   waar("lage kopplaat: V_Rd,m = 2·W_el·f_y/((p_3 − t_w)/2) = 203,9 kN", Math.abs(doorreken("ligger-dwarskracht.ts", DWARS[3][1]).uit.V_Rd_m - 203.875) < 0.01, String(doorreken("ligger-dwarskracht.ts", DWARS[3][1]).uit.V_Rd_m));
@@ -638,6 +894,7 @@ console.log("\n3. De toestanden");
     ["hoeklassen.ts", { N_Ed: "900" }, [{ a: "0" }, { l_las: "0" }, { eindkraters: "0", l_las: "8" }, { staalsoort: "0", f_u: "0" }]],
     ["trekstaaf-bouten.ts", { N_Ed: "900" }, [{ N_Ed: "0" }, { N_Ed: "-10" }, { d_0: "20" }, { t_st: "0" }, { n_1: "2.5" }, { p_1: "20" }, { b_st: "90" }, { staalsoort: "0", f_y: "500", f_u: "400" }]],
     ["kolomvoetplaat.ts", { M_Ed: "400", N_Rd_a: "200" }, [{ N_Ed: "0", M_Ed: "0", V_Ed: "0" }, { V_Ed: "-5" }, { t_p: "0" }, { l_p: "150" }, { e_x: "5" }, { e_x: "120" }, { n_a: "1" }, { t_g: "100" }, { conc: "2", k_j0: "4" }, { klasse: "0", f_ub: "300", f_yb: "400" }], { N_Rd_a: "200" }],
+    ["kopplaat-moment.ts", { M_Ed: "400" }, [{ M_Ed: "0" }, { V_Ed: "-1" }, { w_b: "40" }, { w_b: "220" }, { x_2: "15" }, { x_1: "5" }, { p_23: "20" }, { p_23: "200" }, { d_0: "20" }, { t_p: "0" }, { n_s: "0" }, { h_c: "900", t_wc: "8" }, { staal_c: "0", f_yc: "500", f_uc: "400" }]],
     ["ligger-dwarskracht.ts", { V_Ed: "900" }, [{ V_Ed: "0" }, { h_b: "100" }, { t_o: "0" }, { p_3: "20" }, { d_0: "20" }, { n_1: "1.5" }, { soort: "2", n_1: "1" }, { soort: "2", e_1b: "20" }, { e_2o: "5" }, { a_w: "0" }]],
   ];
   for (const [bestand, zwaar, ongeldig, basis = {}] of BLADEN) {
@@ -652,7 +909,7 @@ console.log("\n3. De toestanden");
   }
   // Nooit 'voldoet' met een UC boven 1: de last loopt op tot ver boven de weerstand.
   // Bij de hoeklassen staat de niet gekozen methode er alleen ter vergelijking bij.
-  for (const [bestand, telt, last, basis] of [["hoeklassen.ts", (k) => k !== "UC_v", "N_Ed", {}], ["trekstaaf-bouten.ts", () => true, "N_Ed", {}], ["ligger-dwarskracht.ts", () => true, "V_Ed", {}], ["ligger-dwarskracht.ts", () => true, "V_Ed", { soort: "2" }], ["kolomvoetplaat.ts", () => true, "M_Ed", { N_Rd_a: "200" }], ["kolomvoetplaat.ts", () => true, "N_Ed", { M_Ed: "0", V_Ed: "0" }]]) {
+  for (const [bestand, telt, last, basis] of [["hoeklassen.ts", (k) => k !== "UC_v", "N_Ed", {}], ["trekstaaf-bouten.ts", () => true, "N_Ed", {}], ["ligger-dwarskracht.ts", () => true, "V_Ed", {}], ["ligger-dwarskracht.ts", () => true, "V_Ed", { soort: "2" }], ["kolomvoetplaat.ts", () => true, "M_Ed", { N_Rd_a: "200" }], ["kolomvoetplaat.ts", () => true, "N_Ed", { M_Ed: "0", V_Ed: "0" }], ["kopplaat-moment.ts", () => true, "M_Ed", {}], ["kopplaat-moment.ts", () => true, "V_Ed", { M_Ed: "50" }]]) {
     let mis = "";
     let vorige = 0;
     for (let N = 20; N <= 1500; N += 20) {
