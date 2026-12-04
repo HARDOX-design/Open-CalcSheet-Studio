@@ -6,8 +6,8 @@
   "type": "module",
   "scripts": {
     "dev": "vite",
-    "build": "tsc && vite build",
-    "build:platform": "tsc && vite build --mode platform --base ./ --outDir dist-platform",
+    "build": "node ../../scripts/met-geheugen.mjs tsc && node ../../scripts/met-geheugen.mjs vite build",
+    "build:platform": "node ../../scripts/met-geheugen.mjs tsc && node ../../scripts/met-geheugen.mjs vite build --mode platform --base ./ --outDir dist-platform",
     "preview": "vite preview",
     "tauri": "tauri",
     "tauri:dev": "tauri dev",
