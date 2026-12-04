@@ -87,7 +87,7 @@ Status in de catalogus: *gereed* (gecalibreerd op referentiebladen), *controlere
 | Algemeen | Ligger (hout of staal: twee tot vier steunpunten of een uitkraging, overstekken, inklemming, gerberscharnieren; tot zes lasten; omhullende, kip, doorbuiging); Spanningen in een doorsnede (mechanica, geen normtoets: I of H, rechthoek, rond, buis, koker, T, U; spanningsveld, neutrale lijn, σ en τ langs de assen, vergelijkingsspanning) |
 | Hout | Balklaag (houten vloerbalken: enkelvoudige ligger, overstek, twee velden, raveelbalk; vijf belastinggevallen, omhullende M- en V-lijn, trillingen, oplegdruk, kip) |
 | Beton | Tweepaalspoer (staafwerkmodel; knopen, trekband, splijtkrachten, verankering, scheurwijdte, detaillering; tekening met de gekozen staven) |
-| Staal | Geboute trekverbinding (strip of hoekstaal aan een schetsplaat: boutgroep, doorsnede, blokafscheuring); Hoeklassen (richtingsmethode en vereenvoudigde methode) |
+| Staal | Liggeraansluiting op dwarskracht (korte kopplaat of dubbele hoekstalen); Geboute trekverbinding (strip of hoekstaal aan een schetsplaat: boutgroep, doorsnede, blokafscheuring); Hoeklassen (richtingsmethode en vereenvoudigde methode) |
 | Bibliotheek | Rekentaal-demo |
 
 Een **spreadsheet-blad** is een werkmap (XLSX) als blad in het project, op de

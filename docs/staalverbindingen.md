@@ -8,6 +8,7 @@ uitkomsten zich verhouden tot gepubliceerde, uitgewerkte rekenvoorbeelden.
 
 | Module | Blad | Toetst |
 |---|---|---|
+| Liggeraansluiting op dwarskracht | `templates/ligger-dwarskracht.ts` | korte kopplaat of dubbele hoekstalen: bouten, plaat of hoekstaal op afschuiving en blokafscheuring, liggerlijf, las, vervormingscapaciteit |
 | Geboute trekverbinding | `templates/trekstaaf-bouten.ts` | boutgroep op afschuiving en stuik, bruto en netto doorsnede, blokafscheuring, afstanden |
 | Hoeklassen | `templates/hoeklassen.ts` | richtingsmethode en vereenvoudigde methode, keeldoorsnede en lengte |
 
@@ -27,6 +28,7 @@ het nummer van het voorbeeld:
 |---|---|
 | [JRC] | *Eurocodes: Background & Applications. Design of Steel Buildings. Worked Examples*, M. Veljkovic e.a., JRC Science and Policy Report EUR 27346 EN, 2015; hoofdstuk 2 (F. Wald) |
 | [SBE-M4] | *Steel Buildings in Europe, Multi-Storey Steel Buildings, Part 4: Detailed Design*, CTICM en SCI, 2010; bijlage A.6 |
+| [SBE-M5] | *Steel Buildings in Europe, Multi-Storey Steel Buildings, Part 5: Joint Design*, CTICM en SCI, 2010; par. 2.4 en 4.4 |
 | [SBE-S5] | *Steel Buildings in Europe, Single-Storey Steel Buildings, Part 5: Detailed Design of Trusses*, CTICM en SCI, 2010; bijlage B |
 | [P364] | M.E. Brettle, *Steel Building Design: Worked Examples – Open Sections*, SCI Publication P364, 2009; voorbeeld 17 en 18 |
 | [SSSS] | J.Y.R. Liew, *Design Guide for Buildable Steel Connections*, Singapore Structural Steel Society, 2019; voorbeeld 1 |
@@ -39,6 +41,89 @@ Twee dingen komen in bijna elke vergelijking terug:
 - **Partiële factoren van een ander land.** Rekent de bron de netto doorsnede met
   γ<sub>M2</sub> = 1,1, dan is het gedrukte getal omgerekend naar 1,25; de rij staat dan
   als verklaard.
+
+## Liggeraansluiting op dwarskracht
+
+**Het blad.** Scharnierende aansluiting van een I-ligger aan een kolom of een
+hoofdligger, met twee verticale boutlijnen in het ondersteunende deel: een korte
+kopplaat die aan het liggerlijf is gelast, of twee hoekstalen aan weerszijden van het
+lijf met één boutlijn in het lijf. De aansluiting draagt alleen dwarskracht.
+
+EN 1993-1-8 geeft de deeltoetsen (bouten, stuik, blokafscheuring, lassen), niet de opzet
+van een scharnierende aansluiting. Die opzet volgt de Europese aanbevelingen voor
+eenvoudige verbindingen, zoals [SBE-M5] ze uitwerkt. Vier regels komen daaruit en niet
+uit de norm zelf:
+
+- **0,8 op de afschuifweerstand** van de bouten aan het ondersteunende deel, voor de
+  trek die de excentriciteit in die bouten geeft.
+- **1,27 in de bruto-afschuiving** van kopplaat of hoekstaal, voor de buiging in het
+  vlak van de plaat.
+- **De boutgroep in het liggerlijf** bij hoekstalen: het moment V·z gaat lineair over de
+  bouten van de ene boutlijn, en de stuik rekent met de verticale en de horizontale
+  component samen.
+- **De las aan het lijf is volledig sterk:** a ≥ β<sub>w</sub>·γ<sub>M2</sub>·f<sub>y</sub>·t<sub>w</sub>/(√2·f<sub>u</sub>·γ<sub>M0</sub>),
+  zodat het lijf of de plaat vervormt en niet de las. Voor S275 is dat 0,48·t<sub>w</sub>.
+
+Het blad wijkt op één punt van [SBE-M5] af, aan de veilige kant: de boutgroep rekent ook
+bij de vergelijking met de stuik met 0,8·F<sub>v,Rd</sub>. In de voorbeelden geeft dat
+hetzelfde getal.
+
+- **Bouten aan het ondersteunende deel (3.6.1, 3.7).** De stuik per bout is de kleinste
+  van plaat (of hoekstaal) en ondersteunend deel; de bovenste bout is in de plaat de
+  eindbout.
+- **Kopplaat of hoekstalen op afschuiving.** Bruto, netto en blokafscheuring (3.10.2); de
+  trekterm van de blokafscheuring telt half bij hoekstalen en bij een lage kopplaat
+  (h<sub>p</sub> kleiner dan 1,36·p<sub>3</sub>), en zo een lage plaat wordt ook op
+  buiging in haar vlak getoetst.
+- **Liggerlijf.** Bij een kopplaat de afschuiving over de hoogte van de plaat; bij
+  hoekstalen bruto (A<sub>v</sub> uit de maten van het profiel), netto en
+  blokafscheuring.
+- **Vervormingscapaciteit (6.4.2(2)).** De plaat (of het hoekstaal) of het ondersteunende
+  deel is niet dikker dan 0,36·d·√(f<sub>ub</sub>/f<sub>y</sub>).
+
+**Buiten het blad:** een ligger met een uitsnijding, een aansluiting aan beide zijden
+van hetzelfde lijf, de afschuiving van het ondersteunende deel zelf, de trekbandkracht
+(samenhang), normaalkracht in de ligger, vermoeiing en brand.
+
+<!-- tabel:dwarskracht -->
+**D1 — korte kopplaat met twaalf bouten.** [SBE-M5] par. 2.4, p. 5-14 t/m 5-20. ligger h = 547, t_w = 9 mm in S275, kopplaat 430 × 200 × 12 in S275, 2 × 6 M20 8.8, d_0 = 22, e_1 = 40, p_1 = 70, p_3 = 140 mm (e_2 = 30 mm), las a = 5,7 mm, V_Ed = 550 kN. De bron geeft het ondersteunende deel niet; het is hier 20 mm, zodat het niet maatgeeft.
+
+| Grootheid | Referentie | Blad | Afwijking | Opmerking |
+|---|---|---|---|---|
+| liggerlijf op afschuiving | 614 kN | 614,4 kN | +0,1 % | |
+| F_v,Rd per bout | 94 kN | 94,08 kN | +0,1 % | |
+| stuik kopplaat, bovenste bout | 107 kN | 106 kN | −0,9 % | |
+| stuik kopplaat, overige bouten | 142 kN | 141,8 kN | −0,2 % | |
+| boutgroep, 0,8·n·F_v,Rd | 902 kN | 903,2 kN | +0,1 % | |
+| kopplaat bruto | 1290 kN | 1290 kN | +0,0 % | |
+| A_v,net | 3576 mm² | 3576 mm² | +0,0 % | |
+| kopplaat netto | 1420 kN | 1420 kN | +0,0 % | |
+| A_nt | 228 mm² | 228 mm² | +0,0 % | |
+| A_nv | 3228 mm² | 3228 mm² | +0,0 % | |
+| kopplaat blokafscheuring | 1182 kN | 1182 kN | −0,0 % | |
+| kleinste keeldoorsnede, 0,48·t_w | 4,32 mm | 4,324 mm | +0,1 % | |
+
+**D2 — dubbele hoekstalen met zes bouten in het lijf.** [SBE-M5] par. 4.4, p. 5-68 t/m 5-82. ligger h = 547, b = 210, t_w = 9, t_f = 15,7, r = 24 mm in S275, hoekstalen 90 × 90 × 10 lang 430 mm in S275, 6 M20 8.8 in het lijf en 2 × 6 in het ondersteunende deel, d_0 = 22, e_1 = 40, p_1 = 70, e_2 = 40, z = 50 mm, in het lijf e_1 = 90 en e_2 = 40 mm, V_Ed = 450 kN. Het ondersteunende deel is hier 20 mm.
+
+| Grootheid | Referentie | Blad | Afwijking | Opmerking |
+|---|---|---|---|---|
+| β, horizontaal aandeel | 0,102 | 0,102 | +0,0 % | |
+| bouten in het lijf, afschuiving | 962 kN | 962,8 kN | +0,1 % | |
+| stuik hoekstaal, verticaal | 105 kN | 104,2 kN | −0,7 % | |
+| stuik hoekstaal, horizontaal | 105 kN | 104,2 kN | −0,7 % | |
+| stuik in de hoekstalen | 1075 kN | 1067 kN | −0,8 % | |
+| stuik lijf, verticaal | 125 kN | 125,5 kN | +0,4 % | |
+| stuik lijf, horizontaal | 94 kN | 93,82 kN | −0,2 % | |
+| stuik in het liggerlijf | 583 kN | 582,5 kN | −0,1 % | |
+| boutgroep ondersteunend deel | 902 kN | 903,2 kN | +0,1 % | |
+| hoekstalen bruto | 1076 kN | 1075 kN | −0,1 % | |
+| hoekstalen netto | 1184 kN | 1184 kN | −0,0 % | |
+| hoekstalen blokafscheuring | 954 kN | 953,9 kN | −0,0 % | |
+| A_v liggerlijf | 6001 mm² | 6030 mm² | +0,5 % | |
+| liggerlijf bruto | 953 kN | 957,4 kN | +0,5 % | |
+| liggerlijf netto | 956 kN | 961,6 kN | +0,6 % | |
+| liggerlijf blokafscheuring | 501 kN | 500,7 kN | −0,1 % | |
+<!-- /tabel:dwarskracht -->
 
 ## Geboute trekverbinding
 

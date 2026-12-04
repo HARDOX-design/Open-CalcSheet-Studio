@@ -123,6 +123,7 @@
       "tweepaalspoer": "Two-pile cap (reinforced concrete)",
       "meerpaalspoer": "Cap on three or four piles (reinforced concrete)",
       "doorsnede-spanningen": "Section stresses",
+      "ligger-dwarskracht": "Beam shear connection (end plate or angle cleats)",
       "trekstaaf-bouten": "Bolted tension connection (member to gusset plate)",
       "hoeklassen": "Fillet welds (welded connection)",
       "rekentaal-demo": "Open CalcSheet Studio demo",
