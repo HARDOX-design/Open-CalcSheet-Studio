@@ -141,19 +141,22 @@
       "modules": "Moduliai",
       "bibliotheek": "Biblioteka",
       "normbestanden": "Standartų failai",
-      "online": "Internetinė biblioteka"
+      "online": "Internetinė biblioteka",
+      "rapporten": "Ataskaitos"
     },
     "zoekLabel": {
       "modules": "Ieškoti modulio",
       "bibliotheek": "Ieškoti bibliotekoje",
       "normbestanden": "Ieškoti vietinio standarto failo",
-      "online": "Ieškoti internetinėje bibliotekoje"
+      "online": "Ieškoti internetinėje bibliotekoje",
+      "rapporten": "Ieškoti ataskaitos"
     },
     "zoekPlaceholder": {
       "modules": "Ieškoti modulio…",
       "bibliotheek": "Ieškoti bibliotekoje…",
       "normbestanden": "Ieškoti vietinio standarto failo…",
-      "online": "Ieškoti modulių, standartų…"
+      "online": "Ieškoti modulių, standartų…",
+      "rapporten": "Ieškoti ataskaitos…"
     },
     "nietsGevonden": "Pagal „{{zoek}}“ nieko nerasta.",
     "nietBeschikbaar": "{{naam}} – dar neprieinama",
@@ -187,7 +190,11 @@
       "fem": "Pridėti Open FEM Studio projektą",
       "femLater": "Bus vėliau",
       "femUitleg": "Pridėti į šią ataskaitą projektą iš Open FEM Studio. Ši galimybė bus vėliau; kol kas ji neprieinama."
-    }
+    },
+    "titelRapport": "Pridėti ataskaitą",
+    "land": "Šalis",
+    "alleLanden": "Visos šalys",
+    "geenRapporten": "Šiai šaliai ataskaitų dar nėra. Pasirinkite Visos šalys."
   },
   "normen": {
     "terug": "← Standartų failai",
@@ -1137,7 +1144,9 @@
   "project": {
     "nieuweNaam": "Naujas projektas",
     "leegBladNaam": "Lapas",
-    "leegBladTitel": "Naujas lapas"
+    "leegBladTitel": "Naujas lapas",
+    "rapportToevoegen": "Pridėti ataskaitą",
+    "rapportToevoegenUitleg": "Pasirinkite ataskaitą iš bibliotekos: specifikaciją, planą, greitąją patikrą ar skaičiavimą. Ji pridedama prie projekto kaip lapas."
   },
   "belastingsgevallen": {
     "titel": "Apkrovos atvejai",

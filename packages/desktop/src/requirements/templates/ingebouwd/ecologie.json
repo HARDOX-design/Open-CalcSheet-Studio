@@ -2,6 +2,7 @@
   "formaat": 1,
   "id": "ecologie",
   "groep": "omgeving",
+  "land": "NL",
   "naam": {
     "nl": "Ecologische quickscan",
     "en": "Ecology quick scan",

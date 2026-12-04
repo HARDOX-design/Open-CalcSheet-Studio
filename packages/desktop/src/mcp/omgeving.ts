@@ -204,6 +204,7 @@ export const liveOmgeving: McpOmgeving = {
     zetOplevering: (id, dossier) => useProjectStore.getState().zetOplevering(id, dossier),
     voegQuickscanToe: (thema, naam, doc) => useProjectStore.getState().voegQuickscanToe(thema, naam, doc),
     zetQuickscan: (id, doc) => useProjectStore.getState().zetQuickscan(id, doc),
+    voegRekenbladToe: (naam, bron) => useProjectStore.getState().voegToe("leeg", naam, bron),
     quickscanOphalen: async (doc) => (await import("../requirements/quickscan/bronnen")).haalQuickscan(doc),
     perceel: async (punt) => (await import("../requirements/quickscan/bronnen")).haalPerceel(punt),
     voegMarkdownToe: (naam, tekst) => useProjectStore.getState().voegMarkdownToe(naam, { bestandsnaam: "", tekst }),

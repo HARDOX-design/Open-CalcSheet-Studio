@@ -141,19 +141,22 @@
       "modules": "Modules",
       "bibliotheek": "Library",
       "normbestanden": "Standard files",
-      "online": "Online library"
+      "online": "Online library",
+      "rapporten": "Reports"
     },
     "zoekLabel": {
       "modules": "Search for a module",
       "bibliotheek": "Search the library",
       "normbestanden": "Search for a local standard file",
-      "online": "Search the online library"
+      "online": "Search the online library",
+      "rapporten": "Search for a report"
     },
     "zoekPlaceholder": {
       "modules": "Search for a module…",
       "bibliotheek": "Search the library…",
       "normbestanden": "Search for a local standard file…",
-      "online": "Search modules, standards…"
+      "online": "Search modules, standards…",
+      "rapporten": "Search for a report…"
     },
     "nietsGevonden": "Nothing found for \"{{zoek}}\".",
     "nietBeschikbaar": "{{naam}} — not available yet",
@@ -187,7 +190,11 @@
       "fem": "Add Open FEM Studio project",
       "femLater": "Coming later",
       "femUitleg": "Add a project from Open FEM Studio to this report. This is coming later; it is not available yet."
-    }
+    },
+    "titelRapport": "Add report",
+    "land": "Country",
+    "alleLanden": "All countries",
+    "geenRapporten": "There are no reports for this country yet. Choose All countries."
   },
   "normen": {
     "terug": "← Standard files",
@@ -1119,7 +1126,9 @@
   "project": {
     "nieuweNaam": "New project",
     "leegBladNaam": "Sheet",
-    "leegBladTitel": "New sheet"
+    "leegBladTitel": "New sheet",
+    "rapportToevoegen": "Add report",
+    "rapportToevoegenUitleg": "Choose a report from the library: a specification, a plan, a quick scan or a calculation. It is added to the project as a sheet."
   },
   "belastingsgevallen": {
     "titel": "Load cases",

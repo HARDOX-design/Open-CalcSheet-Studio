@@ -2,6 +2,7 @@
   "formaat": 1,
   "id": "oppervlakte",
   "groep": "gebouw",
+  "land": "NL",
   "naam": {
     "nl": "Oppervlakteberekening",
     "en": "Floor area calculation",

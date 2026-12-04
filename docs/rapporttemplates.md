@@ -9,7 +9,21 @@ Niet te verwarren met de **rapportopzet** (voorblad, huisstijl, hoofdstukken van
 afgedrukte rapport, `store/rapportTemplates.ts`): die gaat over
 hoe het rapport eruitziet, een rapporttemplate over welke bladen erin staan.
 
-## Gebruiken
+## Rapport toevoegen
+
+**Rapport toevoegen** (in het lint bij Bladen en onder de bladen in het projectpaneel) opent
+de bibliotheek met alle rapporten: het tabblad **Rapporten** van het scherm Module toevoegen.
+Zoek op naam, kies het **land** (standaard het land van het project; een rapport zonder land
+hoort bij elk land) en klik op een rapport: bovenaan staan de uitleg en de bladen die het in
+het project zet. **Toevoegen**, dubbelklikken of Enter zet ze erin. Een rapport met het merk
+**concept** heeft zijn opzet, maar de inhoud is nog niet nagekeken.
+
+Een rapport is een van de bladsoorten van Requirements, of een gewoon **rekenblad**: de
+rekentekst staat dan in het template, en het blad heeft invoervelden, uitwerking en afdruk
+zoals elk ander rekenblad. Een nieuw soort rapport toevoegen is zo een stuk rekentekst
+schrijven; er is geen eigen bladsoort of scherm voor nodig.
+
+## De bibliotheek in het projectpaneel
 
 1. Klap in het projectpaneel **Rapporttemplates** open. De templates staan in groepen;
    **Rapporten** (de samengestelde) en **Eigen** staan open, de rest klapt u open met een klik
@@ -20,8 +34,7 @@ hoe het rapport eruitziet, een rapporttemplate over welke bladen erin staan.
    de rij doet hetzelfde.
 4. Eén keer **ongedaan maken** haalt alle bladen van het template weer weg.
 
-Dezelfde templates staan in **Blad toevoegen**, onder de modules, en worden meegezocht met het
-zoekveld.
+Dezelfde templates staan in **Rapport toevoegen** (hierboven).
 
 Onder **Project** staan twee rijen die geen blad maken: **Model en bouwplaats** (het scherm
 met het IFC-model en de bouwplaats, zie [plannen.md](plannen.md#model-en-bouwplaats)) en
@@ -46,7 +59,20 @@ met het IFC-model en de bouwplaats, zie [plannen.md](plannen.md#model-en-bouwpla
 | Energie | BENG | grondgebonden woning, appartementengebouw of kantoor (drie templates) |
 | Oplevering | Opleverdossier | opleverdossier |
 
-Samen 25: 5 samengestelde en 20 enkele. Elke bladsoort, planbibliotheek en elk quickscanthema
+Daarnaast vijf rapporten die een rekenblad zijn, alle als concept:
+
+| Groep | Rapport | Land | Wat |
+|---|---|---|---|
+| Gebouw en ontwerp | Kostenraming op elementniveau | elk | bouwkosten uit het BVO en kengetallen per m², met opslagen |
+| Uitvoering | Grondbalans | elk | vast en los volume, hergebruik, afvoer, aanvoer en vrachten |
+| Regelgeving | Parkeerbalans | NL | parkeerbehoefte uit de normen van de gemeente, getoetst aan het eigen terrein |
+| Regelgeving | Stellplatznachweis | DE | benodigde parkeerplaatsen uit de richtgetallen, getoetst aan het perceel |
+| Omgeving | Hemelwater: put en infiltratie | BE | vereist putvolume, buffervolume en infiltratieoppervlakte, getoetst |
+
+Deze bladen bevatten geen normwaarden: de kengetallen, normen en eisen vult u zelf in, met de
+bron. De waarden die erin staan zijn voorbeelden.
+
+Samen 30: 5 samengestelde en 25 enkele. Elke bladsoort, planbibliotheek en elk quickscanthema
 heeft een template. De sjablonen (PvE, stikstof), planbibliotheken en gebouwfuncties zijn die
 van de kern en van `@openaec/energie`; een template verzint geen eigen regels of eisen. Een
 Bbl-template voor bestaande bouw of utiliteit is er niet, omdat het ingebouwde normpakket
@@ -127,12 +153,15 @@ vervangen.
 | `groep` | `rapporten`, `gebouw`, `regelgeving`, `omgeving`, `uitvoering`, `energie` of `oplevering`. Eigen templates staan altijd onder Eigen. |
 | `naam`, `uitleg` | tekst per taal: `nl` en `en` verplicht, `lt` mag ontbreken (dan Engels). |
 | `bladen` | 1 tot 20 bladen, in de volgorde waarin ze in het project komen. Eén blad: enkel; meer: samengesteld. |
+| `land` | optioneel: het land waar het rapport bij hoort, als code uit de projectgegevens (`NL`, `BE`, `DE`, …). Zonder: elk land. |
+| `status` | optioneel: `concept`, voor een rapport waarvan de inhoud nog niet is nagekeken. |
 
 Een blad:
 
 | Veld | Bij soort | Wat |
 |---|---|---|
-| `soort` | alle | `oppervlakte`, `pve`, `bbl`, `plan`, `energie`, `oplevering` of `quickscan` |
+| `soort` | alle | `oppervlakte`, `pve`, `bbl`, `plan`, `energie`, `oplevering`, `quickscan` of `rekenblad` |
+| `bron` | `rekenblad` (verplicht) | de rekentekst ([rekentaal.md](rekentaal.md)), als tekst of per taal (`nl`, `en`, optioneel `lt`) |
 | `naam` | alle | naam van het blad, als tekst of per taal; zonder naam de standaardnaam van de soort |
 | `bibliotheek` | `plan` (verplicht) | `blvc`, `vg` of `bestek` |
 | `thema` | `quickscan` (verplicht) | `stikstof`, `archeologie`, `oo`, `bodem` of `ecologie` |
@@ -157,9 +186,21 @@ voorbereid, en kan één ervan niet, dan komt er niets in het project.
   bladsoorten en sjablonen van de kern die bij deze app-versie hoort; een template van elders
   kan naar iets wijzen dat deze versie niet kent. Wat een bureau zelf wil, gaat via eigen
   templates en een bestand.
-- **Geen tweede kiezer.** Blad toevoegen toont dezelfde templates als de bibliotheek.
+- **Geen tweede kiezer.** Rapport toevoegen toont dezelfde templates als de bibliotheek.
+- **Een rapport is bij voorkeur een rekenblad.** Zo is er één manier om een rapport op te
+  zetten, te bekijken en af te drukken, en kan een bureau zelf rapporten maken en per land
+  uitbreiden. De eigen bladsoorten van Requirements blijven voor wat een rekenblad niet kan
+  (een kaart met kaartdiensten, een bestek met een bibliotheek).
+- **Een eigen template bewaart nog geen rekenbladen.** Een blad of het rapport bewaren als
+  template neemt alleen de Requirements-bladen mee; een eigen rapport als rekenblad gaat via
+  een bestand met `soort: "rekenblad"`.
 
 ## Een template toevoegen aan de app
+
+Voor een rapport als rekenblad: schrijf de rekentekst, zet hem per taal in `bron`, en geef het
+template een `land` als het bij één land hoort en `"status": "concept"` zolang de inhoud niet
+is nagekeken. De controle rekent elk rekenblad in elke taal door; een toets (`UC`) moet met de
+voorbeeldwaarden slagen.
 
 Zet een bestand `<id>.json` in `packages/desktop/src/requirements/templates/ingebouwd/` (JSON,
 inspringing 2), importeer het in `ingebouwd.ts` op de plek waar het in de bibliotheek moet
@@ -181,7 +222,8 @@ Engels en Litouws (namespace `rapporttemplates`). De Litouwse teksten zijn niet 
 
 ## Controle
 
-`scripts/check-rapporttemplates.mjs`: elk ingebouwd template is geldig en maakt de juiste
+`scripts/check-rapporttemplates.mjs`: de rapporten die een rekenblad zijn rekenen door in elke
+taal en kloppen met een handberekening; het land filtert; elk ingebouwd template is geldig en maakt de juiste
 bladen met hun voorinstelling als één stap; een template dat niet kan, verandert niets; eigen
 templates bewaren, lezen, hernoemen, verwijderen, exporteren en importeren; ongeldige invoer
 wordt geweigerd; de MCP-tools; en het lint heeft geen tab Requirements meer.

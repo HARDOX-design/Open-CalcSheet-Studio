@@ -2,6 +2,7 @@
   "formaat": 1,
   "id": "bouwaanvraag-woning",
   "groep": "rapporten",
+  "land": "NL",
   "naam": {
     "nl": "Bouwaanvraag woning",
     "en": "Building permit application, dwelling",

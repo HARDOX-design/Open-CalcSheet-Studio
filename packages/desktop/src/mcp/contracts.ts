@@ -88,6 +88,8 @@ export interface McpRequirements {
   zetOplevering(id: string, dossier: OpleverDossier): void;
   voegQuickscanToe(thema: QuickscanThema, naam?: string, doc?: QuickscanDocument): string;
   zetQuickscan(id: string, doc: QuickscanDocument): void;
+  /** Een gewoon rekenblad met deze rekentekst, voor een rapporttemplate dat een rekenblad is. */
+  voegRekenbladToe(naam: string, bron: string): string;
   /** De open kaartdiensten van het thema bevragen (requirements/quickscan/bronnen.ts); geeft het bijgewerkte document. */
   quickscanOphalen(doc: QuickscanDocument): Promise<QuickscanDocument>;
   /** Het kadastrale perceel op een punt in RD; null als er geen is. */

@@ -32,6 +32,11 @@ import bouwaanvraagWoning from "./ingebouwd/bouwaanvraag-woning.json" with { typ
 import omgevingstoetsGraafwerk from "./ingebouwd/omgevingstoets-graafwerk.json" with { type: "json" };
 import uitvoering from "./ingebouwd/uitvoering.json" with { type: "json" };
 import bestekEnOplevering from "./ingebouwd/bestek-en-oplevering.json" with { type: "json" };
+import kostenraming from "./ingebouwd/kostenraming.json" with { type: "json" };
+import grondbalans from "./ingebouwd/grondbalans.json" with { type: "json" };
+import parkeerbalans from "./ingebouwd/parkeerbalans.json" with { type: "json" };
+import stellplatznachweis from "./ingebouwd/stellplatznachweis.json" with { type: "json" };
+import hemelwater from "./ingebouwd/hemelwater.json" with { type: "json" };
 
 /** Ongelezen: rapporttemplates.ts controleert ze (INGEBOUWD). */
 export const INGEBOUWDE_BESTANDEN: Record<string, unknown> = {
@@ -60,4 +65,9 @@ export const INGEBOUWDE_BESTANDEN: Record<string, unknown> = {
   "beng-appartement.json": bengAppartement,
   "beng-kantoor.json": bengKantoor,
   "opleverdossier.json": opleverdossier,
+  "kostenraming.json": kostenraming,
+  "grondbalans.json": grondbalans,
+  "parkeerbalans.json": parkeerbalans,
+  "stellplatznachweis.json": stellplatznachweis,
+  "hemelwater.json": hemelwater,
 };

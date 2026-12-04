@@ -44,8 +44,12 @@ export interface Tekst {
 export const GROEPEN = ["rapporten", "gebouw", "regelgeving", "omgeving", "uitvoering", "energie", "oplevering"] as const;
 export type TemplateGroep = (typeof GROEPEN)[number];
 
-/** De bladsoorten die een template kan aanmaken. */
-export const SOORTEN = ["oppervlakte", "pve", "bbl", "plan", "energie", "oplevering", "quickscan"] as const;
+/**
+ * De bladsoorten die een template kan aanmaken. Een `rekenblad` is een gewoon rekenblad: de
+ * rekentekst staat in het template (`bron`), met invoervelden, uitwerking en afdruk zoals elk
+ * ander blad. Zo is een nieuw soort rapport een stuk rekentekst, geen eigen bladsoort.
+ */
+export const SOORTEN = ["oppervlakte", "pve", "bbl", "plan", "energie", "oplevering", "quickscan", "rekenblad"] as const;
 export type BladSoort = (typeof SOORTEN)[number];
 
 /** De bibliotheken van een planblad (de kern kent er drie). */
@@ -65,6 +69,8 @@ export interface TemplateBlad {
   gebouwfunctie?: string;
   /** Een eigen template: de inhoud van het bewaarde blad, zonder wat bij één project hoort. */
   document?: Record<string, unknown>;
+  /** Rekenblad: de rekentekst, als tekst of per taal. */
+  bron?: string | Tekst;
 }
 
 export interface RapportTemplate {
@@ -74,8 +80,15 @@ export interface RapportTemplate {
   naam: Tekst;
   uitleg: Tekst;
   bladen: TemplateBlad[];
+  /** Het land waar dit rapport bij hoort (code uit de projectgegevens, zoals NL); zonder: elk land. */
+  land?: string;
+  /** Een concept: de opzet staat, de inhoud is nog niet nagekeken. */
+  status?: "concept";
 }
 
+const LAND = /^[A-Z]{2}$/;
+/** Een rekentekst in een template mag lang zijn, maar niet onbegrensd. */
+const MAX_BRON = 400_000;
 const ID = /^[a-z0-9]+(-[a-z0-9]+)*$/;
 const MAX_ID = 80;
 const MAX_NAAM = 200;
@@ -84,8 +97,8 @@ const MAX_BLADEN = 20;
 /** Een template met documenten mag groot zijn (een bestek), maar niet onbegrensd. */
 export const MAX_TEKENS = 4 * 1024 * 1024;
 
-const BLADVELDEN = new Set(["soort", "naam", "bibliotheek", "thema", "sjabloon", "gebouwfunctie", "document"]);
-const TEMPLATEVELDEN = new Set(["formaat", "id", "groep", "naam", "uitleg", "bladen"]);
+const BLADVELDEN = new Set(["soort", "naam", "bibliotheek", "thema", "sjabloon", "gebouwfunctie", "document", "bron"]);
+const TEMPLATEVELDEN = new Set(["formaat", "id", "groep", "naam", "uitleg", "bladen", "land", "status"]);
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
 
@@ -138,6 +151,13 @@ function leesBlad(x: unknown, nr: number): TemplateBlad | string {
     if (!BUILDING_FUNCTIONS.includes(x.gebouwfunctie as IProject["buildingFunction"])) return `${waar}: onbekende gebouwfunctie "${String(x.gebouwfunctie)}"`;
     blad.gebouwfunctie = x.gebouwfunctie as string;
   }
+  if (x.bron !== undefined && soort !== "rekenblad") return `${waar}: "bron" hoort niet bij ${soort}`;
+  if (soort === "rekenblad") {
+    const bron = typeof x.bron === "string" ? (x.bron.trim() && x.bron.length <= MAX_BRON ? x.bron : null) : leesTekst(x.bron, MAX_BRON, false);
+    if (!bron) return `${waar}: een rekenblad vraagt de rekentekst in "bron"`;
+    if (x.document !== undefined) return `${waar}: "document" hoort niet bij rekenblad`;
+    blad.bron = bron;
+  }
   if (x.document !== undefined) {
     if (!isObject(x.document)) return `${waar}: het document is geen object`;
     if (soort === "quickscan" && x.document.thema !== undefined && x.document.thema !== blad.thema) return `${waar}: het document hoort bij een ander thema`;
@@ -179,8 +199,23 @@ export function leesTemplate(x: unknown): Gelezen {
   } catch {
     return weg("niet als JSON te schrijven");
   }
-  return { template: { formaat: FORMAAT, id: x.id, groep: x.groep as TemplateGroep, naam, uitleg, bladen }, fout: null };
+  if (x.land !== undefined && (typeof x.land !== "string" || !LAND.test(x.land))) return weg("ongeldig land (twee hoofdletters, zoals NL)");
+  if (x.status !== undefined && x.status !== "concept") return weg(`onbekende status "${String(x.status)}"`);
+  return {
+    template: {
+      formaat: FORMAAT, id: x.id, groep: x.groep as TemplateGroep, naam, uitleg, bladen,
+      ...(typeof x.land === "string" ? { land: x.land } : {}),
+      ...(x.status === "concept" ? { status: "concept" as const } : {}),
+    },
+    fout: null,
+  };
 }
+
+/** De landen waar ingebouwde of eigen templates voor zijn, op code. */
+export const landenVan = (lijst: readonly RapportTemplate[]): string[] => [...new Set(lijst.map((t) => t.land).filter((l): l is string => !!l))].sort();
+
+/** Of een template bij dit land hoort: een template zonder land hoort bij elk land, en zonder keuze past alles. */
+export const pastBijLand = (t: RapportTemplate, land: string | null): boolean => !land || !t.land || t.land === land;
 
 /** Eén blad of meer: enkel of samengesteld. */
 export const isSamengesteld = (t: RapportTemplate) => t.bladen.length > 1;
@@ -387,10 +422,13 @@ export interface TemplateDoel {
   voegEnergieToe(naam?: string, model?: IProject): string;
   voegOpleveringToe(naam?: string, dossier?: OpleverDossier): string;
   voegQuickscanToe(thema: QuickscanThema, naam?: string, doc?: QuickscanDocument): string;
+  /** Een gewoon rekenblad met deze rekentekst. */
+  voegRekenbladToe(naam: string, bron: string): string;
 }
 
 /** Een blad dat klaarstaat om in het project te komen. */
 type Klaar =
+  | { soort: "rekenblad"; naam?: string; bron: string }
   | { soort: "plan"; naam?: string; bibliotheek: string; doc: PlanDocument }
   | { soort: "oppervlakte"; naam?: string; doc: OppervlakteDocument }
   | { soort: "pve"; naam?: string; doc: PveDocument }
@@ -451,6 +489,8 @@ function bereidVoor(t: RapportTemplate, doel: TemplateDoel, ctx: Context, taal: 
           return { soort: "oplevering", naam, doc: b.document ? alsConcept(leesOpleverDossier(b.document)) : leegDossier() };
         case "quickscan":
           return { soort: "quickscan", naam, thema: b.thema as QuickscanThema, doc: quickscanVoor(b, doel.kern, ctx) };
+        case "rekenblad":
+          return { soort: "rekenblad", naam, bron: inTaal(b.bron as string | Tekst, taal) };
       }
     } catch (err) {
       throw new Error(`blad ${i + 1} (${b.soort}): ${(err as Error)?.message ?? String(err)}`);
@@ -504,6 +544,10 @@ export function pasTemplateToe(t: RapportTemplate, doel: TemplateDoel, ctx: Cont
         break;
       case "quickscan":
         id = doel.voegQuickscanToe(k.thema, k.naam, k.doc);
+        break;
+      case "rekenblad":
+        // Zonder naam in het template heet het blad naar het template zelf.
+        id = doel.voegRekenbladToe(k.naam ?? inTaal(t.naam, taal), k.bron);
         break;
     }
     uit.push({ id, soort: k.soort });

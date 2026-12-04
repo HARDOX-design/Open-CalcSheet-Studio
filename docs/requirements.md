@@ -13,7 +13,8 @@ tussen de gewichtenbibliotheek en de Library (zie [rapporttemplates.md](rapportt
 Een template zet één blad met een voorinstelling in het project (een PvE uit het sjabloon
 appartement, een stikstof-quickscan voor een verbouwing, BENG voor een kantoor) of meer bladen
 tegelijk (haalbaarheid woningbouw, bouwaanvraag, de vijf quickscans voor graafwerk). Dezelfde
-templates staan in **Blad toevoegen**. Het lint heeft geen eigen tab Requirements; een open
+templates staan in **Rapport toevoegen**, per land en met gewone rekenbladen als rapport
+([rapporttemplates.md](rapporttemplates.md)). Het lint heeft geen eigen tab Requirements; een open
 Requirements-blad krijgt wel een tab met de knoppen van die module (importeren, vaststellen,
 **Bewaar als template** en dergelijke).
 
@@ -70,7 +71,7 @@ standaardwaarde, zodat een oud project en een draaiende app (HMR) blijven werken
   (`voeg…Toe`, `zet…`, `zetBouwmodel`, `kiesNormpakket`). Ze lopen mee in de geschiedenis,
   in het bewaren tussen sessies, in nieuw, openen en opslaan.
 - **Lint:** een tab per open module (`store/moduleLint.ts`); geen eigen tab Requirements.
-- **Projectpaneel en Blad toevoegen:** de bibliotheek Rapporttemplates
+- **Projectpaneel en Rapport toevoegen:** de bibliotheek Rapporttemplates
   (`requirements/templates/`), en de eigen templates in de instellingen van de app
   (`requirementsRapporttemplates`).
 - **Werkruimte (`App.tsx`):** een Requirements-blad opent in zijn editor, Model en bouwplaats

@@ -44,6 +44,12 @@ function storeDoel(): TemplateDoel {
     voegEnergieToe: (naam, model) => s().voegEnergieToe(naam, model),
     voegOpleveringToe: (naam, dossier) => s().voegOpleveringToe(naam, dossier),
     voegQuickscanToe: (thema, naam, doc) => s().voegQuickscanToe(thema, naam, doc),
+    voegRekenbladToe: (naam, bron) => {
+      const id = s().voegToe("leeg", naam, bron);
+      // Precies de naam van het rapport, zonder volgnummer erachter als hij nog vrij is.
+      if (!s().exemplaren.some((e) => e.id !== id && e.naam === naam)) s().hernoem(id, naam);
+      return id;
+    },
   };
 }
 

@@ -32,7 +32,8 @@
     "plan": "Plan",
     "energie": "Energie (BENG)",
     "oplevering": "Opleverdossier",
-    "quickscan": "Quickscan"
+    "quickscan": "Quickscan",
+    "rekenblad": "Rekenblad"
   },
   "plan": {
     "blvc": "BLVC-plan",
@@ -84,7 +85,9 @@
     "bewaarUitleg": "Bewaar dit blad als eigen rapporttemplate; het staat daarna in de bibliotheek Rapporttemplates onder Eigen"
   },
   "kiezer": {
-    "kop": "Rapporttemplates (Requirements)",
-    "uitleg": "Een blad van Requirements met een voorinstelling, of een rapport van meer bladen in één keer. Dezelfde templates staan in het projectpaneel."
-  }
+    "kop": "Rapporten",
+    "uitleg": "Een rapport zet één blad of meer bladen tegelijk in het project. Elk blad kunt u daarna invullen, bekijken en afdrukken zoals elk ander blad."
+  },
+  "concept": "concept",
+  "conceptUitleg": "Concept: de opzet staat, de inhoud is nog niet nagekeken. Controleer de uitgangspunten zelf."
 }

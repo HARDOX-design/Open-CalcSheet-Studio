@@ -3,14 +3,15 @@ import i18next from "../../i18n/config";
 import Icoon from "../../components/Icoon";
 import { useEigenTemplates } from "./eigenTemplates";
 import { voegTemplateToe } from "./inApp";
-import { GROEPEN, INGEBOUWD, inTaal, isEigen, type RapportTemplate } from "./rapporttemplates";
-import { templateIcoon, templatePast } from "./templateTeksten";
+import { GROEPEN, INGEBOUWD, inTaal, isEigen, pastBijLand, type RapportTemplate } from "./rapporttemplates";
+import { bladOmschrijving, templateIcoon, templatePast } from "./templateTeksten";
 import "./RapporttemplatesSectie.css";
 
 /**
- * De rapporttemplates in Blad toevoegen (components/calc/ModuleKiezer.tsx): dezelfde templates
- * als in de bibliotheek in het projectpaneel, als tegels per groep, met het zoekveld van het
- * scherm. Een klik kiest, een dubbelklik, Enter of Toevoegen past het template toe.
+ * De rapporten in Rapport toevoegen (het tabblad Rapporten van components/calc/ModuleKiezer.tsx):
+ * dezelfde templates als in de bibliotheek in het projectpaneel, als tegels per groep, met het
+ * zoekveld van het scherm en een keuze voor het land. Een klik kiest en toont de uitleg en de
+ * bladen, een dubbelklik, Enter of Toevoegen past het template toe.
  */
 
 /** Het voorvoegsel van een keuze in de kiezer; de rest is het id van het template. */
@@ -34,34 +35,51 @@ export async function voegKeuzeToe(keuze: string): Promise<void> {
   }
 }
 
-/** De templates die bij de zoektekst passen, per groep (eigen als laatste). */
-function useGevonden(zoek: string) {
+/** De templates die bij de zoektekst en het land passen, per groep (eigen als laatste). */
+function useGevonden(zoek: string, land: string | null) {
   const { t, i18n } = useTranslation("rapporttemplates");
   const eigen = useEigenTemplates((s) => s.lijst);
   return [...GROEPEN, "eigen" as const]
-    .map((g) => ({ g, lijst: (g === "eigen" ? eigen : INGEBOUWD.filter((x) => x.groep === g && !isEigen(x))).filter((x) => templatePast(x, zoek, t, i18n.language)) }))
+    .map((g) => ({
+      g,
+      lijst: (g === "eigen" ? eigen : INGEBOUWD.filter((x) => x.groep === g && !isEigen(x)))
+        .filter((x) => pastBijLand(x, land) && templatePast(x, zoek, t, i18n.language)),
+    }))
     .filter((x) => x.lijst.length > 0);
 }
 
-/** Of er templates bij de zoektekst passen; dan is "niets gevonden" in de kiezer niet waar. */
-export const useTemplateTreffers = (zoek: string) => useGevonden(zoek).length > 0;
+/** Of er templates bij de zoektekst en het land passen; dan is "niets gevonden" in de kiezer niet waar. */
+export const useTemplateTreffers = (zoek: string, land: string | null = null) => useGevonden(zoek, land).length > 0;
 
-export default function TemplateKiezer({ zoek, gekozen, onKies, onVoegToe }: {
+export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onVoegToe }: {
   zoek: string;
+  /** Alleen de rapporten van dit land en die bij elk land horen; zonder: alle. */
+  land?: string | null;
   gekozen: string | null;
   onKies: (keuze: string, naam: string) => void;
   onVoegToe: (keuze: string, naam: string) => void;
 }) {
   const { t, i18n } = useTranslation("rapporttemplates");
   const taal = i18n.language;
-  const groepen = useGevonden(zoek);
+  const groepen = useGevonden(zoek, land);
   if (groepen.length === 0) return null;
   const aantal = groepen.reduce((s, x) => s + x.lijst.length, 0);
+  const keus = gekozen ? templateVanKeuze(gekozen) : undefined;
 
   return (
     <section className="mk-groep mk-niveau-0">
       <h3>{t("kiezer.kop")} <span className="mk-aantal">{aantal}</span></h3>
       <p className="mk-norm-uitleg">{t("kiezer.uitleg")}</p>
+      {/* Het gekozen rapport: wat het is en welke bladen het in het project zet. */}
+      {keus && (
+        <div className="rt-keus" role="status">
+          <strong>{inTaal(keus.naam, taal)}</strong>
+          {keus.status === "concept" && <span className="rt-merk rt-concept" title={t("conceptUitleg")}>{t("concept")}</span>}
+          {keus.land && <span className="rt-merk">{keus.land}</span>}
+          {inTaal(keus.uitleg, taal) && <p>{inTaal(keus.uitleg, taal)}</p>}
+          <p className="rt-keus-bladen">{t("maaktBladen")} {keus.bladen.map((b) => bladOmschrijving(b, t, taal)).join(" · ")}</p>
+        </div>
+      )}
       {groepen.map(({ g, lijst }) => (
         <section key={g} className="mk-groep mk-niveau-1">
           <h4>{t(`groep.${g}`)} <span className="mk-aantal">{lijst.length}</span></h4>
@@ -88,6 +106,8 @@ export default function TemplateKiezer({ zoek, gekozen, onKies, onVoegToe }: {
                   </span>
                   <span className="mk-onder zonder-stip">
                     <span className="mk-status">{t("aantalBladen", { count: x.bladen.length })}</span>
+                    {x.land && <span className="rt-merk">{x.land}</span>}
+                    {x.status === "concept" && <span className="rt-merk rt-concept" title={t("conceptUitleg")}>{t("concept")}</span>}
                   </span>
                 </button>
               );

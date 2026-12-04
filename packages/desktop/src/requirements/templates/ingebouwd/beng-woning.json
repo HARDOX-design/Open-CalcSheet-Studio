@@ -2,6 +2,7 @@
   "formaat": 1,
   "id": "beng-woning",
   "groep": "energie",
+  "land": "NL",
   "naam": {
     "nl": "BENG, grondgebonden woning",
     "en": "BENG, single-family house",

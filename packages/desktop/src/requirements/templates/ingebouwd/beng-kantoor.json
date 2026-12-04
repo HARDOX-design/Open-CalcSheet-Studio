@@ -2,6 +2,7 @@
   "formaat": 1,
   "id": "beng-kantoor",
   "groep": "energie",
+  "land": "NL",
   "naam": {
     "nl": "BENG, kantoor",
     "en": "BENG, office",

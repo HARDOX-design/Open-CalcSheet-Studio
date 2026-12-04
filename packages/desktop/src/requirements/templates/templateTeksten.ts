@@ -6,6 +6,8 @@ import { inTaal, type RapportTemplate, type TemplateBlad } from "./rapporttempla
 export function bladOmschrijving(b: TemplateBlad, t: TFunction<"rapporttemplates">, taal: string): string {
   const soort =
     b.soort === "plan" ? t(`plan.${b.bibliotheek}`) : b.soort === "quickscan" ? t(`thema.${b.thema}`) : t(`soort.${b.soort}`);
+  // Een rekenblad zonder eigen naam heet naar het template; dan volstaat de soort.
+  if (b.soort === "rekenblad" && b.naam === undefined) return soort;
   const naam = b.naam === undefined ? null : inTaal(b.naam, taal);
   const extra = [b.sjabloon ? t("metSjabloon", { sjabloon: b.sjabloon }) : null, b.document ? t("eigenInhoud") : null].filter(Boolean).join(", ");
   const kop = naam && naam !== soort ? `${naam} (${soort})` : soort;
@@ -31,6 +33,8 @@ export function templateIcoon(tpl: RapportTemplate): { id: string; uit: Sprite }
       return { id: "file.structure", uit: "calculations" };
     case "quickscan":
       return { id: "view.search", uit: "standard" };
+    case "rekenblad":
+      return { id: "report.generate", uit: "standard" };
   }
 }
 

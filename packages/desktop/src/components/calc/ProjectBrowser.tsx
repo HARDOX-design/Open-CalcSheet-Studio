@@ -234,6 +234,7 @@ export default function ProjectBrowser() {
   // store/moduleKiezer.ts.
   const nieuwId = useModuleKiezer((s) => s.nieuwId);
   const naamKlaar = useModuleKiezer((s) => s.naamKlaar);
+  const openRapporten = useModuleKiezer((s) => s.openen);
 
   const exemplaren = useProjectStore((s) => s.exemplaren);
   const activeId = useProjectStore((s) => s.activeId);
@@ -284,6 +285,11 @@ export default function ProjectBrowser() {
           ))}
 
           <BladToevoegen />
+          {/* Een rapport uit de bibliotheek: een bestek, een plan, een quickscan, een berekening. */}
+          <button className="pb-rij pb-toevoegen" title={tw("project.rapportToevoegenUitleg")} onClick={() => openRapporten("rapporten")}>
+            <Icoon id="report.cover" />
+            <span className="pb-naam">{tw("project.rapportToevoegen")}</span>
+          </button>
           <RapportAlsBladen />
 
           {/* Alleen als er iets bij te werken is; bijwerken gaat altijd via de vergelijking. */}

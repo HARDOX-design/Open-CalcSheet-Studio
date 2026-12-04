@@ -56,7 +56,8 @@ try {
   const { QUICKSCAN_BLAD, THEMAS } = await server.ssrLoadModule("/src/store/quickscanBlad.ts");
   await laadKern();
   const st = () => useProjectStore.getState();
-  const BLAD_VAN = { plan: PLAN_BLAD, oppervlakte: OPPERVLAKTE_BLAD, pve: PVE_BLAD, bbl: BBL_BLAD, energie: ENERGIE_BLAD, oplevering: OPLEVER_BLAD, quickscan: QUICKSCAN_BLAD };
+  const BLAD_VAN = { plan: PLAN_BLAD, oppervlakte: OPPERVLAKTE_BLAD, pve: PVE_BLAD, bbl: BBL_BLAD, energie: ENERGIE_BLAD, oplevering: OPLEVER_BLAD, quickscan: QUICKSCAN_BLAD, rekenblad: "leeg" };
+  const kern = await import("../packages/core/dist/index.js");
 
   // ── 1. De ingebouwde templates ──────────────────────────────────────────────
   const bestanden = readdirSync(`${MAP}/ingebouwd`).filter((f) => f.endsWith(".json")).sort();
@@ -119,6 +120,11 @@ try {
         if (b.sjabloon) assert.equal(ex.quickscan.stikstof.inzet.sjabloon, b.sjabloon, `${t.id}: stikstofsjabloon`);
       }
       if (b.soort === "energie") assert.equal(ex.energie.buildingFunction, b.gebouwfunctie, `${t.id}: gebouwfunctie`);
+      if (b.soort === "rekenblad") {
+        // Een gewoon rekenblad: de rekentekst van het template, onder de naam van het template.
+        assert(Object.values(typeof b.bron === "string" ? { x: b.bron } : b.bron).includes(ex.source), `${t.id}: de rekentekst staat in het blad`);
+        assert(Object.values(t.naam).includes(ex.naam), `${t.id}: het blad heet naar het template (${ex.naam})`);
+      }
     });
     const opp = nieuw.find((n) => n.soort === "oppervlakte");
     for (const n of nieuw.filter((x) => x.soort === "pve" || x.soort === "bbl")) {
@@ -131,6 +137,43 @@ try {
     assert.equal(st().exemplaren.length, voor, `${t.id}: één keer ongedaan maken haalt alles weg`);
   }
   ok("elk ingebouwd template maakt de juiste bladen met hun voorinstelling, als één stap ongedaan maken");
+
+  // Een rapport als rekenblad rekent in elke taal door zonder fout, en een toets erin slaagt
+  // met de voorbeeldwaarden.
+  const rekenbladen = rt.INGEBOUWD.filter((t) => t.bladen.some((b) => b.soort === "rekenblad"));
+  assert(rekenbladen.length >= 5, "er zijn rapporten die een rekenblad zijn");
+  for (const t of rekenbladen) {
+    for (const b of t.bladen.filter((x) => x.soort === "rekenblad")) {
+      for (const taal of ["nl", "en", "lt"]) {
+        const bron = rt.inTaal(b.bron, taal);
+        const r = kern.evaluateMetScope(kern.parse(bron), {}, {}, {});
+        const fout = JSON.stringify(r.nodes ?? []).match(/"(?:error|fout)":"([^"]+)"/);
+        assert.equal(fout, null, `${t.id} (${taal}): ${fout?.[1]}`);
+        if (r.scope.UC !== undefined) assert(Number(r.scope.UC) > 0 && Number(r.scope.UC) <= 1, `${t.id} (${taal}): UC ${r.scope.UC} met de voorbeeldwaarden`);
+      }
+    }
+  }
+  // Handberekening kostenraming: 1500 m² · (1400 + 450 + 60) = 2 865 000; +8% = 3 094 200; +5% = 3 248 910;
+  // +15% = 3 736 246,50; +10% = 4 109 871,15.
+  const raming = kern.evaluateMetScope(kern.parse(rt.inTaal(rt.INGEBOUWD.find((t) => t.id === "kostenraming").bladen[0].bron, "nl")), {}, {}, {}).scope;
+  assert(Math.abs(parseFloat(String(raming.K_totaal)) - 4109871.15) < 0.01, `kostenraming: ${raming.K_totaal}`);
+  // Handberekening grondbalans: (540 − 150) · 1,2 = 468 m³ → 32 vrachten van 15 m³; (220 − 150) · 1,2 = 84 m³ → 6.
+  const grond = kern.evaluateMetScope(kern.parse(rt.inTaal(rt.INGEBOUWD.find((t) => t.id === "grondbalans").bladen[0].bron, "nl")), {}, {}, {}).scope;
+  assert.equal(Number(grond.n_afvoer), 32);
+  assert.equal(Number(grond.n_aanvoer), 6);
+  ok(`${rekenbladen.length} rapporten zijn een rekenblad: rekenen door in nl, en en lt, de toets slaagt met de voorbeeldwaarden, kostenraming en grondbalans kloppen met de handberekening`);
+
+  // Land en status: een template zonder land hoort bij elk land; het land filtert de rest.
+  const landen = rt.landenVan(rt.INGEBOUWD);
+  assert.deepEqual(landen, ["BE", "DE", "NL"]);
+  assert(rt.INGEBOUWD.some((t) => !t.land), "er zijn rapporten voor elk land");
+  for (const l of landen) {
+    const past = rt.INGEBOUWD.filter((t) => rt.pastBijLand(t, l));
+    assert(past.every((t) => !t.land || t.land === l) && past.some((t) => t.land === l), `land ${l}`);
+  }
+  assert.equal(rt.INGEBOUWD.filter((t) => rt.pastBijLand(t, null)).length, rt.INGEBOUWD.length, "zonder land: alles");
+  assert(rt.INGEBOUWD.filter((t) => t.status === "concept").length >= 5, "concepten zijn gemerkt");
+  ok(`landen ${landen.join(", ")}: het land filtert, een rapport zonder land hoort overal bij; concepten zijn gemerkt`);
 
   // Ook met een oppervlakteberekening die al in het project stond: de toets wijst naar de nieuwe.
   st().nieuwProject();
@@ -233,6 +276,10 @@ try {
     [null, /geen template/],
     [[basis], /geen template/],
     [{ ...basis, formaat: 2 }, /nieuwer/],
+    [{ ...basis, land: "nl" }, /land/],
+    [{ ...basis, status: "klaar" }, /status/],
+    [{ ...basis, bladen: [{ soort: "rekenblad" }] }, /rekentekst/],
+    [{ ...basis, bladen: [{ soort: "oppervlakte", bron: "a = 1" }] }, /bron/],
     [{ ...basis, formaat: "1" }, /formaat/],
     [{ ...basis, extra: 1 }, /onbekend veld "extra"/],
     [{ ...basis, id: "Met Spatie" }, /ongeldig id/],
@@ -243,7 +290,7 @@ try {
     [{ ...basis, uitleg: undefined }, /uitleg/],
     [{ ...basis, bladen: [] }, /1 tot 20/],
     [{ ...basis, bladen: Array.from({ length: 21 }, () => ({ soort: "bbl" })) }, /1 tot 20/],
-    [{ ...basis, bladen: [{ soort: "rekenblad" }] }, /onbekende soort/],
+    [{ ...basis, bladen: [{ soort: "tekening" }] }, /onbekende soort/],
     [{ ...basis, bladen: [{ soort: "plan" }] }, /bibliotheek/],
     [{ ...basis, bladen: [{ soort: "plan", bibliotheek: "brandveiligheid" }] }, /bibliotheek/],
     [{ ...basis, bladen: [{ soort: "quickscan" }] }, /thema/],
@@ -283,6 +330,7 @@ try {
     voegBblToe: (n, d) => st().voegBblToe(n, d), zetBbl: (id, d) => st().zetBbl(id, d),
     voegEnergieToe: (n, d) => st().voegEnergieToe(n, d), voegOpleveringToe: (n, d) => st().voegOpleveringToe(n, d),
     voegQuickscanToe: (th, n, d) => st().voegQuickscanToe(th, n, d),
+    voegRekenbladToe: (n, b) => st().voegToe("leeg", n, b),
     eigenRapporttemplates: () => useEigenTemplates.getState().lijst,
     inEenStap: inApp.inEenStap,
     selecteer: (id) => st().selecteer(id),

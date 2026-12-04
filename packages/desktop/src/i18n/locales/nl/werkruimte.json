@@ -141,19 +141,22 @@
       "modules": "Modules",
       "bibliotheek": "Bibliotheek",
       "normbestanden": "Normbestanden",
-      "online": "Online bibliotheek"
+      "online": "Online bibliotheek",
+      "rapporten": "Rapporten"
     },
     "zoekLabel": {
       "modules": "Zoek een module",
       "bibliotheek": "Zoek in de bibliotheek",
       "normbestanden": "Zoek een lokaal normbestand",
-      "online": "Zoek in de online bibliotheek"
+      "online": "Zoek in de online bibliotheek",
+      "rapporten": "Zoek een rapport"
     },
     "zoekPlaceholder": {
       "modules": "Zoek een module…",
       "bibliotheek": "Zoek in de bibliotheek…",
       "normbestanden": "Zoek een lokaal normbestand…",
-      "online": "Zoek modules, normen…"
+      "online": "Zoek modules, normen…",
+      "rapporten": "Zoek een rapport…"
     },
     "nietsGevonden": "Niets gevonden voor \"{{zoek}}\".",
     "nietBeschikbaar": "{{naam}} — nog niet beschikbaar",
@@ -187,7 +190,11 @@
       "fem": "Open FEM Studio-project toevoegen",
       "femLater": "Komt later",
       "femUitleg": "Een project uit Open FEM Studio aan dit rapport toevoegen. Dit komt later; nu kan het nog niet."
-    }
+    },
+    "titelRapport": "Rapport toevoegen",
+    "land": "Land",
+    "alleLanden": "Alle landen",
+    "geenRapporten": "Voor dit land zijn er nog geen rapporten. Kies Alle landen."
   },
   "normen": {
     "terug": "← Normbestanden",
@@ -1119,7 +1126,9 @@
   "project": {
     "nieuweNaam": "Nieuw project",
     "leegBladNaam": "Blad",
-    "leegBladTitel": "Nieuw blad"
+    "leegBladTitel": "Nieuw blad",
+    "rapportToevoegen": "Rapport toevoegen",
+    "rapportToevoegenUitleg": "Kies een rapport uit de bibliotheek: een bestek, een plan, een quickscan of een berekening. Het komt als blad in het project."
   },
   "belastingsgevallen": {
     "titel": "Belastingsgevallen",

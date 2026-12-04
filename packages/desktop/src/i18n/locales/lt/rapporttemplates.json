@@ -34,7 +34,8 @@
     "plan": "Planas",
     "energie": "Energija (BENG)",
     "oplevering": "Perdavimo dokumentacija",
-    "quickscan": "Greitoji patikra"
+    "quickscan": "Greitoji patikra",
+    "rekenblad": "Skaičiavimo lapas"
   },
   "plan": {
     "blvc": "BLVC planas",
@@ -88,7 +89,9 @@
     "bewaarUitleg": "Įrašyti šį lapą kaip savą ataskaitos šabloną; jis atsiras bibliotekoje „Ataskaitų šablonai“ skiltyje Savi"
   },
   "kiezer": {
-    "kop": "Ataskaitų šablonai (Requirements)",
-    "uitleg": "Requirements lapas su nustatymais arba kelių lapų ataskaita iš karto. Tie patys šablonai yra projekto skydelyje."
-  }
+    "kop": "Ataskaitos",
+    "uitleg": "Ataskaita į projektą įdeda vieną ar kelis lapus iš karto. Kiekvieną lapą pildote, peržiūrite ir spausdinate kaip bet kurį kitą lapą."
+  },
+  "concept": "juodraštis",
+  "conceptUitleg": "Juodraštis: struktūra paruošta, turinys dar neperžiūrėtas. Prielaidas patikrinkite patys."
 }
