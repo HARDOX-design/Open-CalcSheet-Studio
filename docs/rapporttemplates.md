@@ -178,9 +178,14 @@ voorbereid, en kan één ervan niet, dan komt er niets in het project.
 
 ## Keuzes
 
-- **Bladen in het huidige rapport.** Een project heeft één rapport; een template zet zijn
-  bladen achteraan in het huidige project, als één stap in de geschiedenis. Een nieuw project
-  beginnen met een template is: nieuw project, dan het template.
+- **In het open rapport, of als nieuw rapport.** Een project kan meer rapporten hebben
+  ([projectmodel.md](projectmodel.md)). In Rapport toevoegen staat de keuze **Als nieuw
+  rapport in het project**: aan komen de bladen in een nieuw rapport met de naam van het
+  gekozen rapport als titel, uit komen ze achteraan in het rapport dat open staat. De keuze
+  staat standaard aan als het open rapport al bladen heeft. Het is in beide gevallen één
+  stap in de geschiedenis. De bibliotheek in het projectpaneel en de MCP-tool zetten de
+  bladen in het open rapport. **Leeg rapport toevoegen**, onder de rapporten in het
+  projectpaneel, maakt een rapport zonder bladen.
 - **Gebundeld, niet opgehaald.** De ingebouwde templates zitten in de app
   (`requirements/templates/ingebouwd/*.json`, ingelezen in `ingebouwd.ts`). Ze verwijzen naar
   bladsoorten en sjablonen van de kern die bij deze app-versie hoort; een template van elders
