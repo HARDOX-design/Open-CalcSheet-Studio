@@ -436,7 +436,30 @@ function trekstaafBouten() {
   return b.svg();
 }
 
+/** Een I-profiel langs x, uit drie blokken: onderflens, lijf en bovenflens. */
+function iLigger(b, x, y, z, lengte, hoogte, breedte, flens = 8, lijf = 8, kleuren = LICHT) {
+  b.blok(x, y - breedte / 2, z, lengte, breedte, flens, kleuren);
+  b.blok(x, y - lijf / 2, z + flens, lengte, lijf, hoogte - 2 * flens, kleuren);
+  b.blok(x, y - breedte / 2, z + hoogte - flens, lengte, breedte, flens, kleuren);
+}
+
+/** Liggeraansluiting op dwarskracht: een ligger met een korte kopplaat en bouten aan een kolom. */
+function liggerDwarskracht() {
+  const b = beeld();
+  b.schaduw(-30, -30, 60, 60, 46);
+  // de kolom
+  b.blok(-30, -30, 0, 60, 60, 240, LEI);
+  // de korte kopplaat tegen de kolom, met drie bouten naast het lijf
+  b.blok(30, -36, 78, 6, 72, 104, TURKOOIS);
+  for (const z of [92, 124, 156]) b.vlak([[36.3, 16, z], [36.3, 26, z], [36.3, 26, z + 10], [36.3, 16, z + 10]], LEI.rechts);
+  // de ligger
+  iLigger(b, 36, 0, 62, 176, 136, 56);
+  pijlOmlaag(b, 132, 0, 262, 204);
+  return b.svg();
+}
+
 const BEELDEN = {
+  "ligger-dwarskracht": liggerDwarskracht,
   hoeklassen,
   "trekstaaf-bouten": trekstaafBouten,
   meerpaalspoer,

@@ -1,7 +1,7 @@
 /**
  * Controlescript voor de modules voor staalverbindingen volgens NEN-EN 1993-1-8
- * (templates/hoeklassen.ts en templates/trekstaaf-bouten.ts). Het toepassingsgebied en de
- * vergelijking staan in docs/staalverbindingen.md.
+ * (templates/hoeklassen.ts, templates/trekstaaf-bouten.ts en templates/ligger-dwarskracht.ts).
+ * Het toepassingsgebied en de vergelijking staan in docs/staalverbindingen.md.
  *
  *   1. Gepubliceerde rekenvoorbeelden. Elk voorbeeld gaat met de invoer uit de publicatie
  *      door het blad; elke uitkomst moet binnen 2 % van het gedrukte getal liggen. Wijkt
@@ -64,6 +64,8 @@ const pct = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1).replac
 //           CTICM en SCI, 2010. Bijlage A.6.
 //   [SBE-S5] Steel Buildings in Europe, Single-Storey Steel Buildings, Part 5: Detailed Design
 //           of Trusses, CTICM en SCI, 2010. Bijlage B.
+//   [SBE-M5] Steel Buildings in Europe, Multi-Storey Steel Buildings, Part 5: Joint Design,
+//           CTICM en SCI, 2010. Par. 2.4 en 4.4.
 //   [P364]  M.E. Brettle, Steel Building Design: Worked Examples – Open Sections, SCI
 //           Publication P364, 2009. Voorbeeld 17 en 18.
 //   [SSSS]  J.Y.R. Liew, Design Guide for Buildable Steel Connections, Singapore Structural
@@ -193,9 +195,57 @@ const VOORBEELDEN = [
         uitleg: "de bron rekent het paar als symmetrisch aangesloten (0,9·A_net·f_u/γ_M2 = 589,7 kN voor twee); het blad rekent elk hoekstaal als met één been aangesloten (3.10.3, β_3 = 0,55)" },
     ],
   },
+  {
+    groep: "dwarskracht",
+    bestand: "ligger-dwarskracht.ts",
+    titel: "D1 — korte kopplaat met twaalf bouten",
+    bron: "[SBE-M5] par. 2.4, p. 5-14 t/m 5-20",
+    gegevens: "ligger h = 547, t_w = 9 mm in S275, kopplaat 430 × 200 × 12 in S275, 2 × 6 M20 8.8, d_0 = 22, e_1 = 40, p_1 = 70, p_3 = 140 mm (e_2 = 30 mm), las a = 5,7 mm, V_Ed = 550 kN. De bron geeft het ondersteunende deel niet; het is hier 20 mm, zodat het niet maatgeeft",
+    invoer: { h_b: "547", b_b: "210", t_w: "9", t_f: "15.7", r_b: "24", staal_b: "275", staal_p: "275", staal_o: "275", t_o: "20", b_p: "200", t_p: "12", p_3: "140", a_w: "5.7", n_1: "6", p_1: "70", e_1: "40", V_Ed: "550" },
+    rijen: [
+      { naam: "liggerlijf op afschuiving", lees: (u) => u.V_Rd_w, ref: 614, eenheid: "kN" },
+      { naam: "F_v,Rd per bout", lees: (u) => u.F_v_Rd, ref: 94, eenheid: "kN" },
+      { naam: "stuik kopplaat, bovenste bout", lees: (u) => u.F_b_e, ref: 107, eenheid: "kN" },
+      { naam: "stuik kopplaat, overige bouten", lees: (u) => u.F_b_i, ref: 142, eenheid: "kN" },
+      { naam: "boutgroep, 0,8·n·F_v,Rd", lees: (u) => u.F_Rd, ref: 902, eenheid: "kN" },
+      { naam: "kopplaat bruto", lees: (u) => u.V_Rd_g, ref: 1290, eenheid: "kN" },
+      { naam: "A_v,net", lees: (u) => u.A_v_net, ref: 3576, eenheid: "mm²" },
+      { naam: "kopplaat netto", lees: (u) => u.V_Rd_n, ref: 1420, eenheid: "kN" },
+      { naam: "A_nt", lees: (u) => u.A_nt, ref: 228, eenheid: "mm²" },
+      { naam: "A_nv", lees: (u) => u.A_nv, ref: 3228, eenheid: "mm²" },
+      { naam: "kopplaat blokafscheuring", lees: (u) => u.V_Rd_b, ref: 1182, eenheid: "kN" },
+      { naam: "kleinste keeldoorsnede, 0,48·t_w", lees: (u) => u.a_min, ref: 4.32, eenheid: "mm" },
+    ],
+  },
+  {
+    groep: "dwarskracht",
+    bestand: "ligger-dwarskracht.ts",
+    titel: "D2 — dubbele hoekstalen met zes bouten in het lijf",
+    bron: "[SBE-M5] par. 4.4, p. 5-68 t/m 5-82",
+    gegevens: "ligger h = 547, b = 210, t_w = 9, t_f = 15,7, r = 24 mm in S275, hoekstalen 90 × 90 × 10 lang 430 mm in S275, 6 M20 8.8 in het lijf en 2 × 6 in het ondersteunende deel, d_0 = 22, e_1 = 40, p_1 = 70, e_2 = 40, z = 50 mm, in het lijf e_1 = 90 en e_2 = 40 mm, V_Ed = 450 kN. Het ondersteunende deel is hier 20 mm",
+    invoer: { soort: "2", h_b: "547", b_b: "210", t_w: "9", t_f: "15.7", r_b: "24", staal_b: "275", staal_p: "275", staal_o: "275", t_o: "20", t_p: "10", e_2: "40", z_e: "50", e_2b: "40", e_1b: "90", n_1: "6", p_1: "70", e_1: "40", V_Ed: "450" },
+    rijen: [
+      { naam: "β, horizontaal aandeel", lees: (u) => u.β_e, ref: 0.102, eenheid: "" },
+      { naam: "bouten in het lijf, afschuiving", lees: (u) => u.V_Rd_1, ref: 962, eenheid: "kN" },
+      { naam: "stuik hoekstaal, verticaal", lees: (u) => u.F_bh_v, ref: 105, eenheid: "kN" },
+      { naam: "stuik hoekstaal, horizontaal", lees: (u) => u.F_bh_h, ref: 105, eenheid: "kN" },
+      { naam: "stuik in de hoekstalen", lees: (u) => u.V_Rd_2, ref: 1075, eenheid: "kN" },
+      { naam: "stuik lijf, verticaal", lees: (u) => u.F_bw_v, ref: 125, eenheid: "kN" },
+      { naam: "stuik lijf, horizontaal", lees: (u) => u.F_bw_h, ref: 94, eenheid: "kN" },
+      { naam: "stuik in het liggerlijf", lees: (u) => u.V_Rd_3, ref: 583, eenheid: "kN" },
+      { naam: "boutgroep ondersteunend deel", lees: (u) => u.F_Rd, ref: 902, eenheid: "kN" },
+      { naam: "hoekstalen bruto", lees: (u) => u.V_Rd_g, ref: 1076, eenheid: "kN" },
+      { naam: "hoekstalen netto", lees: (u) => u.V_Rd_n, ref: 1184, eenheid: "kN" },
+      { naam: "hoekstalen blokafscheuring", lees: (u) => u.V_Rd_b, ref: 954, eenheid: "kN" },
+      { naam: "A_v liggerlijf", lees: (u) => u.A_v, ref: 6001, eenheid: "mm²" },
+      { naam: "liggerlijf bruto", lees: (u) => u.V_Rd_wg, ref: 953, eenheid: "kN" },
+      { naam: "liggerlijf netto", lees: (u) => u.V_Rd_wn, ref: 956, eenheid: "kN" },
+      { naam: "liggerlijf blokafscheuring", lees: (u) => u.V_Rd_wb, ref: 501, eenheid: "kN" },
+    ],
+  },
 ];
 
-const GROEPEN = { hoeklassen: "Hoeklassen", trekstaaf: "Geboute trekverbinding" };
+const GROEPEN = { hoeklassen: "Hoeklassen", trekstaaf: "Geboute trekverbinding", dwarskracht: "Liggeraansluiting op dwarskracht" };
 
 console.log("\n1. Gepubliceerde rekenvoorbeelden");
 const tabellen = {};
@@ -311,6 +361,64 @@ function handTrek(i) {
   return { ...u, F_Rd: F_Rd / 1e3, UC_hoogst: Math.max(...Object.values(u)) };
 }
 
+/** Liggeraansluiting op dwarskracht: kopplaat of dubbele hoekstalen. */
+function handDwars(i) {
+  const STAAL = { 235: [360, 0.8], 275: [430, 0.85], 355: [490, 0.9], 460: [540, 1.0] };
+  const f_yb = i.sb, [f_ub1, β_w] = STAAL[i.sb], f_yp = i.sp, f_up = STAAL[i.sp][0], f_yo = i.so, f_uo = STAAL[i.so][0];
+  const d = i.d, d0 = i.d0, f_ub = Math.floor(i.klasse / 10) * 100;
+  const A_s = { 12: 84.3, 16: 157, 20: 245, 22: 303, 24: 353, 27: 459, 30: 561 }[d];
+  const F_v = (i.klasse === 109 || i.klasse === 68 ? 0.5 : 0.6) * f_ub * A_s / 1.25;
+  const kop = i.soort === 1;
+  const e2 = kop ? (i.bp - i.p3) / 2 : i.e2;
+  const h_p = 2 * i.e1 + (i.n1 - 1) * i.p1;
+  const stuik = (αd, k1, fu, t) => k1 * Math.min(αd, f_ub / fu, 1) * fu * d * t / 1.25;
+  const α_e = i.e1 / (3 * d0), α_i = i.n1 > 1 ? i.p1 / (3 * d0) - 0.25 : Infinity;
+  // Aan het ondersteunende deel: per bout de kleinste stuik van plaat (of hoekstaal) en ondersteuning.
+  const k_p = Math.min(2.8 * e2 / d0 - 1.7, kop ? 1.4 * i.p3 / d0 - 1.7 : Infinity, 2.5);
+  const k_o = Math.min(i.e2o > 0 ? 2.8 * i.e2o / d0 - 1.7 : Infinity, kop ? 1.4 * i.p3 / d0 - 1.7 : Infinity, 2.5);
+  const F_bo = stuik(α_i, k_o, f_uo, i.to);
+  const bouten = [];
+  for (let lijn = 0; lijn < 2; lijn++) for (let rij = 0; rij < i.n1; rij++) bouten.push(Math.min(stuik(rij === 0 ? α_e : α_i, k_p, f_up, i.tp), F_bo));
+  const F_Rd = 0.8 * F_v >= Math.max(...bouten) ? bouten.reduce((a, b) => a + b, 0) : bouten.length * Math.min(0.8 * F_v, ...bouten);
+  const V = i.V * 1e3;
+  const u = { UC_bout: V / F_Rd };
+  // Plaat of hoekstaal op afschuiving.
+  const k_bt = !kop || (h_p < 1.36 * i.p3 && i.n1 > 1) ? 0.5 : 1;
+  const V_g = 2 * h_p * i.tp * f_yp / (1.27 * Math.sqrt(3));
+  const V_n = 2 * i.tp * (h_p - i.n1 * d0) * f_up / (Math.sqrt(3) * 1.25);
+  const V_b = 2 * (k_bt * f_up * i.tp * (e2 - d0 / 2) / 1.25 + f_yp * i.tp * (h_p - i.e1 - (i.n1 - 0.5) * d0) / Math.sqrt(3));
+  const V_m = kop && h_p < 1.36 * i.p3 ? 2 * (i.tp * h_p * h_p / 6) * f_yp / ((i.p3 - i.tw) / 2) : Infinity;
+  u.UC_plaat = V / Math.min(V_g, V_n, V_b, V_m);
+  if (kop) {
+    u.UC_lijfbout = 0;
+    u.UC_lijf = V / (h_p * i.tw * f_yb / Math.sqrt(3));
+    u.UC_las = β_w * 1.25 * f_yb * i.tw / (Math.SQRT2 * f_ub1) / i.aw;
+  } else {
+    // Boutgroep in het lijf: het moment V·z geeft op de buitenste bout een horizontale kracht β·V.
+    const β = 6 * i.z / (i.n1 * (i.n1 + 1) * i.p1);
+    const paar = (ver, hor) => 1 / Math.hypot(1 / ver, β * i.n1 / hor);
+    const V_1 = 2 * i.n1 * F_v / Math.hypot(1, β * i.n1);
+    const V_2 = 2 * i.n1 * paar(
+      stuik(Math.min(α_e, α_i), Math.min(2.8 * e2 / d0 - 1.7, 2.5), f_up, i.tp),
+      stuik(e2 / (3 * d0), Math.min(2.8 * i.e1 / d0 - 1.7, 1.4 * i.p1 / d0 - 1.7, 2.5), f_up, i.tp));
+    const V_3 = i.n1 * paar(
+      stuik(Math.min(i.e1b / (3 * d0), α_i), Math.min(2.8 * i.e2b / d0 - 1.7, 2.5), f_ub1, i.tw),
+      stuik(i.e2b / (3 * d0), Math.min(2.8 * i.e1b / d0 - 1.7, 1.4 * i.p1 / d0 - 1.7, 2.5), f_ub1, i.tw));
+    u.UC_lijfbout = V / Math.min(V_1, V_2, V_3);
+    const A = 2 * i.b * i.tf + (i.h - 2 * i.tf) * i.tw + (4 - Math.PI) * i.r * i.r;
+    const A_v = A - 2 * i.b * i.tf + (i.tw + 2 * i.r) * i.tf;
+    u.UC_lijf = V / Math.min(
+      A_v * f_yb / Math.sqrt(3),
+      (A_v - i.n1 * d0 * i.tw) * f_ub1 / (Math.sqrt(3) * 1.25),
+      0.5 * f_ub1 * i.tw * (i.e2b - d0 / 2) / 1.25 + f_yb * i.tw * (i.e1b + (i.n1 - 1) * i.p1 - (i.n1 - 0.5) * d0) / Math.sqrt(3));
+    u.UC_las = 0;
+  }
+  const t_lim = (fy) => 0.36 * d * Math.sqrt(f_ub / fy);
+  u.UC_rot = Math.min(i.tp / t_lim(f_yp), i.to / t_lim(f_yo));
+  u.UC_afst = Math.max(1.2 * d0 / i.e1, 1.2 * d0 / e2, i.n1 > 1 ? 2.2 * d0 / i.p1 : 0, kop ? 2.4 * d0 / i.p3 : Math.max(1.2 * d0 / i.e2b, 1.2 * d0 / i.e1b), i.e2o > 0 ? 1.2 * d0 / i.e2o : 0);
+  return { ...u, F_Rd: F_Rd / 1e3, UC_hoogst: Math.max(...Object.values(u)) };
+}
+
 function vergelijk(naam, uit, hand, namen, tol = 1e-6) {
   for (const n of namen) {
     getest++;
@@ -360,6 +468,26 @@ console.log("\n2. Onafhankelijke uitwerking");
   waar("lange verbinding: β_Lf = 1 − (490 − 300)/(200·20) = 0,9525", Math.abs(doorreken("trekstaaf-bouten.ts", TREK[6][1]).uit.β_Lf - 0.9525) < 1e-9);
   // Eén bout, enkelsnedig: de stuik is begrensd op 1,5·f_u·d·t/γ_M2 = 1,5·360·20·10/1,25 = 86,4 kN.
   waar("één bout, enkelsnedig: stuik begrensd op 1,5·f_u·d·t/γ_M2 = 86,4 kN (3.6.1(10))", Math.abs(doorreken("trekstaaf-bouten.ts", TREK[5][1]).uit.F_b_e - 86.4) < 1e-9);
+
+  const D = { soort: 1, h: 300, b: 150, tw: 7.1, tf: 10.7, r: 15, sb: 235, so: 235, sp: 235, to: 10, e2o: 0, bp: 160, tp: 10, p3: 90, aw: 4, e2: 40, z: 50, e2b: 40, e1b: 70, d: 20, d0: 22, klasse: 88, n1: 3, p1: 70, e1: 40, V: 120 };
+  const DWARS = [
+    ["kopplaat, standaard", {}, D],
+    ["hoekstalen, standaard", { soort: "2" }, { ...D, soort: 2 }],
+    ["kopplaat, één bout per lijn", { n_1: "1", V_Ed: "40" }, { ...D, n1: 1, V: 40 }],
+    ["lage brede kopplaat: buiging in het vlak en de halve trekterm", { b_p: "240", p_3: "180", n_1: "2", V_Ed: "60" }, { ...D, bp: 240, p3: 180, n1: 2, V: 60 }],
+    ["kopplaat aan een dunne kolomflens met rand", { t_o: "6", e_2o: "30", staal_o: "355", staal_b: "355", a_w: "5" }, { ...D, to: 6, e2o: 30, so: 355, sb: 355, aw: 5 }],
+    ["hoekstalen, vijf bouten M24 10.9", { soort: "2", bout: "24", klasse: "109", d_0: "26", n_1: "5", p_1: "80", e_1: "45", e_2: "45", e_2b: "45", e_1b: "80", h_b: "550", b_b: "210", t_w: "11.1", t_f: "17.2", r_b: "24", staal_b: "355", staal_p: "275", z_e: "55", V_Ed: "400" },
+      { ...D, soort: 2, d: 24, klasse: 109, d0: 26, n1: 5, p1: 80, e1: 45, e2: 45, e2b: 45, e1b: 80, h: 550, b: 210, tw: 11.1, tf: 17.2, r: 24, sb: 355, sp: 275, z: 55, V: 400 }],
+  ];
+  for (const [naam, invoer, i] of DWARS) {
+    const r = doorreken("ligger-dwarskracht.ts", invoer);
+    const h = handDwars(i);
+    vergelijk(`dwarskracht, ${naam}`, r.uit, h, ["F_Rd", "UC_bout", ...(i.soort === 2 ? ["UC_lijfbout"] : ["UC_las"]), "UC_plaat", "UC_lijf", "UC_rot", "UC_afst"]);
+    waar(`dwarskracht, ${naam}: UC_max = ${r.uit.UC_max} is de hoogste UC, naar boven afgerond`, r.uit.UC_max === Math.ceil(h.UC_hoogst * 100 - 1e-9) / 100, String(h.UC_hoogst));
+  }
+  // De lage kopplaat: h_p = 2·40 + 70 = 150 < 1,36·180 = 244,8, dus buiging in het vlak:
+  // V_Rd,m = 2·(10·150²/6)·235/((180 − 7,1)/2) = 2·37500·235/86,45 = 203,9 kN.
+  waar("lage kopplaat: V_Rd,m = 2·W_el·f_y/((p_3 − t_w)/2) = 203,9 kN", Math.abs(doorreken("ligger-dwarskracht.ts", DWARS[3][1]).uit.V_Rd_m - 203.875) < 0.01, String(doorreken("ligger-dwarskracht.ts", DWARS[3][1]).uit.V_Rd_m));
 }
 
 // ── 3. De toestanden ─────────────────────────────────────────────────────────────────────
@@ -368,6 +496,7 @@ console.log("\n3. De toestanden");
   const BLADEN = [
     ["hoeklassen.ts", { N_Ed: "900" }, [{ a: "0" }, { l_las: "0" }, { eindkraters: "0", l_las: "8" }, { staalsoort: "0", f_u: "0" }]],
     ["trekstaaf-bouten.ts", { N_Ed: "900" }, [{ N_Ed: "0" }, { N_Ed: "-10" }, { d_0: "20" }, { t_st: "0" }, { n_1: "2.5" }, { p_1: "20" }, { b_st: "90" }, { staalsoort: "0", f_y: "500", f_u: "400" }]],
+    ["ligger-dwarskracht.ts", { V_Ed: "900" }, [{ V_Ed: "0" }, { h_b: "100" }, { t_o: "0" }, { p_3: "20" }, { d_0: "20" }, { n_1: "1.5" }, { soort: "2", n_1: "1" }, { soort: "2", e_1b: "20" }, { e_2o: "5" }, { a_w: "0" }]],
   ];
   for (const [bestand, zwaar, ongeldig] of BLADEN) {
     const goed = doorreken(bestand, {});
@@ -381,16 +510,16 @@ console.log("\n3. De toestanden");
   }
   // Nooit 'voldoet' met een UC boven 1: de last loopt op tot ver boven de weerstand.
   // Bij de hoeklassen staat de niet gekozen methode er alleen ter vergelijking bij.
-  for (const [bestand, telt] of [["hoeklassen.ts", (k) => k !== "UC_v"], ["trekstaaf-bouten.ts", () => true]]) {
+  for (const [bestand, telt, last, basis] of [["hoeklassen.ts", (k) => k !== "UC_v", "N_Ed", {}], ["trekstaaf-bouten.ts", () => true, "N_Ed", {}], ["ligger-dwarskracht.ts", () => true, "V_Ed", {}], ["ligger-dwarskracht.ts", () => true, "V_Ed", { soort: "2" }]]) {
     let mis = "";
     let vorige = 0;
     for (let N = 20; N <= 1500; N += 20) {
-      const r = doorreken(bestand, { N_Ed: String(N) });
+      const r = doorreken(bestand, { ...basis, [last]: String(N) });
       const hoogst = Math.max(...Object.entries(r.uit).filter(([k]) => k.startsWith("UC_") && k !== "UC_max" && telt(k)).map(([, w]) => w));
-      if ((hoogst > 1) !== (r.r.voldoet === false) || r.uit.UC_max < hoogst - 1e-12 || r.uit.UC_max < vorige) mis ||= `N = ${N}: ${JSON.stringify(r.r)} bij ${hoogst}`;
+      if ((hoogst > 1) !== (r.r.voldoet === false) || r.uit.UC_max < hoogst - 1e-12 || r.uit.UC_max < vorige) mis ||= `${last} = ${N}: ${JSON.stringify(r.r)} bij ${hoogst}`;
       vorige = r.uit.UC_max;
     }
-    waar(`${bestand}: bij oplopende last volgt het oordeel de hoogste UC, en UC_max daalt nooit`, mis === "", mis);
+    waar(`${bestand}${basis.soort ? ", hoekstalen" : ""}: bij oplopende last volgt het oordeel de hoogste UC, en UC_max daalt nooit`, mis === "", mis);
   }
   // De vereenvoudigde methode is nooit gunstiger dan de richtingsmethode.
   let gunstiger = "";

@@ -29,6 +29,7 @@ const { meerpaalspoerEn } = await import("../packages/desktop/src/templates/meer
 const { doorsnedeSpanningenEn } = await import("../packages/desktop/src/templates/doorsnede-spanningen.en.ts");
 const { voorgespannenHeipaalEn } = await import("../packages/desktop/src/templates/voorgespannen-heipaal.en.ts");
 const { vloerOpPalenEn } = await import("../packages/desktop/src/templates/vloer-op-palen.en.ts");
+const { liggerDwarskrachtEn } = await import("../packages/desktop/src/templates/ligger-dwarskracht.en.ts");
 const { hoeklassenEn } = await import("../packages/desktop/src/templates/hoeklassen.en.ts");
 const { trekstaafBoutenEn } = await import("../packages/desktop/src/templates/trekstaaf-bouten.en.ts");
 
@@ -52,6 +53,7 @@ const MODULES = [
   { naam: "doorsnede", bron: blad("doorsnede-spanningen.ts", '"Spanningen in een doorsnede —'), v: doorsnedeSpanningenEn },
   { naam: "voorgespannen paal", bron: readFileSync("packages/desktop/src/templates/voorgespannen-heipaal.cpd", "utf8").replace(/\r\n/g, "\n"), v: voorgespannenHeipaalEn },
   { naam: "vloer op palen", bron: readFileSync("packages/desktop/src/templates/vloer-op-palen.cpd", "utf8").replace(/\r\n/g, "\n"), v: vloerOpPalenEn },
+  { naam: "dwarskracht", bron: blad("ligger-dwarskracht.ts", '"Liggeraansluiting op dwarskracht —'), v: liggerDwarskrachtEn },
   { naam: "trekstaaf", bron: blad("trekstaaf-bouten.ts", '"Geboute trekverbinding —'), v: trekstaafBoutenEn },
   { naam: "hoeklassen", bron: blad("hoeklassen.ts", '"Hoeklassen —'), v: hoeklassenEn },
 ];
@@ -290,6 +292,13 @@ const LIGGER_GEVALLEN = [
 
   // De staalverbindingen in al hun takken: voldoet, voldoet niet en ongeldige invoer.
   const STAAL_GEVALLEN = {
+    dwarskracht: {
+      kop: /Beam shear connection/,
+      gevallen: [
+        {}, { soort: "2" }, { n_1: "1" }, { e_2o: "30" }, { soort: "2", e_2o: "30" }, { b_p: "240", p_3: "180", n_1: "2" }, { vlak: "2", klasse: "109" }, { staal_b: "355", staal_p: "235", staal_o: "460" }, { V_Ed: "900" }, { soort: "2", V_Ed: "900" }, { soort: "2", n_1: "1" }, { h_b: "100" }, { t_o: "0" }, { p_3: "20" }, { d_0: "20" }, { V_Ed: "0" },
+      ],
+      nietOk: { V_Ed: "900" },
+    },
     trekstaaf: {
       kop: /Bolted tension connection/,
       gevallen: [

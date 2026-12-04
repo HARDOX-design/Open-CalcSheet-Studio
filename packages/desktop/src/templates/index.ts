@@ -4,6 +4,7 @@ import { ligger } from "./ligger";
 import { tweepaalspoer } from "./tweepaalspoer";
 import { meerpaalspoer } from "./meerpaalspoer";
 import { doorsnedeSpanningen } from "./doorsnede-spanningen";
+import { liggerDwarskracht } from "./ligger-dwarskracht";
 import { hoeklassen } from "./hoeklassen";
 import { trekstaafBouten } from "./trekstaaf-bouten";
 
@@ -18,6 +19,7 @@ export const templates: Record<string, string> = {
   "tweepaalspoer": tweepaalspoer,
   "meerpaalspoer": meerpaalspoer,
   "doorsnede-spanningen": doorsnedeSpanningen,
+  "ligger-dwarskracht": liggerDwarskracht,
   "trekstaaf-bouten": trekstaafBouten,
   "hoeklassen": hoeklassen,
   "rekentaal-demo": rekentaalDemo,

@@ -305,6 +305,7 @@ try {
     ["tweepaalspoer", laadTemplate("tweepaalspoer.ts")],
     ["meerpaalspoer", laadTemplate("meerpaalspoer.ts")],
     ["doorsnede-spanningen", laadTemplate("doorsnede-spanningen.ts")],
+    ["ligger-dwarskracht", laadTemplate("ligger-dwarskracht.ts")],
     ["trekstaaf-bouten", laadTemplate("trekstaaf-bouten.ts")],
     ["hoeklassen", laadTemplate("hoeklassen.ts")],
     ["rekentaal-demo", laadTemplate("rekentaal-demo.ts")],
