@@ -6,8 +6,14 @@
  * Het blad rekent één las of een dubbele hoeklas van gelijke lassen, met gelijke benen.
  * De belasting staat per lasgroep: trek in de aangesloten plaat, afschuiving langs de
  * las, afschuiving dwars op de aangesloten plaat en een moment in het vlak van die
- * plaat. Een kracht langs een van de benen geeft op de keeldoorsnede σ_⊥ = τ_⊥ = n/(√2·a);
- * twee krachten langs de twee benen tellen in σ_⊥ op en in τ_⊥ af (de zwaarste las).
+ * plaat. Een kracht langs een van de benen geeft op de keeldoorsnede σ_⊥ = τ_⊥ = n/(√2·a).
+ * Twee krachten langs de twee benen tellen in de ene las op in σ_⊥ en in de andere in τ_⊥;
+ * die laatste is maatgevend voor (4.1), en die toetst het blad. Bij een enkele las hangt
+ * het van de richting van de dwarskracht af; het blad neemt dan ook de zwaarste.
+ *
+ * Een enkele hoeklas met een kracht dwars op de lasas buigt om de laswortel (4.12). Dat
+ * toetst het blad niet: zonder de verklaring dat die buiging is opgevangen, geeft het
+ * 'niet getoetst'.
  *
  * De vergelijking met gepubliceerde rekenvoorbeelden staat in docs/staalverbindingen.md,
  * de handberekeningen in scripts/check-staalverbindingen.mjs.
@@ -20,6 +26,31 @@ export const hoeklassen = `"Hoeklassen — gelaste verbinding volgens EN 1993-1-
 
 '<i>Een hoeklas of een dubbele hoeklas met gelijke benen, getoetst met de richtingsmethode en met de vereenvoudigde methode. De belasting werkt op de lasgroep als geheel.</i><span class="alleen-scherm"></span>
 
+@svg
+<svg class="alleen-scherm" viewBox="0 0 470 200" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
+  <rect x="20" y="150" width="200" height="16" style="fill:#94a3b8"/>
+  <rect x="112" y="40" width="16" height="110" style="fill:#cbd5e1"/>
+  <path d="M112 150h-22l22-22zM128 150h22l-22-22z" style="fill:#5eaaa0"/>
+  <path d="M112 150l-11-11" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="92" y="134" text-anchor="end" style="fill:#b45309">a</text>
+  <path d="M120 34v-24m-4 7 4-7 4 7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="127" y="20" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
+  <path d="M136 70h30m-7-4 7 4-7 4" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="170" y="74" style="fill:#0f766e">V<tspan dy="3" font-size="8">dw</tspan></text>
+  <rect x="270" y="150" width="190" height="16" style="fill:#94a3b8"/>
+  <rect x="290" y="40" width="150" height="110" style="fill:#cbd5e1"/>
+  <path d="M290 150h150" style="stroke:#5eaaa0; stroke-width:5"/>
+  <path d="M290 180H440M290 177v6M440 177v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="365" y="192" text-anchor="middle" style="fill:#b45309">l<tspan dy="3" font-size="8">las</tspan></text>
+  <path d="M365 34v-24m-4 7 4-7 4 7" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="372" y="20" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
+  <path d="M310 136h34m-7-4 7 4-7 4" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="348" y="140" style="fill:#0f766e">V<tspan dy="3" font-size="8">par</tspan></text>
+  <path d="M354 76a20 20 0 1 1 0 36" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <path d="M348 71l7 5-7 6" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="357" y="98" style="fill:#0f766e">M<tspan dy="3" font-size="8">Ed</tspan></text>
+</svg>
+@end
 #hide
 kleur(u) = if(u > 1; "#b91c1c"; if(u > 0.9; "#b45309"; "#047857"))
 oordeel(u) = if(u ≤ 1; "voldoet"; "voldoet niet")
@@ -55,6 +86,16 @@ l_las = ?{200}*(mm)', lengte van één las<span class="kolom-3"></span>'
   Dubbele hoeklas, aan weerszijden van de plaat = 2
   Enkele hoeklas = 1
 @end
+#if n_las ≡ 1
+    @select exc "Buiging om de laswortel bij de enkele las (4.12)"
+      Niet opgevangen = 0
+      Opgevangen: een omlopende las, of een deel dat niet kan verdraaien = 1
+    @end
+#else
+    #hide
+    exc = 1
+    #show
+#end if
 @select eindkraters "Volle keeldoorsnede over de hele lengte"
   Ja, ook aan de einden = 1
   Nee, de einden tellen niet mee = 0
@@ -103,13 +144,14 @@ invoer_ok = ok_las*ok_lengte
 
     # 3. Richtingsmethode
 
-    σ_lr = (n_N + n_dw)/(sqrt(2)*a) to N/mm^2', σ<sub>⊥</sub><span class="alleen-scherm">, loodrecht op de keeldoorsnede</span>'
-    τ_lr = abs(n_N - n_dw)/(sqrt(2)*a) to N/mm^2', τ<sub>⊥</sub><span class="alleen-scherm">, in de keeldoorsnede, loodrecht op de lasas</span>'
+    σ_lr = abs(n_N - n_dw)/(sqrt(2)*a) to N/mm^2', σ<sub>⊥</sub> in de zwaarste las<span class="alleen-scherm">, loodrecht op de keeldoorsnede; de twee krachten werken daar tegen elkaar in</span>'
+    τ_lr = (n_N + n_dw)/(sqrt(2)*a) to N/mm^2', τ<sub>⊥</sub> in die las<span class="alleen-scherm">, in de keeldoorsnede, loodrecht op de lasas; de twee krachten tellen daar op</span>'
     τ_par = n_par/a to N/mm^2', τ<sub>∥</sub><span class="alleen-scherm">, in de keeldoorsnede, langs de lasas</span>'
     σ_v = sqrt(σ_lr^2 + 3*(τ_lr^2 + τ_par^2)) to N/mm^2', (4.1)'
     f_w,d = β_Lw*f_u/(β_w*γ_M2) to N/mm^2', grenswaarde (4.1)'
+    σ_lr,m = (n_N + n_dw)/(sqrt(2)*a) to N/mm^2', grootste σ<sub>⊥</sub><span class="alleen-scherm">, in de andere las</span>'
     f_lr,d = 0.9*f_u/γ_M2 to N/mm^2', grenswaarde voor σ<sub>⊥</sub>'
-    UC_r = max(σ_v/f_w,d; σ_lr/f_lr,d)', richtingsmethode'
+    UC_r = max(σ_v/f_w,d; σ_lr,m/f_lr,d)', richtingsmethode'
 
     # 4. Vereenvoudigde methode
 
@@ -125,6 +167,8 @@ invoer_ok = ok_las*ok_lengte
     UC_a = 3 mm/a
     UC_l = l_min/l_eff
     UC_hoogst = max(if(methode ≡ 1; UC_r; UC_v); UC_a; UC_l)
+    'Een enkele las met een kracht dwars op de lasas, zonder dat de buiging om de wortel is opgevangen.
+    wortel_open = bool(n_las ≡ 1)*bool(exc ≡ 0)*bool(n_N + n_dw > 0 N/mm)
     #show
     l_min', kleinste lengte, 4.5.1(2)<span class="kolom-2"></span>'
     UC_det = max(UC_a; UC_l)'<span class="alleen-scherm">, keeldoorsnede ten minste 3 mm (4.5.2(2)) en de lengte ten minste 30 mm en 6a</span><span class="kolom-2"></span>'
@@ -143,14 +187,19 @@ invoer_ok = ok_las*ok_lengte
     '<tr style="border-bottom:1px solid #e5e7eb;"><td style="padding:1px 8px;">Keeldoorsnede en lengte</td><td style="padding:1px 8px;">4.5.1, 4.5.2</td><td style="padding:1px 8px; text-align:right; white-space:nowrap; font-weight:700; color:'kleur(UC_det)'">'ru(UC_det)'</td><td style="padding:1px 8px; color:'kleur(UC_det)'">'oordeel(UC_det)'</td></tr>
     '</table>
 
-    UC_max = ru(UC_hoogst)'<span class="alleen-scherm"></span>'
-    UC_max'<span class="alleen-afdruk"></span>'
     #if UC_hoogst > 1
+        UC_max = ru(UC_hoogst)'<span class="alleen-scherm"></span>'
+        UC_max'<span class="alleen-afdruk"></span>'
         '<span class="alleen-scherm"><b>Maatgevende UC = 'UC_max'</b></span><span class="oordeel" style="color: red"> > 1.0 → <b>Las voldoet niet</b></span>
-    #else
+    #else if wortel_open ≡ 0
+        UC_max = ru(UC_hoogst)'<span class="alleen-scherm"></span>'
+        UC_max'<span class="alleen-afdruk"></span>'
         '<span class="alleen-scherm"><b>Maatgevende UC = 'UC_max'</b></span><span class="oordeel" style="color: green"> ≤ 1.0 → <b>Las voldoet</b></span>
+    #else
+        '<span class="oordeel" style="color:#b45309"><b>Eindoordeel: niet getoetst</b></span>. De hoogste UC van de overige toetsen is 'ru(UC_hoogst)'.
+        'Een enkele hoeklas met een kracht dwars op de lasas buigt om de laswortel (4.12), en dat toetst dit blad niet.
     #end if
-    'Buiten dit blad: de sterkte van de aangesloten platen zelf, lassen met ongelijke benen, stompe lassen, vermoeiing en brand.
+    'Buiten dit blad: de sterkte van de aangesloten platen zelf, de buiging om de laswortel bij een enkele hoeklas (4.12), lassen met ongelijke benen, stompe lassen, vermoeiing en brand.
 #else
     # 2. Invoercontrole
     #if ok_las ≡ 0

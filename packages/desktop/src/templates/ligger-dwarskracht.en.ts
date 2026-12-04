@@ -130,8 +130,6 @@ export const liggerDwarskrachtEn: BladVertaling = {
     "Ongeldig: de dikten moeten groter zijn dan 0, en een rand van het ondersteunende deel moet buiten het gat liggen": "Invalid: the thicknesses must be greater than 0, and an edge of the supporting member must lie outside the hole",
     "Ongeldig: het gat moet groter zijn dan de bout, het aantal heel en ten minste 1, en de gaten moeten binnen de plaat of het hoekstaal vallen zonder elkaar te raken": "Invalid: the hole must be larger than the bolt, the number whole and at least 1, and the holes must fit within the plate or the cleat without touching each other",
     "Ongeldig: de boutlijnen moeten naast het lijf vallen en de las moet een keeldoorsnede hebben": "Invalid: the bolt lines must fall beside the web and the weld must have a throat thickness",
-    "Ongeldig: hoekstalen vragen ten minste twee bouten boven elkaar, een excentriciteit groter dan 0 en gaten binnen het lijf": "Invalid: cleats need at least two bolts one above the other, an eccentricity greater than 0 and holes within the web",
-    "Ongeldig: de kopplaat of de bouten in het lijf passen niet tussen de afrondingen van de ligger": "Invalid: the end plate or the bolts in the web do not fit between the root radii of the beam",
     "Ongeldig: de dwarskracht moet groter zijn dan 0": "Invalid: the shear force must be greater than 0",
     "Eindoordeel: ongeldige invoer, niet getoetst": "Overall result: invalid input, not verified",
     "eindafstand": "end distance",
@@ -140,6 +138,10 @@ export const liggerDwarskrachtEn: BladVertaling = {
     "bout, in het afschuifvlak": "bolt, in the shear plane",
     "factor op de trekterm van het blok": "factor on the tension term of the block",
     "de helft bij hoekstalen en bij een lage kopplaat (h<sub>p</sub> kleiner dan 1,36·p<sub>3</sub>)": "half for cleats and for a short end plate (h<sub>p</sub> less than 1.36·p<sub>3</sub>)",
+    "f<sub>u</sub>/β<sub>w</sub> van het zwakste deel, ligger of kopplaat, 4.5.3.2(6)": "f<sub>u</sub>/β<sub>w</sub> of the weaker part, beam or end plate, 4.5.3.2(6)",
+    "Ongeldig: hoekstalen vragen ten minste twee bouten boven elkaar, een steunvlak dat niet binnen het einde van de ligger ligt (z<sub>e</sub> ten minste e<sub>2b</sub>) en gaten binnen het lijf": "Invalid: cleats need at least two bolts above each other, a supporting face that does not lie within the beam end (z<sub>e</sub> at least e<sub>2b</sub>) and holes within the web",
+    "Ongeldig: de kopplaat of de hoekstalen passen niet tussen de afrondingen van de ligger": "Invalid: the end plate or the cleats do not fit between the root radii of the beam",
+    "Ongeldig: het gat is ruimer dan een normaal gat (1 mm bij M12, 2 mm tot en met M24, 3 mm daarboven). Te ruime gaten en sleufgaten vallen buiten dit blad": "Invalid: the hole is larger than a normal hole (1 mm clearance for M12, 2 mm up to M24, 3 mm above that). Oversized and slotted holes are outside this sheet",
   },
   namen: {
     UC_bout: "UC_bolt",
@@ -152,10 +154,12 @@ export const liggerDwarskrachtEn: BladVertaling = {
   code: {
     "Naar boven afgerond: 1,004 staat er als 1,01 en nooit als 1,00": "Rounded up: 1.004 appears as 1.01 and never as 1.00",
     "Tabel 3.1 van EN 1993-1-1 (t ≤ 40 mm) en tabel 4.1: staalsoort | f_u | β_w": "Table 3.1 of EN 1993-1-1 (t ≤ 40 mm) and table 4.1: steel grade | f_u | β_w",
-    "De plaat of het hoekstaal past tussen de afrondingen van de ligger; bij hoekstalen ligt de onderste bout nog in het lijf": "The plate or the cleat fits between the root radii of the beam; with cleats the bottom bolt still lies in the web",
     "Bouttabel: d | A_s (mm²), spanningsdoorsnede": "Bolt table: d | A_s (mm²), tensile stress area",
     "Stuik in plaat of hoekstaal aan het ondersteunende deel: de bovenste bout is de eindbout": "Bearing in plate or cleat at the supporting member: the top bolt is the end bolt",
     "De trekterm van de blokafscheuring telt half bij hoekstalen en bij een lage kopplaat (h_p < 1,36·p_3)": "The tension term of block tearing counts for half with cleats and with a short end plate (h_p < 1.36·p_3)",
     "Rotatiecapaciteit: de plaat of het ondersteunende deel moet dun genoeg zijn om te vervormen voordat de bouten breken (6.32)": "Rotation capacity: the plate or the supporting member must be thin enough to deform before the bolts fail (6.32)",
+    "Bij hoekstalen ligt het steunvlak voorbij het einde van de ligger: z_e is ten minste e_2b": "With cleats the supporting face lies beyond the beam end: z_e is at least e_2b",
+    "De plaat of het hoekstaal past tussen de afrondingen van de ligger": "The plate or the cleat fits between the root radii of the beam",
+    "Normale gaten: 1 mm speling bij M12, 2 mm tot en met M24, 3 mm daarboven": "Normal holes: 1 mm clearance for M12, 2 mm up to M24, 3 mm above that",
   },
 };

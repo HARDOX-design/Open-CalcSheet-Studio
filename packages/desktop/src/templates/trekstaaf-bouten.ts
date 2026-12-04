@@ -19,6 +19,32 @@ export const trekstaafBouten = `"Geboute trekverbinding — trekstaaf aan schets
 
 '<i>Een trekstaaf met bouten aan een schetsplaat: een strip, of een hoekstaal dat met één been is aangesloten. De bouten dragen op afschuiving en stuik. Het blad toetst de boutgroep, de bruto en netto doorsnede van de staaf en de blokafscheuring in staaf en schetsplaat.</i><span class="alleen-scherm"></span>
 
+@svg
+<svg class="alleen-scherm" viewBox="0 0 470 190" style="width:100%; max-width:560px; font-family:sans-serif; font-size:11px;">
+  <rect x="10" y="22" width="210" height="150" style="fill:#e2e8f0"/>
+  <rect x="110" y="57" width="300" height="80" style="fill:#cbd5e1; stroke:#94a3b8"/>
+  <circle cx="130" cy="77" r="5" style="fill:#1e293b"/>
+  <circle cx="130" cy="117" r="5" style="fill:#1e293b"/>
+  <circle cx="165" cy="77" r="5" style="fill:#1e293b"/>
+  <circle cx="165" cy="117" r="5" style="fill:#1e293b"/>
+  <circle cx="200" cy="77" r="5" style="fill:#1e293b"/>
+  <circle cx="200" cy="117" r="5" style="fill:#1e293b"/>
+  <path d="M110 46H130M110 43v6M130 43v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="120" y="42" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">1</tspan></text>
+  <path d="M130 46H165M130 43v6M165 43v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="147.5" y="42" text-anchor="middle" style="fill:#b45309">p<tspan dy="3" font-size="8">1</tspan></text>
+  <path d="M200 156H220M200 153v6M220 153v6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="210" y="168" text-anchor="middle" style="fill:#b45309">e<tspan dy="3" font-size="8">1s</tspan></text>
+  <path d="M250 57V77M247 57h6M247 77h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="254" y="71" style="fill:#b45309">e<tspan dy="3" font-size="8">2</tspan></text>
+  <path d="M250 77V117M247 77h6M247 117h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="254" y="101" style="fill:#b45309">p<tspan dy="3" font-size="8">2</tspan></text>
+  <path d="M300 57V137M297 57h6M297 137h6" style="stroke:#b45309; stroke-width:0.9; fill:none"/>
+  <text x="304" y="101" style="fill:#b45309">b<tspan dy="3" font-size="8">st</tspan></text>
+  <path d="M372 97h46m-8-5 8 5-8 5" style="stroke:#0f766e; stroke-width:2; fill:none"/>
+  <text x="424" y="101" style="fill:#0f766e">N<tspan dy="3" font-size="8">Ed</tspan></text>
+</svg>
+@end
 #hide
 kleur(u) = if(u > 1; "#b91c1c"; if(u > 0.9; "#b45309"; "#047857"))
 oordeel(u) = if(u ≤ 1; "voldoet"; "voldoet niet")
@@ -42,11 +68,24 @@ ru(u) = ceil(u*100)/100
     t_st = ?{10}*(mm)', dikte strip<span class="kolom-3"></span>'
     #hide
     A_st = b_st*t_st
+    been = 1
+    b_k = 0 mm
     #show
 #else
     A_st = ?{1510}*(mm^2)', doorsnede van één hoekstaal<span class="kolom-2"></span>'
     t_st = ?{10}*(mm)', dikte van het aangesloten been<span class="kolom-2"></span>'
     e_2 = ?{35}*(mm)', boutlijn tot de vrije rand van het been<span class="kolom-2"></span>'
+    @select been "Aangesloten been"
+      Gelijkbenig hoekstaal, of het lange been = 1
+      Het korte been van een ongelijkbenig hoekstaal = 2
+    @end
+    #if been ≡ 2
+        b_k = ?{80}*(mm)', breedte van het korte been<span class="kolom-2"></span>'
+    #else
+        #hide
+        b_k = 0 mm
+        #show
+    #end if
 #end if
 t_s = ?{12}*(mm)', dikte schetsplaat<span class="kolom-3"></span>'
 @select staalsoort "Staalsoort van staaf en schetsplaat"
@@ -113,10 +152,14 @@ N_Ed = ?{250}*(kN)', trekkracht in de verbinding, UGT<span class="alleen-scherm"
 
 #hide
 d_b = bout*(1 mm)
-ok_maten = bool(t_st > 0 mm)*bool(t_s > 0 mm)*bool(A_st > 0 mm^2)*bool(f_y > 0 N/mm^2)*bool(f_u ≥ f_y)
+ok_maten = bool(t_st > 0 mm)*bool(t_s > 0 mm)*bool(A_st > n_2*d_0*t_st)*bool(f_y > 0 N/mm^2)*bool(f_u ≥ f_y)
+'Het korte been: breder dan de randafstand van de boutlijn, en er blijft een netto doorsnede over.
+ok_been = if(been ≡ 2; bool(b_k > e_2)*bool(2*b_k - t_st > d_0); 1)
+'Normale gaten: 1 mm speling bij M12, 2 mm tot en met M24, 3 mm daarboven.
+ok_gat = bool(d_0 - d_b ≤ if(bout ≥ 27; 3 mm; if(bout ≥ 16; 2 mm; 1 mm)))
 ok_bout = bool(d_0 > d_b)*bool(n_1 ≥ 1)*bool(n_1 ≡ round(n_1))*bool(n_2 ≥ 1)*bool(n_2 ≡ round(n_2))*bool(p_1 > d_0)*bool(e_1 > d_0/2)*bool(e_1s > d_0/2)*bool(e_2 > d_0/2)*(1 - bool(n_2 > 1)*bool(p_2 ≤ d_0))
 ok_last = bool(N_Ed > 0 kN)
-invoer_ok = ok_maten*ok_bout*ok_last
+invoer_ok = ok_maten*ok_been*ok_bout*ok_gat*ok_last
 #show
 
 #if invoer_ok ≡ 1
@@ -138,8 +181,8 @@ invoer_ok = ok_maten*ok_bout*ok_last
     k_r = if(n_2 > 1; min(2.8*e_2/d_0 - 1.7; 1.4*p_2/d_0 - 1.7; 2.5); min(2.8*e_2/d_0 - 1.7; 2.5))
     k_i = if(n_2 > 1; min(1.4*p_2/d_0 - 1.7; 2.5); 2.5)
     t_tot = n_st*t_st
-    'Een enkelsnedige verbinding met één bout: de stuik is begrensd (3.6.1(10)).
-    enkel = bool(n_st*n_b ≡ 1)
+    'Een enkelsnedige verbinding met één boutrij, dus één bout in de krachtrichting: de stuik is begrensd (3.6.1(10)).
+    enkel = bool(n_st ≡ 1)*bool(n_1 ≡ 1)
     grens1(F; tt) = if(enkel ≡ 1; min(F; 1.5*f_u*d_b*tt/γ_M2); F)
     Fb(αb; k1; tt) = k1*αb*f_u*d_b*tt/γ_M2
     n_r = min(n_2; 2)
@@ -206,8 +249,15 @@ invoer_ok = ok_maten*ok_bout*ok_last
 
     # 3. Staaf: bruto en netto doorsnede
 
+    #if been ≡ 2
+        A_eq = min(A_st; (2*b_k - t_st)*t_st)', gelijkbenig hoekstaal met het korte been, 3.10.3(2)'
+    #else
+        #hide
+        A_eq = A_st
+        #show
+    #end if
     #hide
-    A_net = A_st - n_2*d_0*t_st
+    A_net = A_eq - n_2*d_0*t_st
     N_st = N_Ed/n_st
     β_2 = min(0.7; max(0.4; 0.4 + 0.3*(p_1 - 2.5*d_0)/(2.5*d_0)))
     β_3 = min(0.7; max(0.5; 0.5 + 0.2*(p_1 - 2.5*d_0)/(2.5*d_0)))
@@ -235,7 +285,7 @@ invoer_ok = ok_maten*ok_bout*ok_last
     l_vs = e_1s + (n_1 - 1)*p_1 - (n_1 - 0.5)*d_0
     #show
     #if staaf ≡ 1
-        A_nt = (n_2 - 1)*(p_2 - d_0)*t_st', op trek, tussen de boutlijnen'
+        A_nt = min((n_2 - 1)*(p_2 - d_0); 2*e_2 - d_0)*t_st', op trek<span class="alleen-scherm">: tussen de buitenste boutlijnen, of van die lijnen naar de twee randen als dat minder is</span>'
         A_nv = 2*l_v*t_st', op afschuiving, langs de buitenste lijnen'
         V_eff,Rd = f_u*A_nt/γ_M2 + f_y*A_nv/(sqrt(3)*γ_M0) to kN', (3.9), staaf'
     #else
@@ -285,13 +335,19 @@ invoer_ok = ok_maten*ok_bout*ok_last
 #else
     # 2. Invoercontrole
     #if ok_maten ≡ 0
-        '<span style="color:#b91c1c">Ongeldig: de dikten, de doorsnede en de vloeigrens moeten groter zijn dan 0, en de treksterkte niet kleiner dan de vloeigrens.</span>
+        '<span style="color:#b91c1c">Ongeldig: de dikten en de vloeigrens moeten groter zijn dan 0, de doorsnede groter dan de gaten, en de treksterkte niet kleiner dan de vloeigrens.</span>
+    #end if
+    #if ok_been ≡ 0
+        '<span style="color:#b91c1c">Ongeldig: het korte been moet breder zijn dan de afstand van de boutlijn tot de rand, met een netto doorsnede groter dan 0.</span>
     #end if
     #if ok_bout ≡ 0
         '<span style="color:#b91c1c">Ongeldig: het gat moet groter zijn dan de bout, de aantallen heel en ten minste 1, en de gaten moeten binnen de staaf vallen zonder elkaar te raken.</span>
     #end if
     #if ok_last ≡ 0
         '<span style="color:#b91c1c">Ongeldig: de trekkracht moet groter zijn dan 0.</span>
+    #end if
+    #if ok_gat ≡ 0
+        '<span style="color:#b91c1c">Ongeldig: het gat is ruimer dan een normaal gat (1 mm bij M12, 2 mm tot en met M24, 3 mm daarboven). Te ruime gaten en sleufgaten vallen buiten dit blad.</span>
     #end if
     '<span class="oordeel" style="color:#b91c1c"><b>Eindoordeel: ongeldige invoer, niet getoetst</b></span>
 #end if
