@@ -82,6 +82,7 @@ Een project is een lijst bladen. Elke soort staat beschreven in [de documentatie
 | **Marimo** | Een reactief Python-notebook: verschuif een schuif en alles wat daarvan afhangt, volgt |
 | **PDF** | Een bestaande PDF als onderdeel van het rapport. Inzoomen, en opmerkingen, markeringen, pijlen, kaders en wijzigingswolken toevoegen, op het scherm en op papier |
 | **Markdown** | Bestaande tekst, als onderdeel van het rapport. Ook een RTF-bestand of een bereik uit een werkmap, gekoppeld: wordt de bron opgeslagen, dan werkt het blad vanzelf bij |
+| **Requirements** | De [extensie Requirements](docs/requirements.md): oppervlakteberekening, programma van eisen, Bbl-toets op ruimten, bestek, BLVC- en V&G-plan, energieprestatie (BENG), opleverdossier en quickscans van de omgeving (stikstof, archeologie, ontplofbare oorlogsresten, bodem, ecologie). Editors en afdruk zijn voorlopig Nederlands |
 
 ## Modules en bibliotheek
 
@@ -123,7 +124,7 @@ Elk blad staat met tekst, invoer en uitkomsten in het IFCX-bestand. Tekeningen d
 
 ## MCP
 
-De app heeft een ingebouwde MCP-server en een REST-API met dezelfde 43 tools: projecten openen en opslaan, bladen toevoegen, invoer zetten, doorrekenen, exporteren en afdrukken. Hij luistert alleen op je eigen computer (`127.0.0.1`), achter een token. Je kunt hem uitzetten, op alleen lezen zetten of pauzeren onder **Settings › API and AI assistant**. Zie [de MCP-documentatie](docs/mcp.md) en [de REST-API](docs/api.md).
+De app heeft een ingebouwde MCP-server en een REST-API met dezelfde 114 tools: projecten openen en opslaan, bladen toevoegen, invoer zetten, doorrekenen, exporteren en afdrukken. Hij luistert alleen op je eigen computer (`127.0.0.1`), achter een token. Je kunt hem uitzetten, op alleen lezen zetten of pauzeren onder **Settings › API and AI assistant**. Zie [de MCP-documentatie](docs/mcp.md) en [de REST-API](docs/api.md).
 
 Voor servers is er ook een rekendienst zonder venster: dezelfde REST-routes en MCP-tools over HTTP of stdio, met API-sleutels, de uitkomsten als JSON en het rapport als PDF. Elke release publiceert hem als het image `ghcr.io/openaec-foundation/open-calcsheet-studio-api`. Zie [de rekendienst](docs/rekendienst.md).
 
@@ -145,11 +146,11 @@ Open `http://localhost:3000`. Je bestanden staan in `/openaec`, waar de dialogen
 | `OCSS_SCHERM` | Schermgrootte, standaard `1600x900`. |
 | `OCSS_MCP_TOKEN` | Token (64 hextekens) van de MCP-server en REST-API van de app, op poort `3001`, alleen voor het interne netwerk; publiceer die poort niet. Zonder maakt de app er zelf een. |
 
-`GET /gezond` en de healthcheck van het image zijn alleen OK als de app draait met zijn venster op het scherm. De container heeft geen root, geen `--privileged`, geen FUSE en geen GPU nodig. De app maakt alleen verbinding naar buiten voor de voorbeelden van de Library en de modulebibliotheek (`raw.githubusercontent.com`), de kaarten, het zoeken van een adres en het meten van water (`tile.openstreetmap.org`, `nominatim.openstreetmap.org`, `overpass-api.de`), feedback die de gebruiker stuurt (`open-feedback-studio.pages.dev`) en een koppeling met ERPNext die de gebruiker instelt. Er is geen update-check: een update is een nieuw image. De images zijn ondertekend met cosign (zonder sleutel) en hebben een SBOM en een build-attestatie. Voor een server zonder scherm is er de rekendienst, image `ghcr.io/openaec-foundation/open-calcsheet-studio-api` ([docs/rekendienst.md](docs/rekendienst.md)).
+`GET /gezond` en de healthcheck van het image zijn alleen OK als de app draait met zijn venster op het scherm. De container heeft geen root, geen `--privileged`, geen FUSE en geen GPU nodig. De app maakt alleen verbinding naar buiten voor de voorbeelden van de Library en de modulebibliotheek (`raw.githubusercontent.com`), de kaarten, het zoeken van een adres en het meten van water (`tile.openstreetmap.org`, `nominatim.openstreetmap.org`, `overpass-api.de`), feedback die de gebruiker stuurt (`open-feedback-studio.pages.dev`), een koppeling met ERPNext die de gebruiker instelt, en de quickscans van de extensie Requirements als de gebruiker hun gegevens ophaalt (open kaartdiensten van de overheid zoals PDOK, RIVM, BIJ12, RCE, het Bodemloket en OO-kaarten van gemeenten, en GBIF; zie [docs/requirements.md](docs/requirements.md)). Er is geen update-check: een update is een nieuw image. De images zijn ondertekend met cosign (zonder sleutel) en hebben een SBOM en een build-attestatie. Voor een server zonder scherm is er de rekendienst, image `ghcr.io/openaec-foundation/open-calcsheet-studio-api` ([docs/rekendienst.md](docs/rekendienst.md)).
 
 ## Testen en betrouwbaarheid
 
-- **113 controlescripts** in `scripts/`, gedraaid met `npm run check` bij elke pull request, op Linux en op Windows.
+- **121 controlescripts** in `scripts/`, gedraaid met `npm run check` bij elke pull request, op Linux en op Windows.
 - **382 uitkomsten tegen een handberekening**: 313 in `scripts/check-formules.mjs` en 69 in `scripts/check-library.mjs`, die laatste waar mogelijk langs een andere weg, zoals het evenwicht narekenen.
 - **Een echte PDF van een gemengd project** in `scripts/check-rapport-pdf.mjs`: evenveel pagina's als vellen, op elke pagina zijn nummer, en elke regel van de inhoudsopgave op de juiste pagina.
 - **Beveiligingsproeven in de echte app**, met de hand gedraaid: `scripts/proef-js-webrtc.mjs` voor scripts in een blad, en `scripts/proef-jupyter-venster.mjs` en `scripts/proef-marimo-venster.mjs` voor notebooks. Ze tellen met een luisterpost wat er naar buiten gaat.

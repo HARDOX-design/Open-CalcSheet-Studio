@@ -80,6 +80,7 @@ A project is a list of sheets. Each kind has a chapter in [the sheet kinds docum
 | **Marimo** | A reactive Python notebook: move a slider and everything that depends on it follows |
 | **PDF** | An existing PDF as part of the report. Zoom in, and add notes, highlights, arrows, boxes and revision clouds, on screen and on paper |
 | **Markdown** | Existing text, as part of the report. Also an RTF file or a range from a workbook, linked: when the source is saved, the sheet updates by itself |
+| **Requirements** | The [Requirements extension](docs/requirements.md): floor areas, a program of requirements, a building-code check on rooms, specifications, site logistics and health-and-safety plans, energy performance (BENG), a handover file and quick scans of the surroundings (nitrogen, archaeology, unexploded ordnance, soil, ecology). Editors and print are in Dutch for now |
 
 ## Modules and library
 
@@ -121,7 +122,7 @@ Every sheet with its text, input and results is in the IFCX file. Drawings that 
 
 ## MCP
 
-The app has a built-in MCP server and a REST API with the same 43 tools: open and save projects, add sheets, set input, calculate, export and print. It only listens on your own computer (`127.0.0.1`), behind a token. You can switch it off, make it read-only or pause it under **Settings › API and AI assistant**. See [the MCP documentation](docs/mcp.md) and [the REST API](docs/api.md).
+The app has a built-in MCP server and a REST API with the same 114 tools: open and save projects, add sheets, set input, calculate, export and print. It only listens on your own computer (`127.0.0.1`), behind a token. You can switch it off, make it read-only or pause it under **Settings › API and AI assistant**. See [the MCP documentation](docs/mcp.md) and [the REST API](docs/api.md).
 
 For servers there is also a calculation service without a window: the same REST routes and MCP tools over HTTP or stdio, with API keys, the results as JSON and the report as PDF. Each release publishes it as the image `ghcr.io/openaec-foundation/open-calcsheet-studio-api`. See [the calculation service](docs/rekendienst.md).
 
@@ -143,11 +144,11 @@ Open `http://localhost:3000`. Your files are in `/openaec`, where the dialogs st
 | `OCSS_SCHERM` | Screen size, default `1600x900`. |
 | `OCSS_MCP_TOKEN` | Token (64 hex characters) of the app's MCP server and REST API, on port `3001` for the internal network only; do not publish that port. Without it the app makes one. |
 
-`GET /gezond` and the image's health check are OK only when the app runs with its window on screen. The container needs no root, no `--privileged`, no FUSE and no GPU. The app connects out only for the Library examples and the module library (`raw.githubusercontent.com`), the maps, address search and water lookup (`tile.openstreetmap.org`, `nominatim.openstreetmap.org`, `overpass-api.de`), feedback the user sends (`open-feedback-studio.pages.dev`) and an ERPNext link the user sets up. There is no update check: an update is a new image. Images are signed with cosign (keyless) and carry an SBOM and a build attestation. For a server without a screen there is the calculation service, image `ghcr.io/openaec-foundation/open-calcsheet-studio-api` ([docs/rekendienst.md](docs/rekendienst.md)).
+`GET /gezond` and the image's health check are OK only when the app runs with its window on screen. The container needs no root, no `--privileged`, no FUSE and no GPU. The app connects out only for the Library examples and the module library (`raw.githubusercontent.com`), the maps, address search and water lookup (`tile.openstreetmap.org`, `nominatim.openstreetmap.org`, `overpass-api.de`), feedback the user sends (`open-feedback-studio.pages.dev`), an ERPNext link the user sets up, and the quick scans of the Requirements extension when the user fetches their data (open Dutch government map services such as PDOK, RIVM, BIJ12, RCE, the soil desk and municipal ordnance maps, and GBIF; see [docs/requirements.md](docs/requirements.md)). There is no update check: an update is a new image. Images are signed with cosign (keyless) and carry an SBOM and a build attestation. For a server without a screen there is the calculation service, image `ghcr.io/openaec-foundation/open-calcsheet-studio-api` ([docs/rekendienst.md](docs/rekendienst.md)).
 
 ## Testing and reliability
 
-- **113 check scripts** in `scripts/`, run with `npm run check` on every pull request, on Linux and on Windows.
+- **121 check scripts** in `scripts/`, run with `npm run check` on every pull request, on Linux and on Windows.
 - **382 results against hand calculations**: 313 in `scripts/check-formules.mjs` and 69 in `scripts/check-library.mjs`, the latter where possible along another route, such as checking equilibrium.
 - **A real PDF of a mixed project** in `scripts/check-rapport-pdf.mjs`: as many pages as sheets of paper, every page its number, and every line of the table of contents on the right page.
 - **Security checks in the real app**, run by hand: `scripts/proef-js-webrtc.mjs` for scripts in a sheet, and `scripts/proef-jupyter-venster.mjs` and `scripts/proef-marimo-venster.mjs` for notebooks. They use a listening post to count what gets out.
