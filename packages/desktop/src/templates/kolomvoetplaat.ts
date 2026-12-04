@@ -234,7 +234,7 @@ invoer_ok = ok_kolom*ok_plaat*ok_beton*ok_anker*ok_last*ok_mortel
     #if conc ≡ 1
         a_1 = min(l_f; 3*l_p; l_p + d_f)', fundering die meetelt, lengte<span class="alleen-scherm">: tot drie maal de plaatmaat en tot de plaatmaat plus de hoogte (EN 1992-1-1, 6.7)</span>'
         b_1 = min(b_f; 3*b_p; b_p + d_f)', fundering die meetelt, breedte'
-        k_j = sqrt(a_1*b_1/(l_p*b_p))', concentratiefactor<span class="alleen-scherm">: √(A<sub>c1</sub>/A<sub>c0</sub>), EN 1992-1-1 (6.63)</span>'
+        k_j = min(a_1/l_p; b_1/b_p)', concentratiefactor<span class="alleen-scherm">: √(A<sub>c1</sub>/A<sub>c0</sub>) met A<sub>c1</sub> gelijkvormig aan de voetplaat, EN 1992-1-1 (6.63); de kleinste van de twee richtingen telt</span>'
     #else
         k_j = k_j0', concentratiefactor, invoer'
     #end if
@@ -277,15 +277,14 @@ invoer_ok = ok_kolom*ok_plaat*ok_beton*ok_anker*ok_last*ok_mortel
     #end if
     L_b = 8*d_a + t_g + t_p + t_r + 0.4*d_a', rekbare lengte van het anker<span class="alleen-scherm">: 8d in het beton, mortel, plaat, ring en een halve moer</span>'
     L_bs = 8.8*m_x^3*A_s*(n_a/2)/(l_eff,1*t_p^3)', grens voor wrikkrachten, tabel 6.2'
+    F_T,12 = 2*M_pl,1/m_x to kN', vorm 1-2: de plaat vloeit, zonder wrikkracht<span class="alleen-scherm">; voor de dikte van de voetplaat telt een wrikkracht niet mee (6.2.6.11(2))</span>'
     #if L_b ≤ L_bs
         n_pr = min(e_x; 1.25*m_x)', n, tabel 6.2<span class="kolom-2"></span>'
         M_pl,2 = 0.25*l_nc*t_p^2*f_yp/γ_M0 to kN*m', tabel 6.2'
-        F_T,1 = 4*M_pl,1/m_x to kN', vorm 1: de plaat vloeit'
-        F_T,2 = (2*M_pl,2 + n_pr*n_a*F_t,a)/(m_x + n_pr) to kN', vorm 2: plaat en ankers'
+        F_T,2 = (2*M_pl,2 + n_pr*n_a*F_t,a)/(m_x + n_pr) to kN', vorm 2: plaat en ankers, met wrikkracht op de ankers'
         F_T,3 = n_a*F_t,a to kN', vorm 3: de ankers'
-        F_T,Rd = min(F_T,1; F_T,2; F_T,3) to kN', trekpunt<span class="alleen-scherm">, met wrikkrachten</span>'
+        F_T,Rd = min(F_T,12; F_T,2; F_T,3) to kN', trekpunt<span class="alleen-scherm">: de plaat zonder, de ankers met wrikkracht</span>'
     #else
-        F_T,12 = 2*M_pl,1/m_x to kN', vorm 1-2: de plaat vloeit, zonder wrikkracht'
         F_T,3 = n_a*F_t,a to kN', vorm 3: de ankers'
         F_T,Rd = min(F_T,12; F_T,3) to kN', trekpunt<span class="alleen-scherm">, zonder wrikkrachten: het anker is langer dan de grens</span>'
     #end if

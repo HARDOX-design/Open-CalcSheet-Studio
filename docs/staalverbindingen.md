@@ -58,16 +58,19 @@ met de hefboomsarm z = z<sub>T</sub> + z<sub>C</sub>.
   met β<sub>j</sub> = 2/3 en f<sub>cd</sub> = f<sub>ck</sub>/1,5 (α<sub>cc</sub> = 1,0 in
   de NB). De concentratiefactor k<sub>j</sub> = √(A<sub>c1</sub>/A<sub>c0</sub>) volgt uit
   de fundering onder de plaat, tot drie maal de plaatmaat en tot de plaatmaat plus de
-  hoogte (EN 1992-1-1, 6.7), of is een eigen waarde. De uitkraging c volgt uit (6.5); het
+  hoogte (EN 1992-1-1, 6.7), of is een eigen waarde. Het verdeeloppervlak is gelijkvormig
+  aan de plaat: de kleinste verhouding van de twee richtingen telt, dus een fundering die
+  in één richting niet breder is dan de plaat geeft k<sub>j</sub> = 1. De uitkraging c volgt uit (6.5); het
   T-stuk onder een flens stopt bij de plaatrand en halverwege het lijf.
 - **Drukpunt.** De kleinste van het beton onder de flens en de kolomflens met lijf op
   druk (M<sub>c,Rd</sub>/(h − t<sub>f</sub>), met W<sub>pl</sub> uit de maten zonder
   afrondingen).
 - **Trekpunt (6.2.6.11, tabel 6.2 en 6.6).** De voetplaat op buiging als T-stuk buiten de
   flens, en de ankers op trek, begrensd door het doorponsen van de voetplaat onder de
-  moer (tabel 3.4). Is het anker langer dan de grens L<sub>b</sub>*, dan zijn
-  er geen wrikkrachten en geldt vorm 1-2 (2·M<sub>pl,1</sub>/m); anders de vormen 1, 2 en
-  3. Bij meer dan twee ankers per rij rekent het blad de patronen van de twee buitenste:
+  moer (tabel 3.4). De plaat rekent altijd zonder wrikkracht, met vorm 1-2
+  (2·M<sub>pl,1</sub>/m): voor de dikte van de voetplaat telt een wrikkracht niet mee
+  (6.2.6.11(2)). Is het anker korter dan de grens L<sub>b</sub>*, dan kan een wrikkracht
+  ontstaan en komt vorm 2 erbij, voor de ankers. Bij meer dan twee ankers per rij rekent het blad de patronen van de twee buitenste:
   aan de veilige kant.
 - **Krachten.** Trek en druk volgen uit het evenwicht met N<sub>Ed</sub> en
   M<sub>Ed</sub>; dat is tabel 6.7 anders opgeschreven. Bij een kleine excentriciteit
@@ -153,7 +156,9 @@ gelijke momenten (tegengesteld of gelijk gericht).
   (gedeeld door β: 1 enkelzijdig, 2 bij gelijk gerichte momenten, vervalt bij
   tegengestelde momenten), het kolomlijf op druk met ω, k<sub>wc</sub> en ρ, en de
   liggerflens met lijf op druk (M<sub>c,Rd</sub>/(h − t<sub>fb</sub>), W<sub>pl</sub> uit
-  de maten van het profiel).
+  de maten van het profiel). M<sub>c,Rd</sub> daalt als de dwarskracht boven de helft
+  van de afschuifweerstand van het lijf komt (6.2.8 van EN 1993-1-1), en bij een ligger
+  hoger dan 600 mm draagt het lijf ten hoogste 20 % van de druk (6.2.6.7(1)).
 - **Samenstellen (6.2.7.2).** Van boven naar beneden krijgt elke rij ten hoogste zijn
   eigen weerstand en wat de groepen overlaten; daarna begrenzen druk en afschuiving de
   som, van onder af, en begrenst een rij met meer dan 1,9·F<sub>t,Rd</sub> de rijen
@@ -163,7 +168,9 @@ gelijke momenten (tegengesteld of gelijk gericht).
   (tabel 3.4); stuik in kopplaat en kolomflens.
 - **Lassen.** De lassen van de trekflens tegen de kracht van rij 1 en 2 bij de volle
   momentweerstand (dwars belast, 4.5.3.2); de las van het lijf volledig sterk in de
-  trekzone en op de dwarskracht.
+  trekzone en op de dwarskracht. De lassen rekenen met f<sub>u</sub>/β<sub>w</sub> van
+  het zwakste deel, ligger of kopplaat (4.5.3.2(6)); bij een eigen staalsoort van de
+  kopplaat met β<sub>w</sub> = 1,0.
 
 **Buiten het blad:** de stijfheid en de classificatie van de verbinding, verstijvingen
 en lijfplaten in de kolom, een kolom die vlak boven de verbinding eindigt, meer dan
@@ -281,6 +288,8 @@ uit de norm zelf:
   component samen.
 - **De las aan het lijf is volledig sterk:** a ≥ β<sub>w</sub>·γ<sub>M2</sub>·f<sub>y</sub>·t<sub>w</sub>/(√2·f<sub>u</sub>·γ<sub>M0</sub>),
   zodat het lijf of de plaat vervormt en niet de las. Voor S275 is dat 0,48·t<sub>w</sub>.
+  f<sub>u</sub> en β<sub>w</sub> zijn die van het zwakste deel, ligger of kopplaat
+  (4.5.3.2(6)).
 
 Het blad wijkt op één punt van [SBE-M5] af, aan de veilige kant: de boutgroep rekent ook
 bij de vergelijking met de stuik met 0,8·F<sub>v,Rd</sub>. In de voorbeelden geeft dat
@@ -354,11 +363,15 @@ afschuiving en stuik (categorie A).
   β<sub>Lf</sub> voor een verbinding langer dan 15d. De stuik per bout is de kleinste van
   staaf en schetsplaat; de eindbout van de staaf is in de schetsplaat een binnenbout en
   omgekeerd. Is de afschuiving van elke bout ten minste zijn stuik, dan telt de som van
-  de stuikweerstanden; anders het aantal bouten maal de kleinste weerstand. Eén bout in
-  een enkelsnedige verbinding: stuik begrensd volgens 3.6.1(10).
+  de stuikweerstanden; anders het aantal bouten maal de kleinste weerstand. Een
+  enkelsnedige verbinding met één boutrij, dus één bout in de krachtrichting, ook als er
+  meer naast elkaar zitten: stuik begrensd volgens 3.6.1(10). Het blad rekent normale
+  gaten; een ruimer gat is ongeldige invoer.
 - **Doorsnede.** Bruto N<sub>pl,Rd</sub> en netto N<sub>u,Rd</sub> volgens 6.2.3 van
   EN 1993-1-1; een hoekstaal aan één been volgens 3.10.3 (één, twee of drie en meer
-  bouten, met β<sub>2</sub> en β<sub>3</sub> uit tabel 3.8).
+  bouten, met β<sub>2</sub> en β<sub>3</sub> uit tabel 3.8). Is een ongelijkbenig
+  hoekstaal met het korte been aangesloten, dan telt de doorsnede van het gelijkbenige
+  hoekstaal met dat been (3.10.3(2)).
 - **Blokafscheuring (3.10.2).** In de strip het blok tussen de buitenste boutlijnen, of
   de twee stroken van die lijnen naar de randen als die samen smaller zijn; in
   het hoekstaal het excentrische blok naar de vrije rand (met de factor 0,5), en in de
@@ -416,8 +429,10 @@ die plaat, dat de kracht per lengte lineair over de las laat verlopen. Het blad 
 het zwaarste einde van de zwaarste las.
 
 - **Richtingsmethode (4.5.3.2).** Een kracht langs een van de benen geeft op de
-  keeldoorsnede σ<sub>⊥</sub> = τ<sub>⊥</sub> = n/(√2·a); twee krachten langs de twee
-  benen tellen in σ<sub>⊥</sub> op en in τ<sub>⊥</sub> af. Getoetst zijn de
+  keeldoorsnede σ<sub>⊥</sub> = τ<sub>⊥</sub> = n/(√2·a). Twee krachten langs de twee
+  benen tellen in de ene las op in σ<sub>⊥</sub> en in de andere in τ<sub>⊥</sub>; die
+  laatste is maatgevend voor de vergelijkingsspanning, de eerste voor σ<sub>⊥</sub>. Bij
+  een enkele las neemt het blad ook de zwaarste van de twee. Getoetst zijn de
   vergelijkingsspanning tegen f<sub>u</sub>/(β<sub>w</sub>·γ<sub>M2</sub>) en
   σ<sub>⊥</sub> tegen 0,9·f<sub>u</sub>/γ<sub>M2</sub>.
 - **Vereenvoudigde methode (4.5.3.3).** De resultante per lengte tegen
@@ -427,9 +442,13 @@ het zwaarste einde van de zwaarste las.
 - **Lengte en keeldoorsnede.** Zonder volle keeldoorsnede aan de einden rekent het blad
   met l − 2a; de lengte is ten minste 30 mm en 6a, de keeldoorsnede ten minste 3 mm; een
   overlapnaad langer dan 150a krijgt β<sub>Lw,1</sub> (4.11).
+- **Enkele hoeklas.** Een kracht dwars op de lasas buigt een enkele las om de wortel
+  (4.12). Dat toetst het blad niet: het geeft dan 'niet getoetst', tenzij de gebruiker
+  aangeeft dat die buiging is opgevangen (een omlopende las, of een deel dat niet kan
+  verdraaien).
 
-**Buiten het blad:** de sterkte van de aangesloten platen zelf, lassen met ongelijke
-benen, stompe lassen, lasgroepen met een andere vorm dan één of twee evenwijdige lassen,
+**Buiten het blad:** de sterkte van de aangesloten platen zelf, de buiging om de
+laswortel bij een enkele hoeklas (4.12), lassen met ongelijke benen, stompe lassen, lasgroepen met een andere vorm dan één of twee evenwijdige lassen,
 vermoeiing en brand.
 
 <!-- tabel:hoeklassen -->

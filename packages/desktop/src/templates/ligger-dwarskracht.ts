@@ -207,11 +207,14 @@ h_p = 2*e_1 + (n_1 - 1)*p_1
 ok_ligger = bool(h_b > 0 mm)*bool(b_b > 0 mm)*bool(t_w > 0 mm)*bool(t_f > 0 mm)*bool(r_b ≥ 0 mm)*bool(h_b > 2*(t_f + r_b))
 ok_delen = bool(t_o > 0 mm)*bool(t_p > 0 mm)*bool(e_2o ≥ 0 mm)*(1 - bool(e_2o > 0 mm)*bool(e_2o ≤ d_0/2))
 ok_bout = bool(d_0 > d_b)*bool(n_1 ≥ 1)*bool(n_1 ≡ round(n_1))*bool(p_1 > d_0)*bool(e_1 > d_0/2)*bool(e_2 > d_0/2)
-ok_soort = if(soort ≡ 1; bool(p_3 > t_w + d_0)*bool(a_w > 0 mm); bool(n_1 ≥ 2)*bool(z_e > 0 mm)*bool(e_2b > d_0/2)*bool(e_1b > d_0/2))
-'De plaat of het hoekstaal past tussen de afrondingen van de ligger; bij hoekstalen ligt de onderste bout nog in het lijf.
-ok_inpas = if(soort ≡ 1; bool(h_p ≤ h_b - 2*(t_f + r_b)); bool(e_1b + (n_1 - 1)*p_1 + d_0/2 ≤ h_b - t_f - r_b)*bool(e_1b - d_0/2 ≥ t_f + r_b))
+'Bij hoekstalen ligt het steunvlak voorbij het einde van de ligger: z_e is ten minste e_2b.
+ok_soort = if(soort ≡ 1; bool(p_3 > t_w + d_0)*bool(a_w > 0 mm); bool(n_1 ≥ 2)*bool(z_e ≥ e_2b)*bool(e_2b > d_0/2)*bool(e_1b > d_0/2))
+'De plaat of het hoekstaal past tussen de afrondingen van de ligger.
+ok_inpas = if(soort ≡ 1; bool(h_p ≤ h_b - 2*(t_f + r_b)); bool(e_1b + (n_1 - 1)*p_1 + e_1 ≤ h_b - t_f - r_b)*bool(e_1b - e_1 ≥ t_f + r_b))
+'Normale gaten: 1 mm speling bij M12, 2 mm tot en met M24, 3 mm daarboven.
+ok_gat = bool(d_0 - d_b ≤ if(bout ≥ 27; 3 mm; if(bout ≥ 16; 2 mm; 1 mm)))
 ok_last = bool(V_Ed > 0 kN)
-invoer_ok = ok_ligger*ok_delen*ok_bout*ok_soort*ok_inpas*ok_last
+invoer_ok = ok_ligger*ok_delen*ok_bout*ok_gat*ok_soort*ok_inpas*ok_last
 #show
 
 #if invoer_ok ≡ 1
@@ -223,6 +226,7 @@ invoer_ok = ok_ligger*ok_delen*ok_bout*ok_soort*ok_inpas*ok_last
     f_yb = staal_b*(1 N/mm^2)
     f_u,b = hlookup(staaltabel; staal_b; 1; 2)*(1 N/mm^2)
     β_w = hlookup(staaltabel; staal_b; 1; 3)
+    β_wp = hlookup(staaltabel; staal_p; 1; 3)
     f_yp = staal_p*(1 N/mm^2)
     f_up = hlookup(staaltabel; staal_p; 1; 2)*(1 N/mm^2)
     f_yo = staal_o*(1 N/mm^2)
@@ -339,7 +343,8 @@ invoer_ok = ok_ligger*ok_delen*ok_bout*ok_soort*ok_inpas*ok_last
 
     #if soort ≡ 1
         V_Rd,w = h_p*t_w*f_yb/(sqrt(3)*γ_M0) to kN', lijf op afschuiving over de hoogte van de kopplaat<span class="alleen-scherm">, (6.18) van EN 1993-1-1</span>'
-        a_min = β_w*γ_M2*f_yb*t_w/(sqrt(2)*f_u,b*γ_M0)', las volledig sterk<span class="alleen-scherm">: de dubbele hoeklas is ten minste zo sterk als het lijf</span>'
+        f_uw = min(f_u,b/β_w; f_up/β_wp) to N/mm^2', f<sub>u</sub>/β<sub>w</sub> van het zwakste deel, ligger of kopplaat, 4.5.3.2(6)'
+        a_min = γ_M2*f_yb*t_w/(sqrt(2)*f_uw*γ_M0)', las volledig sterk<span class="alleen-scherm">: de dubbele hoeklas is ten minste zo sterk als het lijf</span>'
         UC_lijf = V_Ed/V_Rd,w', liggerlijf'
         UC_las = a_min/a_w', las aan het lijf'
     #else
@@ -412,14 +417,17 @@ invoer_ok = ok_ligger*ok_delen*ok_bout*ok_soort*ok_inpas*ok_last
         #if soort ≡ 1
             '<span style="color:#b91c1c">Ongeldig: de boutlijnen moeten naast het lijf vallen en de las moet een keeldoorsnede hebben.</span>
         #else
-            '<span style="color:#b91c1c">Ongeldig: hoekstalen vragen ten minste twee bouten boven elkaar, een excentriciteit groter dan 0 en gaten binnen het lijf.</span>
+            '<span style="color:#b91c1c">Ongeldig: hoekstalen vragen ten minste twee bouten boven elkaar, een steunvlak dat niet binnen het einde van de ligger ligt (z<sub>e</sub> ten minste e<sub>2b</sub>) en gaten binnen het lijf.</span>
         #end if
     #end if
     #if ok_inpas ≡ 0
-        '<span style="color:#b91c1c">Ongeldig: de kopplaat of de bouten in het lijf passen niet tussen de afrondingen van de ligger.</span>
+        '<span style="color:#b91c1c">Ongeldig: de kopplaat of de hoekstalen passen niet tussen de afrondingen van de ligger.</span>
     #end if
     #if ok_last ≡ 0
         '<span style="color:#b91c1c">Ongeldig: de dwarskracht moet groter zijn dan 0.</span>
+    #end if
+    #if ok_gat ≡ 0
+        '<span style="color:#b91c1c">Ongeldig: het gat is ruimer dan een normaal gat (1 mm bij M12, 2 mm tot en met M24, 3 mm daarboven). Te ruime gaten en sleufgaten vallen buiten dit blad.</span>
     #end if
     '<span class="oordeel" style="color:#b91c1c"><b>Eindoordeel: ongeldige invoer, niet getoetst</b></span>
 #end if
