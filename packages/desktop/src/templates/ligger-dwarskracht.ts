@@ -147,7 +147,7 @@ invoer_ok = ok_ligger*ok_delen*ok_bout*ok_soort*ok_inpas*ok_last
     //@nb γ_M0 6.1(1)
     //@nb γ_M2 2.2(2)
     f_yb = staal_b*(1 N/mm^2)
-    f_ub1 = hlookup(staaltabel; staal_b; 1; 2)*(1 N/mm^2)
+    f_u,b = hlookup(staaltabel; staal_b; 1; 2)*(1 N/mm^2)
     β_w = hlookup(staaltabel; staal_b; 1; 3)
     f_yp = staal_p*(1 N/mm^2)
     f_up = hlookup(staaltabel; staal_p; 1; 2)*(1 N/mm^2)
@@ -210,8 +210,8 @@ invoer_ok = ok_ligger*ok_delen*ok_bout*ok_soort*ok_inpas*ok_last
         α_hh = min(e_2/(3*d_0); f_ub/f_up; 1)
         k_hv = min(2.8*e_2/d_0 - 1.7; 2.5)
         k_hh = min(2.8*e_1/d_0 - 1.7; 1.4*p_1/d_0 - 1.7; 2.5)
-        α_wv = min(e_1b/(3*d_0); p_1/(3*d_0) - 1/4; f_ub/f_ub1; 1)
-        α_wh = min(e_2b/(3*d_0); f_ub/f_ub1; 1)
+        α_wv = min(e_1b/(3*d_0); p_1/(3*d_0) - 1/4; f_ub/f_u,b; 1)
+        α_wh = min(e_2b/(3*d_0); f_ub/f_u,b; 1)
         k_wv = min(2.8*e_2b/d_0 - 1.7; 2.5)
         k_wh = min(2.8*e_1b/d_0 - 1.7; 1.4*p_1/d_0 - 1.7; 2.5)
         #show
@@ -228,8 +228,8 @@ invoer_ok = ok_ligger*ok_delen*ok_bout*ok_soort*ok_inpas*ok_last
         k_wv'<span class="kolom-4"></span>'
         α_wh'<span class="kolom-4"></span>'
         k_wh'<span class="kolom-4"></span>'
-        F_bw,v = k_wv*α_wv*f_ub1*d_b*t_w/γ_M2 to kN', stuik in het lijf, verticaal'
-        F_bw,h = k_wh*α_wh*f_ub1*d_b*t_w/γ_M2 to kN', stuik in het lijf, horizontaal'
+        F_bw,v = k_wv*α_wv*f_u,b*d_b*t_w/γ_M2 to kN', stuik in het lijf, verticaal'
+        F_bw,h = k_wh*α_wh*f_u,b*d_b*t_w/γ_M2 to kN', stuik in het lijf, horizontaal'
         V_Rd,3 = n_1/sqrt((1/F_bw,v)^2 + (β_e*n_1/F_bw,h)^2) to kN', stuik in het liggerlijf'
         UC_lijfbout = V_Ed/min(V_Rd,1; V_Rd,2; V_Rd,3)', bouten in het liggerlijf'
     #else
@@ -249,27 +249,23 @@ invoer_ok = ok_ligger*ok_delen*ok_bout*ok_soort*ok_inpas*ok_last
     V_Rd,n = 2*A_v,net*f_up/(sqrt(3)*γ_M2) to kN', netto'
     A_nt = t_p*(e_2 - d_0/2)', blok, op trek'
     A_nv = t_p*(h_p - e_1 - (n_1 - 0.5)*d_0)', blok, op afschuiving'
+    k_bt', factor op de trekterm van het blok<span class="alleen-scherm">: de helft bij hoekstalen en bij een lage kopplaat (h<sub>p</sub> kleiner dan 1,36·p<sub>3</sub>)</span>'
     V_Rd,b = 2*(k_bt*f_up*A_nt/γ_M2 + f_yp*A_nv/(sqrt(3)*γ_M0)) to kN', blokafscheuring, 3.10.2'
-    #if soort ≡ 1
-        #if h_p < 1.36*p_3
-            V_Rd,m = 2*(t_p*h_p^2/6)*f_yp/γ_M0/((p_3 - t_w)/2) to kN', buiging in het vlak van de plaat<span class="alleen-scherm">, alleen bij een lage plaat: h<sub>p</sub> kleiner dan 1,36·p<sub>3</sub></span>'
-        #else
-            #hide
-            V_Rd,m = V_Rd,g
-            #show
-        #end if
+    #hide
+    laag = bool(soort ≡ 1)*bool(h_p < 1.36*p_3)
+    #show
+    #if laag ≡ 1
+        V_Rd,m = 2*(t_p*h_p^2/6)*f_yp/γ_M0/((p_3 - t_w)/2) to kN', buiging in het vlak van de plaat<span class="alleen-scherm">, alleen bij een lage plaat: h<sub>p</sub> kleiner dan 1,36·p<sub>3</sub></span>'
+        UC_plaat = V_Ed/min(V_Rd,g; V_Rd,n; V_Rd,b; V_Rd,m)', kopplaat of hoekstalen'
     #else
-        #hide
-        V_Rd,m = V_Rd,g
-        #show
+        UC_plaat = V_Ed/min(V_Rd,g; V_Rd,n; V_Rd,b)', kopplaat of hoekstalen'
     #end if
-    UC_plaat = V_Ed/min(V_Rd,g; V_Rd,n; V_Rd,b; V_Rd,m)', kopplaat of hoekstalen'
 
     # 5. Liggerlijf
 
     #if soort ≡ 1
         V_Rd,w = h_p*t_w*f_yb/(sqrt(3)*γ_M0) to kN', lijf op afschuiving over de hoogte van de kopplaat<span class="alleen-scherm">, (6.18) van EN 1993-1-1</span>'
-        a_min = β_w*γ_M2*f_yb*t_w/(sqrt(2)*f_ub1*γ_M0)', las volledig sterk<span class="alleen-scherm">: de dubbele hoeklas is ten minste zo sterk als het lijf</span>'
+        a_min = β_w*γ_M2*f_yb*t_w/(sqrt(2)*f_u,b*γ_M0)', las volledig sterk<span class="alleen-scherm">: de dubbele hoeklas is ten minste zo sterk als het lijf</span>'
         UC_lijf = V_Ed/V_Rd,w', liggerlijf'
         UC_las = a_min/a_w', las aan het lijf'
     #else
@@ -278,10 +274,10 @@ invoer_ok = ok_ligger*ok_delen*ok_bout*ok_soort*ok_inpas*ok_last
         #show
         A_v = A_bru - 2*b_b*t_f + (t_w + 2*r_b)*t_f', afschuifoppervlak, 6.2.6(3) van EN 1993-1-1'
         V_Rd,wg = A_v*f_yb/(sqrt(3)*γ_M0) to kN', bruto'
-        V_Rd,wn = (A_v - n_1*d_0*t_w)*f_ub1/(sqrt(3)*γ_M2) to kN', netto'
+        V_Rd,wn = (A_v - n_1*d_0*t_w)*f_u,b/(sqrt(3)*γ_M2) to kN', netto'
         A_nt,w = t_w*(e_2b - d_0/2)', blok, op trek'
         A_nv,w = t_w*(e_1b + (n_1 - 1)*p_1 - (n_1 - 0.5)*d_0)', blok, op afschuiving'
-        V_Rd,wb = 0.5*f_ub1*A_nt,w/γ_M2 + f_yb*A_nv,w/(sqrt(3)*γ_M0) to kN', blokafscheuring, 3.10.2'
+        V_Rd,wb = 0.5*f_u,b*A_nt,w/γ_M2 + f_yb*A_nv,w/(sqrt(3)*γ_M0) to kN', blokafscheuring, 3.10.2'
         UC_lijf = V_Ed/min(V_Rd,wg; V_Rd,wn; V_Rd,wb)', liggerlijf'
         #hide
         UC_las = 0

@@ -138,6 +138,8 @@ export const liggerDwarskrachtEn: BladVertaling = {
     "de bovenste en de onderste bout tot de rand van plaat of hoekstaal": "the top and the bottom bolt to the edge of plate or cleat",
     "bout": "bolt",
     "bout, in het afschuifvlak": "bolt, in the shear plane",
+    "factor op de trekterm van het blok": "factor on the tension term of the block",
+    "de helft bij hoekstalen en bij een lage kopplaat (h<sub>p</sub> kleiner dan 1,36·p<sub>3</sub>)": "half for cleats and for a short end plate (h<sub>p</sub> less than 1.36·p<sub>3</sub>)",
   },
   namen: {
     UC_bout: "UC_bolt",
