@@ -458,7 +458,29 @@ function liggerDwarskracht() {
   return b.svg();
 }
 
+/** Kolomvoetplaat: een kolomstuk op een voetplaat met vier ankers, op een betonblok. */
+function kolomvoetplaat() {
+  const b = beeld();
+  const BETON = { boven: PAPIER, links: PAPIER_LINKS, rechts: PAPIER_RECHTS };
+  b.schaduw(-110, -100, 220, 200, 40);
+  // het betonblok en de voetplaat
+  b.blok(-110, -100, 0, 220, 200, 70, BETON);
+  b.blok(-82, -62, 70, 164, 124, 12, LEI);
+  const z = 82;
+  // de ankers achter de kolom
+  for (const y of [-40, 40]) b.schijf(-64, y, z, 9, TURKOOIS.boven, 9, TURKOOIS.rechts);
+  // de kolom: flens, lijf, flens, van achter naar voren
+  b.blok(-42, -42, z, 10, 84, 150, LICHT);
+  b.blok(-32, -4, z, 64, 8, 150, LICHT);
+  b.blok(32, -42, z, 10, 84, 150, LICHT);
+  // de ankers voor de kolom
+  for (const y of [-40, 40]) b.schijf(64, y, z, 9, TURKOOIS.boven, 9, TURKOOIS.rechts);
+  pijlOmlaag(b, 0, 0, 300, 244);
+  return b.svg();
+}
+
 const BEELDEN = {
+  kolomvoetplaat,
   "ligger-dwarskracht": liggerDwarskracht,
   hoeklassen,
   "trekstaaf-bouten": trekstaafBouten,

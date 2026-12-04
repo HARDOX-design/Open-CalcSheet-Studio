@@ -1,6 +1,7 @@
 /**
  * Controlescript voor de modules voor staalverbindingen volgens NEN-EN 1993-1-8
- * (templates/hoeklassen.ts, templates/trekstaaf-bouten.ts en templates/ligger-dwarskracht.ts).
+ * (templates/hoeklassen.ts, templates/trekstaaf-bouten.ts, templates/ligger-dwarskracht.ts en
+ * templates/kolomvoetplaat.ts).
  * Het toepassingsgebied en de vergelijking staan in docs/staalverbindingen.md.
  *
  *   1. Gepubliceerde rekenvoorbeelden. Elk voorbeeld gaat met de invoer uit de publicatie
@@ -68,6 +69,8 @@ const pct = (x) => `${x >= 0 ? "+" : "−"}${Math.abs(x * 100).toFixed(1).replac
 //           CTICM en SCI, 2010. Par. 2.4 en 4.4.
 //   [P364]  M.E. Brettle, Steel Building Design: Worked Examples – Open Sections, SCI
 //           Publication P364, 2009. Voorbeeld 17 en 18.
+//   [P398]  Joints in Steel Construction: Moment-Resisting Joints to Eurocode 3, SCI en BCSA,
+//           Publication P398, 2013. Voorbeeld E.1.
 //   [SSSS]  J.Y.R. Liew, Design Guide for Buildable Steel Connections, Singapore Structural
 //           Steel Society, 2019. Voorbeeld 1.
 //
@@ -243,9 +246,78 @@ const VOORBEELDEN = [
       { naam: "liggerlijf blokafscheuring", lees: (u) => u.V_Rd_wb, ref: 501, eenheid: "kN" },
     ],
   },
+  {
+    groep: "voetplaat",
+    bestand: "kolomvoetplaat.ts",
+    titel: "V1 — voetplaat onder alleen druk",
+    bron: "[JRC] par. 2.3.6, p. 126–127",
+    gegevens: "kolom h = 200, b = 200, t_w = 9, t_f = 15 mm, voetplaat 340 × 340 × 18 in S235, beton f_ck = 12 N/mm², fundering 850 × 850 × 900 mm. De ankers doen niet mee",
+    invoer: { l_p: "340", b_p: "340", t_p: "18", f_ck: "12", l_f: "850", b_f: "850", d_f: "900", e_x: "30", N_Ed: "800", M_Ed: "0", V_Ed: "0" },
+    rijen: [
+      { naam: "concentratiefactor k_j", lees: (u) => u.k_j, ref: 2.5, eenheid: "" },
+      { naam: "f_jd", lees: (u) => u.f_jd, ref: 13.4, eenheid: "N/mm²" },
+      { naam: "uitkraging c", lees: (u) => u.c_p, ref: 43.5, eenheid: "mm" },
+      { naam: "effectief oppervlak, drie T-stukken", lees: (u) => u.N_j_Rd * 1e3 / u.f_jd, ref: 66516, eenheid: "mm²" },
+      { naam: "N_j,Rd", lees: (u) => u.N_j_Rd, ref: 891, eenheid: "kN" },
+    ],
+  },
+  {
+    groep: "voetplaat",
+    bestand: "kolomvoetplaat.ts",
+    titel: "V2 — voetplaat met normaalkracht en moment",
+    bron: "[JRC] par. 2.3.7, p. 127–132",
+    gegevens: "kolom als V1, voetplaat 420 × 420 × 30 in S235, las a = 6 mm, beton f_ck = 25 N/mm², fundering 1600 × 1600 × 1000 mm, mortel 30 mm, twee ankers Ø22 per zijde met f_ub = 470 N/mm² (A_s = 303 mm²), 50 mm van de plaatrand en 240 mm h.o.h., N_Ed = 500 kN druk",
+    invoer: { anker: "22", klasse: "0", f_ub: "470", f_yb: "355", N_Ed: "500", M_Ed: "90", V_Ed: "0", N_Rd_a: "200" },
+    rijen: [
+      { naam: "m, anker tot de las", lees: (u) => u.m_x, ref: 53.2, eenheid: "mm" },
+      { naam: "l_eff, kleinste patroon", lees: (u) => u.l_eff_1, ref: 210, eenheid: "mm" },
+      { naam: "F_T,1-2,Rd, zonder wrikkracht", lees: (u) => u.F_T_12, ref: 417.4, eenheid: "kN" },
+      { naam: "F_T,3,Rd, twee ankers", lees: (u) => u.F_T_3, ref: 205.1, eenheid: "kN" },
+      { naam: "concentratiefactor k_j", lees: (u) => u.k_j, ref: 3.0, eenheid: "" },
+      { naam: "f_jd", lees: (u) => u.f_jd, ref: 33.3, eenheid: "N/mm²" },
+      { naam: "uitkraging c", lees: (u) => u.c_p, ref: 46.0, eenheid: "mm" },
+      { naam: "z_T", lees: (u) => u.z_T, ref: 160, eenheid: "mm" },
+      { naam: "z_C", lees: (u) => u.z_C, ref: 92.5, eenheid: "mm" },
+      // Hand: tabel 6.7 met het drukpunt onder het hart van de flens: M = F_T,Rd·z + N·z_C
+      // = 205,07·0,2525 + 500·0,0925 = 51,78 + 46,25 = 98,03 kNm. De bron legt de drukresultante
+      // in het zwaartepunt van een plastische drukstrook, op 109,8 mm van het hart: 110,2 kNm.
+      { naam: "M_j,Rd bij N_Ed = 500 kN", lees: (u) => u.M_j_Rd, ref: 110.2, eigen: 98.03, eenheid: "kNm",
+        uitleg: "de bron rekent met een plastische drukstrook waarvan de breedte uit het evenwicht volgt (arm 109,8 mm); het blad volgt tabel 6.7 met het drukpunt onder het hart van de flens (z_C = 92,5 mm): 205,1·0,2525 + 500·0,0925 = 98,0 kNm. Aan de veilige kant" },
+    ],
+  },
+  {
+    groep: "voetplaat",
+    bestand: "kolomvoetplaat.ts",
+    titel: "V3 — voetplaat met vier ankers per zijde, krachten in druk- en trekpunt",
+    bron: "[P398] bijlage E, voorbeeld E.1, p. 143–150",
+    gegevens: "kolom h = 314,5, b = 307,4, t_w = 12,0, t_f = 18,7 mm in S355, voetplaat 600 × 600 × 50 met f_y = 255 N/mm², las a = 8,4 mm, 4 ankers M24 8.8 per zijde op 75 mm van de plaatrand (buitenste 450 mm h.o.h.), f_jd = 17 N/mm². De bron rekent f_cd met α_cc = 0,85 en neemt k_j = 1,5; nagerekend met f_ck = 25,5 N/mm² en k_j = 1,5 als eigen waarde. Belasting: M_Ed = 350 kNm met N_Ed = 350 kN druk, en met 2000 kN druk",
+    invoer: { h_c: "314.5", b_c: "307.4", t_wc: "12", t_fc: "18.7", staal_c: "355", l_p: "600", b_p: "600", t_p: "50", a_f: "8.4", staal_p: "0", f_yp: "255", f_ck: "25.5", conc: "2", k_j0: "1.5", n_a: "4", e_x: "75", w_a: "450", N_Ed: "350", M_Ed: "350", V_Ed: "75", N_Rd_a: "250" },
+    rijen: [
+      { naam: "trek in de ankerrij, N_Ed = 350 kN", lees: (u) => u.F_T_Ed, ref: 799, eenheid: "kN" },
+      { naam: "druk onder de flens, N_Ed = 350 kN", lees: (u) => u.F_C_Ed, ref: 1149, eenheid: "kN" },
+      { naam: "trek in de ankerrij, N_Ed = 2000 kN", lees: () => voetplaatV3({ N_Ed: "2000" }).F_T_Ed, ref: 144, eenheid: "kN" },
+      { naam: "druk onder de flens, N_Ed = 2000 kN", lees: () => voetplaatV3({ N_Ed: "2000" }).F_C_Ed, ref: 2144, eenheid: "kN" },
+      { naam: "uitkraging c", lees: (u) => u.c_p, ref: 112, eenheid: "mm" },
+      { naam: "T-stuk onder de flens, breedte", lees: (u) => u.b_eff, ref: 243, eenheid: "mm" },
+      { naam: "T-stuk onder de flens, lengte", lees: (u) => u.l_eff, ref: 531, eenheid: "mm" },
+      { naam: "beton onder de flens", lees: (u) => u.F_C_pl, ref: 2193, eenheid: "kN" },
+      { naam: "kolomflens en lijf op druk", lees: (u) => u.F_c_fc, ref: 2282, eenheid: "kN" },
+      { naam: "F_T,3,Rd, vier ankers", lees: (u) => u.F_T_3, ref: 812, eenheid: "kN" },
+      // Hand: m_x = 225 − 157,25 − 0,8·8,4·√2 = 58,25 mm; l_eff = e + 2m_x + 0,625e_x = 75 + 116,49 + 46,88
+      // = 238,37 mm; M_pl,1 = 0,25·238,37·50²·255 = 37,99 kNm; F_T,1-2 = 2·37,99/0,05825 = 1304,5 kN.
+      { naam: "F_T,1-2,Rd, zonder wrikkracht", lees: (u) => u.F_T_12, ref: 1593, eigen: 1304.5, eenheid: "kN",
+        uitleg: "de bron gebruikt voor vier ankers in een rij eigen patronen (l_eff = 0,5·b_p = 300 mm) en rondt m_x af op 60 mm; het blad rekent de patronen van tabel 6.6 voor de twee buitenste ankers (l_eff = 238 mm, m_x = 58,2 mm). Aan de veilige kant, en niet maatgevend: de ankers bepalen het trekpunt" },
+    ],
+  },
 ];
 
-const GROEPEN = { hoeklassen: "Hoeklassen", trekstaaf: "Geboute trekverbinding", dwarskracht: "Liggeraansluiting op dwarskracht" };
+/** V3 met een andere belasting: dezelfde voetplaat, alleen N_Ed of M_Ed anders. */
+function voetplaatV3(anders) {
+  const v = VOORBEELDEN.find((x) => x.titel.startsWith("V3"));
+  return doorreken(v.bestand, { ...v.invoer, ...anders }).uit;
+}
+
+const GROEPEN = { hoeklassen: "Hoeklassen", trekstaaf: "Geboute trekverbinding", dwarskracht: "Liggeraansluiting op dwarskracht", voetplaat: "Kolomvoetplaat" };
 
 console.log("\n1. Gepubliceerde rekenvoorbeelden");
 const tabellen = {};
@@ -419,6 +491,49 @@ function handDwars(i) {
   return { ...u, F_Rd: F_Rd / 1e3, UC_hoogst: Math.max(...Object.values(u)) };
 }
 
+/** Kolomvoetplaat: drukpunt, trekpunt, evenwicht en dwarskracht. Krachten in N, maten in mm. */
+function handVoet(i) {
+  const f_cd = i.fck / 1.5;
+  const k_j = i.kj ?? Math.sqrt(Math.min(i.lf, 3 * i.lp, i.lp + i.df) * Math.min(i.bf, 3 * i.bp, i.bp + i.df) / (i.lp * i.bp));
+  const f_jd = 2 / 3 * k_j * f_cd;
+  const c = i.tp * Math.sqrt(i.fyp / (3 * f_jd));
+  // Drukpunt: het T-stuk onder een flens, begrensd door de plaatrand en het halve lijf.
+  const half = (i.h - 2 * i.tf) / 2;
+  const A_fl = (i.tf + Math.min(c, (i.lp - i.h) / 2) + Math.min(c, half)) * (i.b + 2 * Math.min(c, (i.bp - i.b) / 2));
+  const W_pl = i.b * i.tf * (i.h - i.tf) + i.tw * (i.h - 2 * i.tf) ** 2 / 4;
+  const F_C = Math.min(f_jd * A_fl, W_pl * i.fyc / (i.h - i.tf));
+  const A_lijf = Math.max(2 * half - 2 * Math.min(c, half), 0) * (i.tw + 2 * Math.min(c, (i.bp - i.tw) / 2));
+  const N_j = f_jd * (2 * A_fl + A_lijf);
+  // Trekpunt: T-stuk van de plaat buiten de flens, tabel 6.6 en 6.2.
+  const A_s = { 16: 157, 20: 245, 22: 303, 24: 353, 27: 459, 30: 561, 36: 817 }[i.d];
+  const z_T = i.lp / 2 - i.ex, e = (i.bp - i.w) / 2, m = z_T - i.h / 2 - 0.8 * i.af * Math.SQRT2;
+  const l_cp = Math.min(2 * Math.PI * m, Math.PI * m + i.w, Math.PI * m + 2 * e);
+  const l_nc = Math.min(4 * m + 1.25 * i.ex, e + 2 * m + 0.625 * i.ex, 0.5 * i.bp, 0.5 * i.w + 2 * m + 0.625 * i.ex);
+  const l_1 = Math.min(l_cp, l_nc);
+  const Mpl = (l) => 0.25 * l * i.tp ** 2 * i.fyp;
+  const F_t = (i.gesneden ? 0.85 : 1) * 0.9 * i.fub * A_s / 1.25;
+  const F_ta = i.NRda > 0 ? Math.min(F_t, i.NRda * 1e3) : F_t;
+  const L_b = 8 * i.d + i.tg + i.tp + i.tr + 0.4 * i.d, L_grens = 8.8 * m ** 3 * A_s * (i.na / 2) / (l_1 * i.tp ** 3);
+  const n = Math.min(i.ex, 1.25 * m);
+  const F_T = L_b <= L_grens
+    ? Math.min(4 * Mpl(l_1) / m, (2 * Mpl(l_nc) + n * i.na * F_ta) / (m + n), i.na * F_ta)
+    : Math.min(2 * Mpl(l_1) / m, i.na * F_ta);
+  // Evenwicht; N druk positief.
+  const z_C = (i.h - i.tf) / 2, z = z_T + z_C, N = i.N * 1e3, M = Math.abs(i.M) * 1e6, V = i.V * 1e3;
+  const T = (M - N * z_C) / z, C = (M + N * z_T) / z;
+  let UC_C = 0, UC_T = 0, F_TEd = 0;
+  if (T > 0 && C > 0) { F_TEd = T; UC_T = T / F_T; UC_C = C / F_C; }
+  else if (T <= 0) UC_C = M > 0 ? (N / 2 + M / (2 * z_C)) / F_C : N / N_j;
+  else { F_TEd = -N / 2 + M / (2 * z_T); UC_T = F_TEd / F_T; }
+  // Dwarskracht: wrijving en ankers.
+  const F_f = 0.2 * Math.max(N, 0);
+  const F_vb = i.alleenWrijving ? 0 : Math.min(0.44 - 0.0003 * i.fyb, 0.5) * i.fub * A_s / 1.25;
+  const UC_V = V > 0 ? V / (F_f + 2 * i.na * F_vb) : 0;
+  const V_a = i.alleenWrijving ? 0 : Math.max(V - F_f, 0) / (2 * i.na);
+  const UC_VT = F_TEd > 0 && V_a > 0 ? V_a / F_vb + F_TEd / i.na / (1.4 * F_ta) : 0;
+  return { UC_C, UC_T, UC_V, UC_VT, F_T_Rd: F_T / 1e3, F_C_Rd: F_C / 1e3, N_j_Rd: N_j / 1e3, UC_hoogst: Math.max(UC_C, UC_T, UC_V, UC_VT), trek: F_TEd > 0 };
+}
+
 function vergelijk(naam, uit, hand, namen, tol = 1e-6) {
   for (const n of namen) {
     getest++;
@@ -485,6 +600,32 @@ console.log("\n2. Onafhankelijke uitwerking");
     vergelijk(`dwarskracht, ${naam}`, r.uit, h, ["F_Rd", "UC_bout", ...(i.soort === 2 ? ["UC_lijfbout"] : ["UC_las"]), "UC_plaat", "UC_lijf", "UC_rot", "UC_afst"]);
     waar(`dwarskracht, ${naam}: UC_max = ${r.uit.UC_max} is de hoogste UC, naar boven afgerond`, r.uit.UC_max === Math.ceil(h.UC_hoogst * 100 - 1e-9) / 100, String(h.UC_hoogst));
   }
+  const VP = { h: 200, b: 200, tw: 9, tf: 15, fyc: 235, lp: 420, bp: 420, tp: 30, af: 6, fyp: 235, fck: 25, tg: 30, lf: 1600, bf: 1600, df: 1000, d: 24, fub: 800, fyb: 640, na: 2, ex: 50, w: 240, tr: 5, NRda: 0, N: 500, M: 80, V: 50 };
+  const VOET = [
+    ["standaard, zonder verankering", {}, VP],
+    ["met verankering in het beton", { N_Rd_a: "150" }, { ...VP, NRda: 150 }],
+    ["alleen druk", { M_Ed: "0", N_Ed: "1500" }, { ...VP, M: 0, N: 1500 }],
+    ["kleine excentriciteit: beide flenzen op druk", { M_Ed: "20", N_Ed: "900" }, { ...VP, M: 20, N: 900 }],
+    ["trek met een klein moment: beide rijen op trek", { N_Ed: "-100", M_Ed: "5", V_Ed: "20", N_Rd_a: "150" }, { ...VP, N: -100, M: 5, V: 20, NRda: 150 }],
+    ["dunne plaat: wrikkrachten", { t_p: "12", N_Ed: "100", M_Ed: "40", N_Rd_a: "150" }, { ...VP, tp: 12, N: 100, M: 40, NRda: 150 }],
+    ["eigen concentratiefactor, gesneden draad, alleen wrijving", { conc: "2", k_j0: "1.5", draad: "2", schuif: "2", V_Ed: "60", N_Rd_a: "200", staal_p: "355", staal_c: "355" }, { ...VP, kj: 1.5, gesneden: true, alleenWrijving: true, V: 60, NRda: 200, fyp: 355, fyc: 355 }],
+    ["vier ankers M30 10.9 op een grote plaat", { anker: "30", klasse: "109", n_a: "4", l_p: "560", b_p: "500", w_a: "380", e_x: "60", t_p: "40", a_f: "8", h_c: "300", b_c: "300", t_wc: "11", t_fc: "19", N_Ed: "200", M_Ed: "300", V_Ed: "150", N_Rd_a: "400" },
+      { ...VP, d: 30, fub: 1000, fyb: 900, na: 4, lp: 560, bp: 500, w: 380, ex: 60, tp: 40, af: 8, h: 300, b: 300, tw: 11, tf: 19, N: 200, M: 300, V: 150, NRda: 400 }],
+  ];
+  for (const [naam, invoer, i] of VOET) {
+    const r = doorreken("kolomvoetplaat.ts", invoer);
+    const h = handVoet(i);
+    vergelijk(`voetplaat, ${naam}`, { UC_C: 0, UC_T: 0, UC_V: 0, UC_VT: 0, ...r.uit }, h, ["F_T_Rd", "F_C_Rd", "N_j_Rd", "UC_C", "UC_T", "UC_V", "UC_VT"]);
+    const oordeel = h.UC_hoogst > 1 ? "voldoet niet" : h.trek && i.NRda <= 0 ? "niet getoetst" : "voldoet";
+    const blad = r.r.voldoet === false ? "voldoet niet" : r.r.nietGetoetst ? "niet getoetst" : r.r.voldoet === true ? "voldoet" : "geen";
+    waar(`voetplaat, ${naam}: ${oordeel}${oordeel === "niet getoetst" ? "" : `, UC_max = ${r.uit.UC_max}`}`, blad === oordeel && (oordeel === "niet getoetst" ? r.r.uc === null : r.uit.UC_max === Math.ceil(h.UC_hoogst * 100 - 1e-9) / 100), `${blad} ${JSON.stringify(r.r)} ${h.UC_hoogst}`);
+  }
+  // Dunne plaat: L_b = 8·24 + 30 + 12 + 5 + 9,6 = 248,6 mm ≤ L_b* = 8,8·53,21³·353/(210·12³) = 1290 mm, dus met wrikkracht.
+  {
+    const u = doorreken("kolomvoetplaat.ts", VOET[5][1]).uit;
+    waar("dunne plaat: L_b = 248,6 mm ≤ L_b* = 1290 mm, vorm 1 = 4·M_pl,1/m = 133,5 kN maatgevend", Math.abs(u.L_b - 248.6) < 1e-6 && Math.abs(u.L_bs - 1289.8) < 0.1 && Math.abs(u.F_T_1 - 133.55) < 0.01 && Math.abs(u.F_T_Rd - u.F_T_1) < 1e-9, `${u.L_b} ${u.L_bs} ${u.F_T_1}`);
+  }
+
   // De lage kopplaat: h_p = 2·40 + 70 = 150 < 1,36·180 = 244,8, dus buiging in het vlak:
   // V_Rd,m = 2·(10·150²/6)·235/((180 − 7,1)/2) = 2·37500·235/86,45 = 203,9 kN.
   waar("lage kopplaat: V_Rd,m = 2·W_el·f_y/((p_3 − t_w)/2) = 203,9 kN", Math.abs(doorreken("ligger-dwarskracht.ts", DWARS[3][1]).uit.V_Rd_m - 203.875) < 0.01, String(doorreken("ligger-dwarskracht.ts", DWARS[3][1]).uit.V_Rd_m));
@@ -496,10 +637,11 @@ console.log("\n3. De toestanden");
   const BLADEN = [
     ["hoeklassen.ts", { N_Ed: "900" }, [{ a: "0" }, { l_las: "0" }, { eindkraters: "0", l_las: "8" }, { staalsoort: "0", f_u: "0" }]],
     ["trekstaaf-bouten.ts", { N_Ed: "900" }, [{ N_Ed: "0" }, { N_Ed: "-10" }, { d_0: "20" }, { t_st: "0" }, { n_1: "2.5" }, { p_1: "20" }, { b_st: "90" }, { staalsoort: "0", f_y: "500", f_u: "400" }]],
+    ["kolomvoetplaat.ts", { M_Ed: "400", N_Rd_a: "200" }, [{ N_Ed: "0", M_Ed: "0", V_Ed: "0" }, { V_Ed: "-5" }, { t_p: "0" }, { l_p: "150" }, { e_x: "5" }, { e_x: "120" }, { n_a: "1" }, { t_g: "100" }, { conc: "2", k_j0: "4" }, { klasse: "0", f_ub: "300", f_yb: "400" }], { N_Rd_a: "200" }],
     ["ligger-dwarskracht.ts", { V_Ed: "900" }, [{ V_Ed: "0" }, { h_b: "100" }, { t_o: "0" }, { p_3: "20" }, { d_0: "20" }, { n_1: "1.5" }, { soort: "2", n_1: "1" }, { soort: "2", e_1b: "20" }, { e_2o: "5" }, { a_w: "0" }]],
   ];
-  for (const [bestand, zwaar, ongeldig] of BLADEN) {
-    const goed = doorreken(bestand, {});
+  for (const [bestand, zwaar, ongeldig, basis = {}] of BLADEN) {
+    const goed = doorreken(bestand, basis);
     waar(`${bestand}: de standaardinvoer voldoet, met een UC`, goed.r.voldoet === true && goed.r.uc !== null && goed.r.uc <= 1, JSON.stringify(goed.r));
     const niet = doorreken(bestand, zwaar);
     waar(`${bestand}: een te grote last voldoet niet`, niet.r.voldoet === false && niet.r.uc > 1, JSON.stringify(niet.r));
@@ -510,7 +652,7 @@ console.log("\n3. De toestanden");
   }
   // Nooit 'voldoet' met een UC boven 1: de last loopt op tot ver boven de weerstand.
   // Bij de hoeklassen staat de niet gekozen methode er alleen ter vergelijking bij.
-  for (const [bestand, telt, last, basis] of [["hoeklassen.ts", (k) => k !== "UC_v", "N_Ed", {}], ["trekstaaf-bouten.ts", () => true, "N_Ed", {}], ["ligger-dwarskracht.ts", () => true, "V_Ed", {}], ["ligger-dwarskracht.ts", () => true, "V_Ed", { soort: "2" }]]) {
+  for (const [bestand, telt, last, basis] of [["hoeklassen.ts", (k) => k !== "UC_v", "N_Ed", {}], ["trekstaaf-bouten.ts", () => true, "N_Ed", {}], ["ligger-dwarskracht.ts", () => true, "V_Ed", {}], ["ligger-dwarskracht.ts", () => true, "V_Ed", { soort: "2" }], ["kolomvoetplaat.ts", () => true, "M_Ed", { N_Rd_a: "200" }], ["kolomvoetplaat.ts", () => true, "N_Ed", { M_Ed: "0", V_Ed: "0" }]]) {
     let mis = "";
     let vorige = 0;
     for (let N = 20; N <= 1500; N += 20) {
@@ -520,6 +662,17 @@ console.log("\n3. De toestanden");
       vorige = r.uit.UC_max;
     }
     waar(`${bestand}${basis.soort ? ", hoekstalen" : ""}: bij oplopende last volgt het oordeel de hoogste UC, en UC_max daalt nooit`, mis === "", mis);
+  }
+  // De kolomvoetplaat: zonder de verankering in het beton geen eindoordeel zodra de ankers trek krijgen.
+  {
+    const zonder = doorreken("kolomvoetplaat.ts", {});
+    waar("kolomvoetplaat: ankers op trek zonder verankering in het beton: niet getoetst, geen UC", zonder.r.nietGetoetst === true && zonder.r.uc === null && zonder.r.voldoet === null && /Verankering in het beton EN 1992-4 — niet getoetst/.test(zonder.tekst), JSON.stringify(zonder.r));
+    const druk = doorreken("kolomvoetplaat.ts", { M_Ed: "0" });
+    waar("kolomvoetplaat: alleen druk heeft geen verankering nodig: voldoet", druk.r.voldoet === true && /geen trek in de ankers/.test(druk.tekst), JSON.stringify(druk.r));
+    const zwaar = doorreken("kolomvoetplaat.ts", { M_Ed: "400" });
+    waar("kolomvoetplaat: een UC boven 1 wint van 'niet getoetst'", zwaar.r.voldoet === false && zwaar.r.uc > 1, JSON.stringify(zwaar.r));
+    const begrensd = doorreken("kolomvoetplaat.ts", { N_Rd_a: "60" });
+    waar("kolomvoetplaat: een verankering van 60 kN per anker begrenst het trekpunt op 2·60 = 120 kN", Math.abs(begrensd.uit.F_T_Rd - 120) < 1e-9, String(begrensd.uit.F_T_Rd));
   }
   // De vereenvoudigde methode is nooit gunstiger dan de richtingsmethode.
   let gunstiger = "";

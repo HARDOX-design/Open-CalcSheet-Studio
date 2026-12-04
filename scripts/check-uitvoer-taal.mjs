@@ -30,6 +30,7 @@ const { doorsnedeSpanningenEn } = await import("../packages/desktop/src/template
 const { voorgespannenHeipaalEn } = await import("../packages/desktop/src/templates/voorgespannen-heipaal.en.ts");
 const { vloerOpPalenEn } = await import("../packages/desktop/src/templates/vloer-op-palen.en.ts");
 const { liggerDwarskrachtEn } = await import("../packages/desktop/src/templates/ligger-dwarskracht.en.ts");
+const { kolomvoetplaatEn } = await import("../packages/desktop/src/templates/kolomvoetplaat.en.ts");
 const { hoeklassenEn } = await import("../packages/desktop/src/templates/hoeklassen.en.ts");
 const { trekstaafBoutenEn } = await import("../packages/desktop/src/templates/trekstaaf-bouten.en.ts");
 
@@ -54,6 +55,7 @@ const MODULES = [
   { naam: "voorgespannen paal", bron: readFileSync("packages/desktop/src/templates/voorgespannen-heipaal.cpd", "utf8").replace(/\r\n/g, "\n"), v: voorgespannenHeipaalEn },
   { naam: "vloer op palen", bron: readFileSync("packages/desktop/src/templates/vloer-op-palen.cpd", "utf8").replace(/\r\n/g, "\n"), v: vloerOpPalenEn },
   { naam: "dwarskracht", bron: blad("ligger-dwarskracht.ts", '"Liggeraansluiting op dwarskracht —'), v: liggerDwarskrachtEn },
+  { naam: "voetplaat", bron: blad("kolomvoetplaat.ts", '"Kolomvoetplaat —'), v: kolomvoetplaatEn },
   { naam: "trekstaaf", bron: blad("trekstaaf-bouten.ts", '"Geboute trekverbinding —'), v: trekstaafBoutenEn },
   { naam: "hoeklassen", bron: blad("hoeklassen.ts", '"Hoeklassen —'), v: hoeklassenEn },
 ];
@@ -299,6 +301,15 @@ const LIGGER_GEVALLEN = [
       ],
       nietOk: { V_Ed: "900" },
     },
+    voetplaat: {
+      kop: /Column base plate/,
+      // Zonder de verankering in het beton geeft het blad bij trek in de ankers geen eindoordeel.
+      goed: { N_Rd_a: "200" },
+      gevallen: [
+        { N_Rd_a: "200" }, {}, { M_Ed: "0" }, { M_Ed: "20", N_Ed: "900" }, { N_Ed: "-100", M_Ed: "5", N_Rd_a: "150" }, { t_p: "12", N_Ed: "100", M_Ed: "40", N_Rd_a: "150" }, { conc: "2", draad: "2", schuif: "2", N_Rd_a: "200" }, { staal_p: "0", klasse: "0", N_Rd_a: "200" }, { V_Ed: "0", N_Rd_a: "200" }, { M_Ed: "400", N_Rd_a: "200" }, { M_Ed: "400" }, { N_Ed: "-300", M_Ed: "0", V_Ed: "0", N_Rd_a: "200" }, { t_p: "0" }, { l_p: "150" }, { e_x: "5" }, { n_a: "1" }, { t_g: "100" }, { conc: "2", k_j0: "4" }, { V_Ed: "-5" }, { N_Ed: "0", M_Ed: "0", V_Ed: "0" },
+      ],
+      nietOk: { M_Ed: "400",N_Rd_a: "200" },
+    },
     trekstaaf: {
       kop: /Bolted tension connection/,
       gevallen: [
@@ -316,7 +327,7 @@ const LIGGER_GEVALLEN = [
       nietOk: { N_Ed: "900" },
     },
   };
-  for (const [naam, { kop, gevallen, nietOk }] of Object.entries(STAAL_GEVALLEN)) {
+  for (const [naam, { kop, gevallen, nietOk, goed = {} }] of Object.entries(STAAL_GEVALLEN)) {
     const gevonden = new Map();
     const vs = bronVoorUitvoer(MODULES.find((m) => m.naam === naam).bron, "en");
     for (const invoer of gevallen) {
@@ -325,7 +336,7 @@ const LIGGER_GEVALLEN = [
     }
     meld(gevonden.size === 0, `${naam}: ${gevallen.length} gevallen, geen Nederlandse woorden`,
       [...gevonden].map(([r, g]) => `${r}   (${g})`).join("\n         "));
-    const rGoed = leesResultaat(evaluate(parse(vs.bron), {}, PROJECT), "x");
+    const rGoed = leesResultaat(evaluate(parse(vs.bron), goed, PROJECT), "x");
     meld(rGoed.voldoet === true && rGoed.uc !== null && kop.test(rGoed.titel), `${naam}: de slotregel en de kop in het Engels`, JSON.stringify(rGoed));
     const rNiet = leesResultaat(evaluate(parse(vs.bron), nietOk, PROJECT), "x");
     meld(rNiet.voldoet === false, `${naam}: 'voldoet niet' in het Engels`, JSON.stringify(rNiet));

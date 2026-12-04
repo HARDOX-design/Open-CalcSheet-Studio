@@ -128,9 +128,10 @@ export const moduleCatalogus: TreeNode[] = [
     id: "cat-staal",
     label: "Staal",
     defaultExpanded: true,
-    count: 3,
+    count: 4,
     children: [
       { kind: "item", id: "sheet-ligger-dwarskracht", label: "Liggeraansluiting op dwarskracht (kopplaat of hoekstalen)", templateId: "ligger-dwarskracht", status: "controleren" },
+      { kind: "item", id: "sheet-kolomvoetplaat", label: "Kolomvoetplaat (voetplaat met ankers)", templateId: "kolomvoetplaat", status: "controleren" },
       { kind: "item", id: "sheet-trekstaaf-bouten", label: "Geboute trekverbinding (trekstaaf aan schetsplaat)", templateId: "trekstaaf-bouten", status: "controleren" },
       { kind: "item", id: "sheet-hoeklassen", label: "Hoeklassen (gelaste verbinding)", templateId: "hoeklassen", status: "controleren" },
     ],
