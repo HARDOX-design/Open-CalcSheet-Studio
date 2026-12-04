@@ -307,6 +307,7 @@ try {
     ["doorsnede-spanningen", laadTemplate("doorsnede-spanningen.ts")],
     ["ligger-dwarskracht", laadTemplate("ligger-dwarskracht.ts")],
     ["kolomvoetplaat", laadTemplate("kolomvoetplaat.ts")],
+    ["kopplaat-moment", laadTemplate("kopplaat-moment.ts")],
     ["trekstaaf-bouten", laadTemplate("trekstaaf-bouten.ts")],
     ["hoeklassen", laadTemplate("hoeklassen.ts")],
     ["rekentaal-demo", laadTemplate("rekentaal-demo.ts")],

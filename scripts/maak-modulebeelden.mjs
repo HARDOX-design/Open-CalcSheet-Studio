@@ -479,7 +479,29 @@ function kolomvoetplaat() {
   return b.svg();
 }
 
+/** Kopplaatverbinding ligger-kolom: een ligger met een uitstekende kopplaat aan een kolom, bouten boven en onder de flens. */
+function kopplaatMoment() {
+  const b = beeld();
+  b.schaduw(-30, -30, 60, 60, 46);
+  // de kolom
+  b.blok(-30, -30, 0, 60, 60, 286, LEI);
+  // de kopplaat steekt boven de ligger uit
+  b.blok(30, -38, 52, 7, 76, 212, TURKOOIS);
+  // de bouten: twee boven de flens, en naast het lijf onder de flens en bij de drukflens
+  for (const [y, z] of [[-27, 234], [17, 234], [17, 184], [17, 84]]) b.vlak([[37.3, y, z], [37.3, y + 10, z], [37.3, y + 10, z + 10], [37.3, y, z + 10]], LEI.rechts);
+  // de ligger
+  iLigger(b, 37, 0, 62, 176, 158, 58);
+  // het moment: een boog met een pijlpunt boven het einde van de ligger
+  const boog = [];
+  for (let a = 215; a >= -35; a -= 12.5) boog.push([26 * Math.cos(a * Math.PI / 180), -26 * Math.sin(a * Math.PI / 180)]);
+  b.schermLijn([150, 0, 262], boog, TURKOOIS.boven, 7);
+  const [ex, ey] = boog[boog.length - 1];
+  b.schermLijn([150, 0, 262], [[ex - 14, ey - 2], [ex, ey], [ex + 3, ey - 14]], TURKOOIS.boven, 7);
+  return b.svg();
+}
+
 const BEELDEN = {
+  "kopplaat-moment": kopplaatMoment,
   kolomvoetplaat,
   "ligger-dwarskracht": liggerDwarskracht,
   hoeklassen,

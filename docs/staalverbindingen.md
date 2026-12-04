@@ -9,6 +9,7 @@ uitkomsten zich verhouden tot gepubliceerde, uitgewerkte rekenvoorbeelden.
 | Module | Blad | Toetst |
 |---|---|---|
 | Kolomvoetplaat | `templates/kolomvoetplaat.ts` | beton onder de plaat (T-stuk op druk), voetplaat op buiging en ankers op trek, het evenwicht met N en M, dwarskracht |
+| Kopplaatverbinding ligger-kolom | `templates/kopplaat-moment.ts` | momentweerstand met de componentenmethode: T-stukken per boutrij en per groep, kolomlijf op trek, afschuiving en druk, liggerflens op druk; dwarskracht en lassen |
 | Liggeraansluiting op dwarskracht | `templates/ligger-dwarskracht.ts` | korte kopplaat of dubbele hoekstalen: bouten, plaat of hoekstaal op afschuiving en blokafscheuring, liggerlijf, las, vervormingscapaciteit |
 | Geboute trekverbinding | `templates/trekstaaf-bouten.ts` | boutgroep op afschuiving en stuik, bruto en netto doorsnede, blokafscheuring, afstanden |
 | Hoeklassen | `templates/hoeklassen.ts` | richtingsmethode en vereenvoudigde methode, keeldoorsnede en lengte |
@@ -27,12 +28,12 @@ het nummer van het voorbeeld:
 
 | Kenmerk | Publicatie |
 |---|---|
-| [JRC] | *Eurocodes: Background & Applications. Design of Steel Buildings. Worked Examples*, M. Veljkovic e.a., JRC Science and Policy Report EUR 27346 EN, 2015; hoofdstuk 2 (F. Wald) |
+| [JRC] | *Eurocodes: Background & Applications. Design of Steel Buildings. Worked Examples*, M. Veljkovic e.a., JRC Science and Policy Report EUR 27346 EN, 2015; hoofdstuk 2 (F. Wald) en hoofdstuk 3 (J.-P. Jaspart en K. Weynand) |
 | [SBE-M4] | *Steel Buildings in Europe, Multi-Storey Steel Buildings, Part 4: Detailed Design*, CTICM en SCI, 2010; bijlage A.6 |
 | [SBE-M5] | *Steel Buildings in Europe, Multi-Storey Steel Buildings, Part 5: Joint Design*, CTICM en SCI, 2010; par. 2.4 en 4.4 |
 | [SBE-S5] | *Steel Buildings in Europe, Single-Storey Steel Buildings, Part 5: Detailed Design of Trusses*, CTICM en SCI, 2010; bijlage B |
 | [P364] | M.E. Brettle, *Steel Building Design: Worked Examples – Open Sections*, SCI Publication P364, 2009; voorbeeld 17 en 18 |
-| [P398] | *Joints in Steel Construction: Moment-Resisting Joints to Eurocode 3*, SCI en BCSA, Publication P398, 2013; voorbeeld E.1 |
+| [P398] | *Joints in Steel Construction: Moment-Resisting Joints to Eurocode 3*, SCI en BCSA, Publication P398, 2013; voorbeeld C.1 en E.1, en bijlage G voor de factor α |
 | [SSSS] | J.Y.R. Liew, *Design Guide for Buildable Steel Connections*, Singapore Structural Steel Society, 2019; voorbeeld 1 |
 
 Twee dingen komen in bijna elke vergelijking terug:
@@ -123,6 +124,138 @@ de stijfheid van de kolomvoet, de fundering zelf, vermoeiing en brand.
 | F_T,3,Rd, vier ankers | 812 kN | 813,3 kN | +0,2 % | |
 | F_T,1-2,Rd, zonder wrikkracht | 1593 kN | 1304 kN | −18,1 % | Verklaard: de bron gebruikt voor vier ankers in een rij eigen patronen (l_eff = 0,5·b_p = 300 mm) en rondt m_x af op 60 mm; het blad rekent de patronen van tabel 6.6 voor de twee buitenste ankers (l_eff = 238 mm, m_x = 58,2 mm). Aan de veilige kant, en niet maatgevend: de ankers bepalen het trekpunt. |
 <!-- /tabel:voetplaat -->
+
+## Kopplaatverbinding ligger-kolom
+
+**Het blad.** Geboute kopplaat van een I-ligger aan de flens van een onverstijfde I- of
+H-kolom, met twee bouten per rij: een rij boven de trekflens (bij een uitstekende
+kopplaat), een rij direct onder de trekflens en zo nodig een tweede rij daaronder, en
+een of meer rijen bij de drukflens voor de dwarskracht. Enkelzijdig, of tweezijdig met
+gelijke momenten (tegengesteld of gelijk gericht).
+
+- **Per boutrij en per groep (6.2.6.3, 6.2.6.4, 6.2.6.5, 6.2.6.8).** De kolomflens en de
+  kopplaat op buiging als equivalent T-stuk (tabel 6.2: vorm 1 volgens methode 1, vorm 2
+  en vorm 3), met de effectieve lengten uit tabel 6.4 (onverstijfde kolomflens) en
+  tabel 6.6 (kopplaat); het kolomlijf en het liggerlijf op trek. Groepen: de rijen 1 en
+  2, 2 en 3, en 1 tot en met 3 in de kolom; alleen de rijen 2 en 3 in de kopplaat, want
+  de liggerflens scheidt rij 1 van rij 2.
+- **De factor α van figuur 6.11**, voor de rij direct onder de flens, komt uit de
+  formules die de figuur benaderen ([P398], bijlage G), opgelost met bisectie tussen
+  4,45 en 8. Een aflezing uit de figuur wijkt daar enkele procenten van af; dat is in
+  beide voorbeelden de enige bron van verschil.
+- **De breedte van het kolomlijf op trek** is de effectieve lengte van de maatgevende
+  vorm van het T-stuk van de kolomflens; de breedte van het liggerlijf op trek de
+  kleinste effectieve lengte van de kopplaat. Zo doen beide voorbeelden het.
+- **Druk en afschuiving (6.2.6.1, 6.2.6.2, 6.2.6.7).** Het kolomlijf op afschuiving
+  (gedeeld door β: 1 enkelzijdig, 2 bij gelijk gerichte momenten, vervalt bij
+  tegengestelde momenten), het kolomlijf op druk met ω, k<sub>wc</sub> en ρ, en de
+  liggerflens met lijf op druk (M<sub>c,Rd</sub>/(h − t<sub>fb</sub>), W<sub>pl</sub> uit
+  de maten van het profiel).
+- **Samenstellen (6.2.7.2).** Van boven naar beneden krijgt elke rij ten hoogste zijn
+  eigen weerstand en wat de groepen overlaten; daarna begrenzen druk en afschuiving de
+  som, van onder af, en begrenst een rij met meer dan 1,9·F<sub>t,Rd</sub> de rijen
+  eronder naar hun afstand tot het drukpunt (6.2.7.2(9)). Het drukpunt ligt in het hart
+  van de drukflens.
+- **Dwarskracht.** De rijen zonder trek dragen volledig, de bouten op trek voor 0,4/1,4
+  (tabel 3.4); stuik in kopplaat en kolomflens.
+- **Lassen.** De lassen van de trekflens tegen de kracht van rij 1 en 2 bij de volle
+  momentweerstand (dwars belast, 4.5.3.2); de las van het lijf volledig sterk in de
+  trekzone en op de dwarskracht.
+
+**Buiten het blad:** de stijfheid en de classificatie van de verbinding, verstijvingen
+en lijfplaten in de kolom, een kolom die vlak boven de verbinding eindigt, meer dan
+drie boutrijen op trek, normaalkracht in de ligger (meer dan 5 % van N<sub>pl,Rd</sub>),
+de doorsnedeklasse van de ligger, de sterkte van de las van de drukflens, vermoeiing en
+brand.
+
+<!-- tabel:kopplaat -->
+**M1 — uitstekende kopplaat aan een onverstijfde kolom, enkelzijdig.** [JRC] par. 3.3, p. 156–176. ligger h = 500, b = 200, t_w = 10,2, t_f = 16, r = 21 mm aan kolom h = 330, b = 300, t_w = 9,5, t_f = 16,5, r = 27 mm, alles S235; kopplaat 240 × 15, lassen a = 8 mm (flenzen) en 5 mm (lijf), 15 mm uitstek onder de ligger; bouten M24 10.9, w = 120 mm; rij 1 op 35 mm boven de flens en 50 mm van de bovenrand, rij 2 op 50 mm onder de bovenkant van de flens, rij 3 80 mm lager, één rij bij de drukflens.
+
+| Grootheid | Referentie | Blad | Afwijking | Opmerking |
+|---|---|---|---|---|
+| m kolomflens | 33,65 mm | 33,65 mm | +0,0 % | |
+| m kopplaat | 49,24 mm | 49,24 mm | +0,0 % | |
+| m_x rij 1 | 25,95 mm | 25,95 mm | −0,0 % | |
+| m_2 rij 2 | 24,95 mm | 24,95 mm | −0,0 % | |
+| α (figuur 6.11) | 7,21 | 7,01 | −2,8 % | Verklaard: de bron leest α af uit de figuur; het blad lost α op uit de formules die de figuur benaderen ([P398] bijlage G): bij λ_1 = 0,451 en λ_2 = 0,228 is dat 7,01. |
+| kolomflens, l_eff cirkelvormig | 211,4 mm | 211,4 mm | −0,0 % | |
+| kolomflens, l_eff overig | 247,1 mm | 247,1 mm | +0,0 % | |
+| kopplaat rij 1, l_eff | 120 mm | 120 mm | +0,0 % | |
+| kopplaat rij 2, l_eff cirkelvormig | 309,4 mm | 309,4 mm | +0,0 % | |
+| kopplaat rij 2, l_eff overig (α·m) | 355 mm | 345,2 mm | −2,8 % | Verklaard: volgt uit α: 7,01·49,24 = 345,2 mm. |
+| kopplaat rij 3, l_eff overig | 272 mm | 272 mm | +0,0 % | |
+| F_t,Rd per bout | 254,2 kN | 254,2 kN | −0,0 % | |
+| rij apart: kolomflens | 402 kN | 387 kN | −3,7 % | Verklaard: de bron rekent vorm 2 uit op 386,80 kN maar neemt bij het samenstellen vorm 1 (401,99 kN); het blad neemt de kleinste. Niet maatgevend. |
+| rij apart: kolomlijf op trek | 474 kN | 474 kN | +0,0 % | |
+| rij 1: kopplaat | 244,5 kN | 245 kN | +0,2 % | |
+| rij 2: kopplaat | 332,2 kN | 332 kN | −0,1 % | |
+| rij 2: liggerlijf op trek | 741,6 kN | 742 kN | +0,0 % | |
+| rij 3: kopplaat | 292 kN | 292 kN | −0,0 % | |
+| rij 3: liggerlijf op trek | 651,9 kN | 652 kN | +0,0 % | |
+| groep 1+2: kolomflens | 631,4 kN | 631 kN | −0,1 % | |
+| groep 1+2: kolomlijf op trek | 579 kN | 579 kN | −0,0 % | |
+| groep 2+3: kolomflens | 621,9 kN | 622 kN | +0,0 % | |
+| groep 2+3: kolomlijf op trek | 573,3 kN | 574 kN | +0,1 % | |
+| groep 2+3: kopplaat | 467,1 kN | 457 kN | −2,2 % | Verklaard: volgt uit α: Σl_eff = 80 + 345,2 = 425,2 mm in plaats van 435,0 mm. Niet maatgevend. |
+| groep 2+3: liggerlijf op trek | 1043 kN | 1019 kN | −2,3 % | Verklaard: volgt uit α: 425,2·10,2·235 = 1019 kN. Niet maatgevend. |
+| groep 1+2+3: kolomflens | 783,5 kN | 784 kN | +0,1 % | |
+| groep 1+2+3: kolomlijf op trek | 653,2 kN | 653 kN | −0,0 % | |
+| rij 3 na de groepen | 76,46 kN | 76 kN | −0,6 % | |
+| kolomlijf op afschuiving V_wp,Rd | 548,9 kN | 548,9 kN | +0,0 % | |
+| kolomlijf op druk, b_eff | 274,8 mm | 274,8 mm | +0,0 % | |
+| ω | 0,834 | 0,8338 | −0,0 % | |
+| ρ | 0,901 | 0,9011 | +0,0 % | |
+| kolomlijf op druk F_c,wc,Rd | 460,9 kN | 460,9 kN | +0,0 % | |
+| liggerflens op druk F_c,fb,Rd | 1065 kN | 1065 kN | +0,0 % | |
+| F_t1,Rd | 244,5 kN | 244,5 kN | +0,0 % | |
+| F_t2,Rd | 216,4 kN | 216,4 kN | +0,0 % | |
+| h_1 | 527 mm | 527 mm | +0,0 % | |
+| h_2 | 442 mm | 442 mm | +0,0 % | |
+| M_j,Rd | 224,5 kNm | 224,5 kNm | +0,0 % | |
+| F_v,Rd per bout | 141,2 kN | 141,2 kN | −0,0 % | |
+| dwarskrachtweerstand | 726,2 kN | 726,2 kN | −0,0 % | |
+
+**M2 — uitstekende kopplaat aan een onverstijfde kolom, tweezijdig.** [P398] bijlage C, voorbeeld C.1, p. 83–105. ligger h = 533,1, b = 209,3, t_w = 10,1, t_f = 15,6, r = 12,7 mm in S275 aan kolom h = 266,7, b = 258,8, t_w = 12,8, t_f = 20,5, r = 12,7 mm; kolom en kopplaat met f_y = 265 en f_u = 410 N/mm² (eigen waarden); kopplaat 250 × 25, lassen a = 8,5 mm (trekflens) en 5,66 mm (lijf en drukflens); bouten M24 8.8, w = 100 mm; rij 1 op 40 mm boven de flens en 50 mm van de bovenrand, rij 2 op 60 mm onder de bovenkant van de flens, rij 3 90 mm lager; gelijke en tegengestelde momenten (β = 0).
+
+| Grootheid | Referentie | Blad | Afwijking | Opmerking |
+|---|---|---|---|---|
+| m kolomflens | 33,4 mm | 33,44 mm | +0,1 % | |
+| m kopplaat | 38,6 mm | 38,55 mm | −0,1 % | |
+| m_x rij 1 | 30,4 mm | 30,38 mm | −0,1 % | |
+| m_2 rij 2 | 34,8 mm | 34,78 mm | −0,0 % | |
+| α (figuur 6.11) | 7,5 | 7,344 | −2,1 % | Verklaard: de bron leest α af door interpolatie in de figuur; de formules uit bijlage G van dezelfde publicatie geven bij λ_1 = 0,339 en λ_2 = 0,306 een α van 7,34. |
+| kolomflens, l_eff cirkelvormig | 210 mm | 210,1 mm | +0,1 % | |
+| kolomflens, l_eff overig | 233 mm | 233 mm | +0,0 % | |
+| kopplaat rij 1, l_eff | 125 mm | 125 mm | +0,0 % | |
+| kopplaat rij 2, l_eff cirkelvormig | 243 mm | 242,2 mm | −0,3 % | |
+| kopplaat rij 2, l_eff overig (α·m) | 290 mm | 283,1 mm | −2,4 % | Verklaard: volgt uit α: 7,34·38,55 = 283,1 mm. Niet maatgevend: de bouten bepalen rij 2. |
+| kopplaat rij 3, l_eff overig | 248 mm | 247,9 mm | −0,0 % | |
+| rij apart: kolomflens | 398 kN | 398 kN | +0,0 % | |
+| rij apart: kolomlijf op trek | 790 kN | 790 kN | +0,0 % | |
+| rij 1: kopplaat | 377 kN | 377 kN | +0,0 % | |
+| rij 2: kopplaat | 406 kN | 407 kN | +0,2 % | |
+| rij 2: liggerlijf op trek | 675 kN | 673 kN | −0,3 % | |
+| groep 1+2: kolomflens | 697 kN | 698 kN | +0,1 % | |
+| groep 1+2: kolomlijf op trek | 1126 kN | 1130 kN | +0,4 % | |
+| groep 2+3: kolomflens | 691 kN | 691 kN | +0,0 % | |
+| groep 2+3: kolomlijf op trek | 1096 kN | 1096 kN | +0,0 % | |
+| groep 2+3: kopplaat | 812 kN | 808 kN | −0,5 % | |
+| groep 2+3: liggerlijf op trek | 1052 kN | 1036 kN | −1,5 % | |
+| groep 1+2+3: kolomflens | 988 kN | 991 kN | +0,3 % | |
+| groep 1+2+3: kolomlijf op trek | 1431 kN | 1435 kN | +0,3 % | |
+| rij 1 na de groepen | 377 kN | 377 kN | +0,0 % | |
+| rij 2 na de groepen | 320 kN | 321 kN | +0,3 % | |
+| rij 3 na de groepen | 291 kN | 293 kN | +0,7 % | |
+| kolomlijf op druk, b_eff | 248 mm | 247,6 mm | −0,2 % | |
+| kolomlijf op druk F_c,wc,Rd | 841 kN | 839,9 kN | −0,1 % | |
+| liggerflens op druk F_c,fb,Rd | 1254 kN | 1254 kN | +0,0 % | |
+| F_t3,Rd na de begrenzing door de druk | 144 kN | 141,6 kN | −1,7 % | |
+| h_1 | 565 mm | 565,3 mm | +0,1 % | |
+| h_2 | 465 mm | 465,3 mm | +0,1 % | |
+| h_3 | 375 mm | 375,3 mm | +0,1 % | |
+| M_j,Rd | 416 kNm | 415,8 kNm | −0,1 % | |
+| dwarskrachtweerstand | 500 kN | 503,5 kN | +0,7 % | |
+<!-- /tabel:kopplaat -->
 
 ## Liggeraansluiting op dwarskracht
 
