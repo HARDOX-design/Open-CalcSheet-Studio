@@ -185,7 +185,7 @@ The calculation kernel (`packages/core`) is TypeScript on mathjs and also works 
 
 - **Try it on a real project** and report bugs or missing features as an [issue](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio/issues/new). Describe what you did, what you expected and what happened.
 - **Correct an example.** The [library](library) is plain text; see [how to fix one](docs/library.md).
-- **Write code.** Read [AGENTS.md](AGENTS.md) and [the developer notes](docs/ontwikkelen.md), and open a pull request.
+- **Write code.** Read [AGENTS.md](AGENTS.md) and [the developer notes](docs/ontwikkelen.md), including the [Dutch–English engineering glossary](docs/ontwikkelen.md#woordenlijst-voor-ontwikkelaars), and open a pull request.
 
 ## Quick start (developers)
 
