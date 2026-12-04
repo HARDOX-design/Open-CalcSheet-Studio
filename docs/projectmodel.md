@@ -268,6 +268,38 @@ het stramien uit `IfcGrid` met zijn plaatsing. De weergave staat in `model/model
 (de kubus, ongewijzigd overgenomen). De weergave heeft y omhoog; de inhoud van het model
 staat in een gedraaide groep.
 
+### Eén model, twee tabs
+
+Het scherm **Model** heeft twee tabs (`components/model/ModelScherm.tsx`):
+
+| Tab | Wat |
+|---|---|
+| **Model** | de gekoppelde modellen in 3D, stramien en peilen, elementen en hun maten, rekenbladen koppelen en aanzichten bewaren (dit hoofdstuk) |
+| **Bouwplaats** | het model met de inrichting van de bouwplaats, het programma van eisen en de Bbl-toets in 3D, en de toetsing van de bouwplaats ([plannen.md](plannen.md#model-en-bouwplaats)) |
+
+Beide tabs werken met hetzelfde model: je haalt het één keer binnen, met **Model koppelen** in
+een van beide tabs (`model/modelEnBouwplaats.ts`).
+
+- De tab Model leest een gekoppeld model uit zijn bestand op schijf. De tab Bouwplaats en de
+  toetsen van Requirements (hoogte, contour, bouwlagen, ruimten) werken met een kopie van één
+  IFC-model in het project zelf, zodat het projectbestand overdraagbaar blijft en de feiten
+  er ook zonder het bestand zijn.
+- Het eerste IFC-model dat je koppelt, wordt vanzelf het model van de bouwplaats. Verandert
+  het bestand, dan volgt de kopie bij de volgende lezing. Een model groter dan 40 MB wordt
+  niet vanzelf overgenomen, omdat de kopie het projectbestand zoveel groter maakt: kies het
+  dan zelf in de tab Bouwplaats (**Een gekoppeld model gebruiken**). Daar wissel je ook naar
+  een ander gekoppeld model, of zet je het gebruik uit (**Niet gebruiken**; het model blijft
+  gekoppeld).
+- Een project met alleen de kopie (van vóór deze samenvoeging, of uit de losse
+  Requirements-app) krijgt die bij het openen van het scherm Model als gekoppeld model.
+- Staat het bestand van een gekoppeld model nergens meer, dan leest de tab Model de kopie in
+  het project, als dat hetzelfde bestand is. Zo opent een project met zijn model op een
+  andere computer.
+- Een `.ifcx`-model kan gekoppeld worden, maar niet het model van de bouwplaats zijn.
+
+De twee tabs hebben elk nog hun eigen 3D-beeld: de aanzichten en de doorsnededoos zitten in
+de tab Model, de bouwplaatsobjecten en de zones in de tab Bouwplaats.
+
 ### Een blad bij een element
 
 Bij een gekozen element staat de sectie **Rekenbladen**: de bladen die over dat element

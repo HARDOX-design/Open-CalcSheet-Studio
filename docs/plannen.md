@@ -23,7 +23,7 @@ projectgegevens wel via MCP doorgeven (`requirements_project_set`).
 
 ## Model en bouwplaats
 
-**Model en bouwplaats** in de bibliotheek Rapporttemplates (groep Project) opent het scherm **Model en bouwplaats**. Het toont het IFC-model in 3D (web-ifc). Een model in landelijke coördinaten krijgt een oorsprong, afgerond op 100 m. De Rust-kern leidt uit de elementen de volgende feiten af:
+De tab **Bouwplaats** van het scherm **Model** (in de projectboom; ook te openen met **Model en bouwplaats** in de bibliotheek Rapporttemplates, groep Project) toont het IFC-model in 3D (web-ifc) met de bouwplaats eromheen. Het model is het model dat aan het project gekoppeld is: koppel het in een van de twee tabs, zie [projectmodel.md](projectmodel.md#eén-model-twee-tabs). Een model in landelijke coördinaten krijgt een oorsprong, afgerond op 100 m. De Rust-kern leidt uit de elementen de volgende feiten af:
 
 - hoogte en aantal bouwlagen;
 - of er een kelder is;

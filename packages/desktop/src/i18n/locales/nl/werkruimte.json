@@ -1254,7 +1254,13 @@
       "inTekst": "In de tekst van een blad zetten…",
       "inTekstUitleg": "Zet onderaan de rekentekst van het blad de regel @aanzicht met de naam van dit aanzicht. Verplaats de regel naar de plek waar de figuur moet staan"
     },
-    "geenWebgl": "Dit apparaat kan geen 3D-beeld tonen."
+    "geenWebgl": "Dit apparaat kan geen 3D-beeld tonen.",
+    "tab": {
+      "model": "Model",
+      "modelUitleg": "De gekoppelde modellen in 3D: stramien en peilen, elementen en hun maten, rekenbladen koppelen en aanzichten bewaren",
+      "bouwplaats": "Bouwplaats",
+      "bouwplaatsUitleg": "Het model met de inrichting van de bouwplaats, het programma van eisen in 3D en de toetsing van de bouwplaats"
+    }
   },
   "rapporten": {
     "ref": "Waarden uit een blad van dit rapport in een ander rapport: #{{id}}_1.naam, met na het liggend streepje het kenmerk van het blad",

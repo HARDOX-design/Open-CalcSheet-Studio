@@ -1254,7 +1254,13 @@
       "inTekst": "Put in the text of a sheet…",
       "inTekstUitleg": "Adds the line @aanzicht with the name of this view at the end of the calculation text of the sheet. Move the line to where the figure should be"
     },
-    "geenWebgl": "This device cannot show a 3D view."
+    "geenWebgl": "This device cannot show a 3D view.",
+    "tab": {
+      "model": "Model",
+      "modelUitleg": "The linked models in 3D: grid and levels, elements and their dimensions, linking calculation sheets and saving views",
+      "bouwplaats": "Site",
+      "bouwplaatsUitleg": "The model with the site layout, the programme of requirements in 3D and the check of the site"
+    }
   },
   "rapporten": {
     "ref": "Values from a sheet of this report in another report: #{{id}}_1.name, where the part after the underscore is the reference of the sheet",
