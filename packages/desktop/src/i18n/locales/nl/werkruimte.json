@@ -1225,7 +1225,9 @@
       "inUitdraai": "In de uitdraai van",
       "geenBladen": "Nog bij geen blad. Zet het aanzicht bij een rekenblad om het in de uitdraai te tonen.",
       "bijBlad": "Bij een blad zetten…",
-      "vanBlad": "Aanzicht uit de uitdraai van dit blad halen"
+      "vanBlad": "Aanzicht uit de uitdraai van dit blad halen",
+      "inTekst": "In de tekst van een blad zetten…",
+      "inTekstUitleg": "Zet onderaan de rekentekst van het blad de regel @aanzicht met de naam van dit aanzicht. Verplaats de regel naar de plek waar de figuur moet staan"
     },
     "geenWebgl": "Dit apparaat kan geen 3D-beeld tonen."
   },

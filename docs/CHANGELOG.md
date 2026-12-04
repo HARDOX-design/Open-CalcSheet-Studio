@@ -7,6 +7,7 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Een view uit het 3D-model in de tekst van een blad: de regel `@aanzicht "Naam"` zet een bewaard aanzicht uit het scherm Model als figuur op die plek, op het scherm en op papier, met `breedte=` voor de maat. In het scherm Model zet *In de tekst van een blad zetten…* de regel in het gekozen blad. Zie docs/rekentaal.md
 - Aanzichten op het model in het rapport: in het scherm **Model** zet je onder **Aanzichten** een doorsnededoos om de selectie of om het hele model (zes getallen in meters), die het beeld afsnijdt. Wat in beeld is, bewaar je als aanzicht: 3D, plattegrond of aanzicht van opzij. Een aanzicht zet je bij een of meer rekenbladen; op papier staat het onder de kop van het blad als figuur met zijn naam en die van het model, een plattegrond en een aanzicht van opzij zonder perspectief. Elementen waar het blad over gaat, zijn erin gekleurd
 - Maat uit het model als invoer: het scherm **Model** toont van een gekozen element de lengte, breedte, hoogte, onder- en bovenkant en het volume. Onder **Maat overnemen** zet je een maat in een invoerveld van een gekoppeld blad, in de eenheid van dat veld. Elementen met een rekenblad hebben in het beeld een eigen kleur
 - Rekenblad koppelen aan een element in het model: kies een element in het scherm **Model** en koppel er onder **Rekenbladen** een blad aan. Op papier staat onder de kop van zo'n blad een plekbeeld: het model in grijs met de elementen van het blad gekleurd, ook in bijlage A van het rapport

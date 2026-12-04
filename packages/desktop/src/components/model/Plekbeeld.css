@@ -71,3 +71,43 @@
   font-size: 8pt;
   color: #44403c;
 }
+
+/* Een aanzicht in de tekst van een blad (`@aanzicht`, aanzichtBlok.ts): op het scherm en op
+   papier. Het vak heeft zijn maat al voordat het beeld er is. */
+.calc-aanzicht {
+  display: flex;
+  flex-direction: column;
+  gap: 1mm;
+  max-width: 100%;
+  margin: 3mm 0;
+  break-inside: avoid;
+}
+
+.calc-aanzicht-beeld {
+  aspect-ratio: 3 / 2;
+  width: 100%;
+  border: 0.2mm solid #d6d3d1;
+  background: #fafaf9;
+}
+
+.calc-aanzicht-beeld img {
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+.calc-aanzicht figcaption {
+  display: flex;
+  flex-direction: column;
+  gap: 0.4mm;
+  font-size: 8pt;
+  color: #44403c;
+}
+
+.calc-aanzicht-melding {
+  margin: 0;
+  padding: 2mm 3mm;
+  border: 0.2mm dashed #a8a29e;
+  font-size: 9pt;
+  color: #78716c;
+}

@@ -184,6 +184,38 @@ plaat van verschillende dikten, met veren, lijnsteunen en combinaties, rekent he
 - `take`, `hlookup`, `hlookup_ge`, `hlookup_le`, `vlookup`, `get`, ook op matrices
 - `@select var "Label" … @end` voor een keuzelijst, bijvoorbeeld een materiaal
 - `@bron #4 p. 57 "NEN-EN 1995-1-1, 6.1.7"` voor een verwijzing naar een pagina in een eigen PDF
+- `@aanzicht "Begane grond"` voor een bewaarde blik op het 3D-model van het project, als figuur op die plek
+
+## Een view uit het 3D-model: `@aanzicht`
+
+Een regel `@aanzicht` zet een bewaarde blik op het model van het project als figuur op die
+plek in het blad, op het scherm en op papier:
+
+```text
+'De constructie in 3D:
+@aanzicht "Overzicht 3D"
+'De plattegrond van de begane grond:
+@aanzicht "Begane grond" breedte=120
+```
+
+- **De naam** is die van een aanzicht uit het scherm Model
+  ([projectmodel.md](projectmodel.md#aanzichten)): een 3D-beeld, een plattegrond of een
+  aanzicht van opzij, met zijn doorsnededoos. Met spaties tussen aanhalingstekens;
+  hoofdletters maken niet uit. `@view` doet hetzelfde.
+- **`breedte=`** is de breedte van de figuur op papier in mm (30 tot 180); zonder: de
+  breedte van de tekst. De figuur is anderhalf keer zo breed als hoog.
+- **Bijschrift:** de naam van het aanzicht, de soort en het model. De elementen waar het
+  blad aan gekoppeld is, zijn in het beeld gekleurd.
+- **Vanuit het scherm Model:** kies een aanzicht en dan *In de tekst van een blad zetten…*;
+  de regel komt onderaan de rekentekst van dat blad. Verplaats hem naar de plek waar de
+  figuur hoort.
+- Een naam die geen aanzicht is, of een project zonder model, geeft op die plek een regel
+  met de melding. Hernoem je een aanzicht, dan pas je de naam in de rekentekst zelf aan.
+- **Waar:** `packages/core/src/aanzichtBlok.ts` (lezen en de lege figuur), in de app
+  `components/model/aanzichtBlok.ts` (het beeld tekenen). Controle: `scripts/check-model.mjs`.
+
+Zo haalt een rapport dat een rekenblad is zijn figuren uit het model: een toets van de
+regelgeving met de plattegrond erbij, of een berekening met het element in beeld.
 
 ## Een normartikel in een eigen PDF: `@bron`
 

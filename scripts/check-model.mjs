@@ -363,7 +363,7 @@ const SLEUTELS = ["browser", "browserUitleg", "modellen", "koppelen", "koppelenU
   "kleurBladen", "overnemen", "geenVelden", "naarBlad", "welkeMaat", "naarVeld", "neemOver", "nuWaarde", "geenWebgl"];
 // De sectie Aanzichten van het paneel: `model.aanzicht.…`.
 const AANZICHT_TEKSTEN = ["titel", "doos", "snijden", "omSelectie", "omModel", "van", "tot", "eenheid", "doosOngeldig", "naam", "soort", "richting", "bewaar", "bewaarUitleg",
-  "naamloos", "geen", "toon", "verwijderen", "verwijderenVraag", "inUitdraai", "geenBladen", "bijBlad", "vanBlad"];
+  "naamloos", "geen", "toon", "verwijderen", "verwijderenVraag", "inUitdraai", "geenBladen", "bijBlad", "vanBlad", "inTekst", "inTekstUitleg"];
 const MATEN = ["lengte", "breedte", "hoogte", "onderkant", "bovenkant", "volume"];
 // De teksten van de kubus rechtsboven, en de namen van de categorieën.
 const KUBUS = ["top", "bottom", "front", "back", "left", "right", "home", "hint"];
@@ -420,6 +420,33 @@ for (const taal of ["nl", "en", "lt"]) {
   meld(doc.includes("### Aanzichten") && ["gevulde snijvlakken", "maatvoering", "IFCX", "slepen"].every((w) => doc.slice(doc.indexOf("### Aanzichten")).includes(w)),
     "de aanzichten staan in de documentatie, met wat er niet is");
   meld(lees("docs/CHANGELOG.md").includes("Aanzichten op het model"), "de wijziging staat in het logboek");
+}
+
+// ── Een aanzicht in de tekst van een blad: `@aanzicht` ──────────────────────
+{
+  const kern = await import("../packages/core/dist/index.js");
+  gelijk("@aanzicht met een naam tussen aanhalingstekens", kern.leesAanzicht('"Begane grond"'), { naam: "Begane grond", breedte: null });
+  gelijk("@aanzicht met een breedte in mm", kern.leesAanzicht("Voorgevel breedte=120"), { naam: "Voorgevel", breedte: 120 });
+  gelijk("de breedte blijft binnen het vel", [kern.leesAanzicht('"A" breedte=5').breedte, kern.leesAanzicht('"A" width=900mm').breedte], [kern.AANZICHT_BREEDTE.min, kern.AANZICHT_BREEDTE.max]);
+  gelijk("zonder naam: een lege naam", kern.leesAanzicht(""), { naam: "", breedte: null });
+  const html = kern.render(kern.evaluate(kern.parse('\'Tekst\n@aanzicht "Dak <1>" breedte=90\n@view Gevel\nb = 300 mm'), {}, {}));
+  meld(html.includes('<figure class="calc-aanzicht" data-aanzicht="Dak &lt;1&gt;" data-breedte="90"></figure>') && html.includes('<figure class="calc-aanzicht" data-aanzicht="Gevel"></figure>'),
+    "de rekenkern schrijft per regel een lege figuur met de naam, letterlijk in de uitwerking", html.slice(0, 400));
+  const { JSDOM } = await import("jsdom");
+  const { default: createDOMPurify } = await import("dompurify");
+  const { maakOpschoner } = await import("../packages/desktop/src/components/calc/uitwerkingRegels.ts");
+  const schoonUitwerking = maakOpschoner(createDOMPurify(new JSDOM("").window));
+  meld(schoonUitwerking('<figure class="calc-aanzicht" data-aanzicht="Dak" data-breedte="90"></figure>').includes('data-aanzicht="Dak"'), "het opschonen laat de figuur en zijn naam staan");
+  const blok = lees("packages/desktop/src/components/model/aanzichtBlok.ts");
+  meld(blok.includes("data-afdruk-laadt") && !/from "three"/.test(blok) && blok.includes('import("../../model/plekbeeld")'), "de figuur houdt het afdrukken tegen zolang hij laadt, en laadt three.js pas als het nodig is");
+  meld(lees("packages/desktop/src/components/calc/UitwerkingHtml.tsx").includes("useAanzichtBlokken(ref, html, bladId)") && lees("packages/desktop/src/components/calc/Preview.tsx").includes("useAanzichtBlokken(containerRef, html, bladId)"),
+    "de figuur wordt getekend op papier en op het scherm");
+  meld(/zetBron\(blad\.id, `[^`]*aanzichtRegel\(aanzichtNu\.naam\)/.test(paneel), "het scherm Model zet de regel in de tekst van een blad");
+  for (const taal of ["nl", "en", "lt"]) {
+    const afdruk = JSON.parse(lees(`packages/desktop/src/i18n/locales/${taal}/beelden.json`)).afdruk ?? {};
+    meld(["aanzichtZonderNaam", "aanzichtGeenModel", "aanzichtOnbekend", "aanzichtMislukt"].every((k) => typeof afdruk[k] === "string"), `de meldingen van een aanzicht in de tekst in ${taal}`);
+  }
+  meld(lees("docs/rekentaal.md").includes("## Een view uit het 3D-model: `@aanzicht`") && lees("docs/projectmodel.md").includes("Op een plek in de tekst"), "@aanzicht staat in de documentatie");
 }
 
 console.log(fouten ? `\n${fouten} fout(en)` : "\nAlles in orde");

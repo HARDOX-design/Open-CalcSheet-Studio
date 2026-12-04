@@ -1243,7 +1243,9 @@
       "inUitdraai": "Spaudinyje prie",
       "geenBladen": "Dar nepridėtas prie jokio lapo. Pridėkite vaizdą prie skaičiavimo lapo, kad jis būtų spaudinyje.",
       "bijBlad": "Pridėti prie lapo…",
-      "vanBlad": "Pašalinti vaizdą iš šio lapo spaudinio"
+      "vanBlad": "Pašalinti vaizdą iš šio lapo spaudinio",
+      "inTekst": "Įdėti į lapo tekstą…",
+      "inTekstUitleg": "Lapo skaičiavimo teksto pabaigoje prideda eilutę @aanzicht su šio vaizdo pavadinimu. Perkelkite eilutę ten, kur turi būti paveikslas"
     },
     "geenWebgl": "Šis įrenginys negali rodyti 3D vaizdo."
   },

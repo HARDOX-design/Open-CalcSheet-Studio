@@ -682,6 +682,10 @@
       "links": "Left elevation",
       "rechts": "Right elevation"
     },
-    "plekMeer": "and {{aantal}} more"
+    "plekMeer": "and {{aantal}} more",
+    "aanzichtZonderNaam": "@aanzicht: name a view from the Model screen.",
+    "aanzichtGeenModel": "View {{naam}}: no model is linked to the project.",
+    "aanzichtOnbekend": "View {{naam}} does not exist. Save it in the Model screen, or change the name.",
+    "aanzichtMislukt": "View {{naam}} could not be drawn."
   }
 }

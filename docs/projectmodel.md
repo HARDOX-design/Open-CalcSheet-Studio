@@ -370,6 +370,13 @@ vlakken (`doosVlakken`), dezelfde als in het scherm Model. De meetkunde staat in
 `store/aanzichten.ts` in gewone getallen, zonder three.js, en wordt zo getoetst
 (`scripts/check-model.mjs`).
 
+**Op een plek in de tekst.** *In de tekst van een blad zetten…* bij het gekozen aanzicht zet
+onderaan de rekentekst van dat blad de regel `@aanzicht "Naam"`. De figuur staat dan op die
+plek in de uitwerking, op het scherm en op papier, zo breed als de tekst of met `breedte=` in
+mm ([rekentaal.md](rekentaal.md#een-view-uit-het-3d-model-aanzicht)). Dat kan in elk blad met
+rekentekst, ook in een blad in de opmaak van het rapport. De regel noemt het aanzicht bij zijn
+naam; de koppeling hierboven (onder de kop van het blad) staat daar los van.
+
 Een aanzicht waarvan geen model gelezen is, staat niet op papier, net als het plekbeeld. Een
 blad dat een aanzicht noemt dat niet meer bestaat, toont het niet.
 

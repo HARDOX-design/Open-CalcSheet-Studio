@@ -1225,7 +1225,9 @@
       "inUitdraai": "In the printout of",
       "geenBladen": "Not on a sheet yet. Add the view to a calculation sheet to show it in the printout.",
       "bijBlad": "Add to a sheet…",
-      "vanBlad": "Remove the view from the printout of this sheet"
+      "vanBlad": "Remove the view from the printout of this sheet",
+      "inTekst": "Put in the text of a sheet…",
+      "inTekstUitleg": "Adds the line @aanzicht with the name of this view at the end of the calculation text of the sheet. Move the line to where the figure should be"
     },
     "geenWebgl": "This device cannot show a 3D view."
   },

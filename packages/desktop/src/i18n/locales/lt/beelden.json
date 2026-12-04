@@ -573,7 +573,11 @@
       "links": "Vaizdas iš kairės",
       "rechts": "Vaizdas iš dešinės"
     },
-    "plekMeer": "ir dar {{aantal}}"
+    "plekMeer": "ir dar {{aantal}}",
+    "aanzichtZonderNaam": "@aanzicht: nurodykite vaizdo iš ekrano „Modelis“ pavadinimą.",
+    "aanzichtGeenModel": "Vaizdas {{naam}}: prie projekto nėra prijungto modelio.",
+    "aanzichtOnbekend": "Vaizdo {{naam}} nėra. Išsaugokite jį ekrane „Modelis“ arba pakeiskite pavadinimą.",
+    "aanzichtMislukt": "Vaizdo {{naam}} nepavyko nubraižyti."
   },
   "poerDetail": {
     "titel": "Strypų žiniaraštis ir armavimo detalė",

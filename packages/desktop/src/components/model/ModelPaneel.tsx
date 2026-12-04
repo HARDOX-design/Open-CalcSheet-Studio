@@ -26,6 +26,7 @@ import {
   AANZICHT_SOORTEN, KIJKRICHTINGEN, MARGE_MODEL, MARGE_SELECTIE, doosOm, geldigeDoos, grenzenVan, kaderVan, kijkrichting,
   type Aanzicht, type AanzichtSoort, type Doos, type Kijkrichting, type Punt3,
 } from "../../store/aanzichten";
+import { aanzichtRegel } from "./aanzichtBlok";
 import { leesBron } from "../../mcp/rekenen";
 import { variantVelden } from "../calc/varianten/velden";
 import Icoon from "../Icoon";
@@ -138,6 +139,7 @@ export default function ModelPaneel() {
   const zetElementen = useProjectStore((s) => s.zetElementen);
   const zetWaarde = useProjectStore((s) => s.zetWaarde);
   const selecteer = useProjectStore((s) => s.selecteer);
+  const zetBron = useProjectStore((s) => s.zetBron);
   const aanzichten = useProjectStore((s) => s.aanzichten);
   const voegAanzichtToe = useProjectStore((s) => s.voegAanzichtToe);
   const hernoemAanzicht = useProjectStore((s) => s.hernoemAanzicht);
@@ -622,6 +624,19 @@ export default function ModelPaneel() {
                     }}>
                     <option value="" disabled>{t("model.aanzicht.bijBlad")}</option>
                     {zonderAanzicht.map((b) => <option key={b.id} value={b.id}>{b.naam}</option>)}
+                  </select>
+                )}
+                {/* Op een plek in de tekst van een blad: de regel `@aanzicht` (aanzichtBlok.ts). */}
+                {bladen.length > 0 && (
+                  <select className="model-kies-blad" value="" aria-label={t("model.aanzicht.inTekst")} title={t("model.aanzicht.inTekstUitleg")}
+                    onChange={(e) => {
+                      const blad = bladen.find((b) => b.id === e.target.value);
+                      if (!blad) return;
+                      zetBron(blad.id, `${blad.source.replace(/\s+$/, "")}\n\n${aanzichtRegel(aanzichtNu.naam)}\n`);
+                      selecteer(blad.id);
+                    }}>
+                    <option value="" disabled>{t("model.aanzicht.inTekst")}</option>
+                    {bladen.map((b) => <option key={b.id} value={b.id}>{b.naam}</option>)}
                   </select>
                 )}
               </div>
