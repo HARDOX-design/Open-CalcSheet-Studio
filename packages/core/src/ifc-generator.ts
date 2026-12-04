@@ -53,6 +53,8 @@ export interface IfcCalcSheet {
   nodes: EvaluatedNode[];
   /** Elementen in het bronmodel waar dit blad over gaat; leeg = losstaand. */
   elementen?: ElementRef[];
+  /** De aanzichten op het model die het blad op papier toont (ids uit het project). */
+  aanzichten?: string[];
   /**
    * Geometrie van dit blad als IFCX-knopen. Ze komen onder de bouwlaag in het
    * projectdocument, en in de STEP voor zover dat kan: een knoop met

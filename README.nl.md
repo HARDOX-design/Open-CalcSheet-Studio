@@ -86,7 +86,7 @@ Een project is een lijst bladen. Elke soort staat beschreven in [de documentatie
 
 ## Modules en bibliotheek
 
-Modules zijn kant-en-klare bladen met een invoerscherm: een **houten balklaag** en een **ligger van hout of staal** volgens EN 1995-1-1 en EN 1993-1-1, een **tweepaalspoer** en een **poer op drie of vier palen** volgens EN 1992-1-1, met de Nederlandse nationale bijlage. De [online modulebibliotheek](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio-modules) kan modules toevoegen zonder nieuwe release; voorlopig staat daar de balklaag. Elk ander blad met invoer, ook een module uit die bibliotheek, krijgt naast het uitgewerkte blad een invoerformulier uit zijn eigen velden. Zie [hoe de toetsing van de balklaag werkt](docs/balklaag-toetsing.md), [die van de tweepaalspoer](docs/tweepaalspoer-toetsing.md) en [die van de poer op drie of vier palen](docs/meerpaalspoer-toetsing.md).
+Modules zijn kant-en-klare bladen met een invoerscherm: een **houten balklaag** en een **ligger van hout of staal** volgens EN 1995-1-1 en EN 1993-1-1, een **tweepaalspoer** en een **poer op drie of vier palen** volgens EN 1992-1-1, en staalverbindingen volgens EN 1993-1-8 (een **kolomvoetplaat** met ankers, een **geboute kopplaatverbinding op moment**, een **liggeraansluiting op dwarskracht** met kopplaat of hoekstalen, een **geboute trekverbinding** en **hoeklassen**), met de Nederlandse nationale bijlage. De [online modulebibliotheek](https://github.com/OpenAEC-Foundation/Open-CalcSheet-Studio-modules) kan modules toevoegen zonder nieuwe release; voorlopig staat daar de balklaag. Elk ander blad met invoer, ook een module uit die bibliotheek, krijgt naast het uitgewerkte blad een invoerformulier uit zijn eigen velden. Zie [hoe de toetsing van de balklaag werkt](docs/balklaag-toetsing.md), [die van de tweepaalspoer](docs/tweepaalspoer-toetsing.md), [die van de poer op drie of vier palen](docs/meerpaalspoer-toetsing.md) en [de staalverbindingen naast gepubliceerde rekenvoorbeelden](docs/staalverbindingen.md).
 
 De tweepaalspoer heeft naast de tekening een 3D-studiemodel. Dat toont de poer, de palen, de kolom en elke staaf, en volgt elk veld en elke blauwe maat meteen. **Add module** toont bij elke keuze een plaatje, van een leeg tekenblad tot een Marimo-notebook.
 
@@ -150,7 +150,7 @@ Open `http://localhost:3000`. Je bestanden staan in `/openaec`, waar de dialogen
 
 ## Testen en betrouwbaarheid
 
-- **118 controlescripts** in `scripts/`, gedraaid met `npm run check` bij elke pull request, op Linux en op Windows.
+- **121 controlescripts** in `scripts/`, gedraaid met `npm run check` bij elke pull request, op Linux en op Windows.
 - **382 uitkomsten tegen een handberekening**: 313 in `scripts/check-formules.mjs` en 69 in `scripts/check-library.mjs`, die laatste waar mogelijk langs een andere weg, zoals het evenwicht narekenen.
 - **Een echte PDF van een gemengd project** in `scripts/check-rapport-pdf.mjs`: evenveel pagina's als vellen, op elke pagina zijn nummer, en elke regel van de inhoudsopgave op de juiste pagina.
 - **Beveiligingsproeven in de echte app**, met de hand gedraaid: `scripts/proef-js-webrtc.mjs` voor scripts in een blad, en `scripts/proef-jupyter-venster.mjs` en `scripts/proef-marimo-venster.mjs` voor notebooks. Ze tellen met een luisterpost wat er naar buiten gaat.
@@ -162,7 +162,7 @@ Bron van de getallen: de genoemde bestanden en `ls scripts/check-*.mjs`. De stat
 
 - **De bladen rusten op de Eurocodes met de Nederlandse nationale bijlage.** Een ander land verandert het rapport, niet de berekeningen: buiten de Eurocodes staat er bij een blad "niet getoetst". Voor veel landen is de lijst met normen een verwijzing en staat erbij wat nog te bevestigen is.
 - **De gewichtenbibliotheek is niet compleet.** Er staat in wat met een bron te vinden was. Een aantal grote leveranciers publiceert geen leesbare gewichten en ontbreekt, en bladen worden vervangen: kijk het blad na van het product dat je echt gebruikt.
-- **Controleer de uitkomsten zelf.** De ligger, de tweepaalspoer en de spanningen in een doorsnede hebben de status *nog controleren*. De app vervangt het oordeel van een constructeur niet.
+- **Controleer de uitkomsten zelf.** De ligger, de poeren, de staalverbindingen en de spanningen in een doorsnede hebben de status *nog controleren*. De app vervangt het oordeel van een constructeur niet.
 - **Jupyter en Marimo zijn alleen op Windows getest.** Op macOS en Linux start de kernel waarschijnlijk niet, omdat de webview daar service workers beperkt. Opgeslagen bestanden en afdrukken werken wel.
 - **Notebooks hebben geen netwerk.** `%pip install` werkt niet, en bibliotheken die op JavaScript in hun uitvoer leunen (plotly, bokeh, ipywidgets) tonen niets. Dat is voorlopig een bewuste keuze.
 - **Een lopende cel is niet te stoppen.** Marimo heeft ook geen SQL-cellen en volgt het donkere of lichte thema alleen bij het laden.

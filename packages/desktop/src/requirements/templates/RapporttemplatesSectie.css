@@ -151,3 +151,10 @@
   font: inherit;
   border-radius: 2px;
 }
+
+.mk-als-rapport {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-left: auto;
+}

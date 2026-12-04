@@ -60,13 +60,24 @@ function projectContext(): Context {
 }
 
 /**
- * Zet de bladen van een template achteraan in het project, als één stap, en opent het eerste.
- * Laadt eerst de kern. Gooit met de reden als het template niet kan; het project is dan niet
- * veranderd.
+ * Zet de bladen van een template achteraan in het open rapport, als één stap, en opent het
+ * eerste. Met `alsRapport` (een titel) komen ze in een nieuw rapport in het project, dat dan
+ * open staat (store: voegRapportToe). Laadt eerst de kern. Gooit met de reden als het template
+ * niet kan; het project is dan niet veranderd.
  */
-export async function voegTemplateToe(t: RapportTemplate): Promise<AangemaaktBlad[]> {
+export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): Promise<AangemaaktBlad[]> {
   await laadKern();
-  const nieuw = inEenStap(() => pasTemplateToe(t, storeDoel(), projectContext(), i18next.language));
+  let nieuw: AangemaaktBlad[];
+  try {
+    nieuw = inEenStap(() => {
+      if (alsRapport) useProjectStore.getState().voegRapportToe(alsRapport);
+      return pasTemplateToe(t, storeDoel(), projectContext(), i18next.language);
+    });
+  } catch (err) {
+    // Het nieuwe rapport stond er al; zonder bladen heeft het geen zin.
+    if (alsRapport) useProjectStore.getState().ongedaan();
+    throw err;
+  }
   if (nieuw.length > 1) useProjectStore.getState().selecteer(nieuw[0].id);
   return nieuw;
 }

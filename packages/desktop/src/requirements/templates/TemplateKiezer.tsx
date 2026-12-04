@@ -24,12 +24,15 @@ export function templateVanKeuze(keuze: string): RapportTemplate | undefined {
   return [...INGEBOUWD, ...useEigenTemplates.getState().lijst].find((t) => t.id === id);
 }
 
-/** Past de gekozen template toe; een fout komt als melding, het project blijft dan zoals het was. */
-export async function voegKeuzeToe(keuze: string): Promise<void> {
+/**
+ * Past de gekozen template toe; een fout komt als melding, het project blijft dan zoals het was.
+ * `alsRapport`: de bladen komen in een nieuw rapport in het project, met de naam van het template.
+ */
+export async function voegKeuzeToe(keuze: string, alsRapport = false): Promise<void> {
   const tpl = templateVanKeuze(keuze);
   if (!tpl) return;
   try {
-    await voegTemplateToe(tpl);
+    await voegTemplateToe(tpl, alsRapport ? inTaal(tpl.naam, i18next.language) : undefined);
   } catch (err) {
     alert(i18next.t("rapporttemplates:fout", { fout: (err as Error)?.message ?? String(err) }));
   }

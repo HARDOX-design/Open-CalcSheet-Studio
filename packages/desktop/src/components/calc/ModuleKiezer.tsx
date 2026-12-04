@@ -430,8 +430,13 @@ export default function ModuleKiezer() {
   const eigenTemplates = useEigenTemplates((s) => s.lijst);
   const rapportLanden = useMemo(() => landenVan([...INGEBOUWD, ...eigenTemplates]), [eigenTemplates]);
   const [land, setLand] = useState<string | null>(null);
+  // Een project kan meer rapporten hebben. Staan er al bladen in het open rapport, dan komt
+  // een rapport uit de bibliotheek standaard als nieuw rapport in het project.
+  const [alsRapport, setAlsRapport] = useState(false);
   useEffect(() => {
-    if (open) setLand(projectLand);
+    if (!open) return;
+    setLand(projectLand);
+    setAlsRapport(useProjectStore.getState().exemplaren.length > 0);
   }, [open, projectLand]);
 
   const catalogus = useMemo(() => metBibliotheek(moduleCatalogus, geinstalleerd), [geinstalleerd]);
@@ -465,7 +470,7 @@ export default function ModuleKiezer() {
     }
     // Een rapporttemplate van Requirements: één of meer bladen (requirements/templates/).
     if (item?.id.startsWith(TEMPLATE_KEUZE)) {
-      void voegKeuzeToe(item.id);
+      void voegKeuzeToe(item.id, alsRapport);
       afbreken();
       return;
     }
@@ -539,16 +544,20 @@ export default function ModuleKiezer() {
             onChange={(e) => { setZoek(e.target.value); setGekozen(null); }}
           />
           {tab === "rapporten" && (
-            <label className="mk-land">
-              <span>{tw("kiezer.land")}</span>
-              <select value={land ?? ""} onChange={(e) => { setLand(e.target.value || null); setGekozen(null); }}>
+            <div className="mk-land">
+              <label htmlFor="mk-land-keuze">{tw("kiezer.land")}</label>
+              <select id="mk-land-keuze" value={land ?? ""} onChange={(e) => { setLand(e.target.value || null); setGekozen(null); }}>
                 <option value="">{tw("kiezer.alleLanden")}</option>
                 {[...new Set([projectLand, ...rapportLanden])].map((code) => {
                   const l = LANDEN.find((x) => x.code === code);
                   return <option key={code} value={code}>{l ? inRapportTaal(l.naam, i18next.language) : code}</option>;
                 })}
               </select>
-            </label>
+              <span className="mk-als-rapport" title={tw("kiezer.alsRapportUitleg")}>
+                <input id="mk-als-rapport" type="checkbox" checked={alsRapport} onChange={(e) => setAlsRapport(e.target.checked)} />
+                <label htmlFor="mk-als-rapport">{tw("kiezer.alsRapport")}</label>
+              </span>
+            </div>
           )}
           {tab === "normbestanden" ? <LokaleNormen zoek={zoek} /> : tab === "online" ? <OnlineBibliotheek zoek={zoek} /> : tab === "rapporten" ? (
             <div className="mk-lijst">
