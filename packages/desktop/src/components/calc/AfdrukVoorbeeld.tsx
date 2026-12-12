@@ -26,6 +26,8 @@ import {
   type Blok,
   type Maten,
 } from "./paginering";
+import AdviesRapport, { adviesMaten, adviesNummer, adviesVariabelen } from "../rapport/advies/AdviesRapport";
+import { laadLetters, useHuisstijl } from "../../store/huisstijlen";
 import { useIframeVersie, vulIframesIn } from "./iframeBlok";
 import { useJsVersie, vulJsIn } from "./jsBlok";
 import "./PrintDocument.css";
@@ -153,7 +155,18 @@ export default function AfdrukVoorbeeld({ ingebed }: {
   // het rapport: dezelfde bladspiegel, de voet van het bureau en het logo, geen loopkop.
   const eigenRapport = !rapport && alleBladen.some((ex) => ex.source.includes(INHOUD_PLEK));
   const rapportOpmaak = rapport || eigenRapport;
-  const maten: Maten = MATEN[rapportOpmaak ? "rapport" : soort];
+  // Met een huisstijl gekozen zijn de bladen een rapport van het bureau: omslag, inhoud en
+  // briefpapier. Een project met een eigen voorblad heeft zijn eigen opmaak al.
+  const pakket = useHuisstijl();
+  const advies = pakket && !rapport && !eigenRapport && uitdraai.bladen.length > 0 ? pakket : null;
+  const [letters, setLetters] = useState(0);
+  useEffect(() => {
+    if (!advies) return;
+    laadLetters(advies);
+    // De letters veranderen de hoogtes; daarna opnieuw verdelen.
+    void document.fonts.ready.then(() => setLetters((n) => n + 1));
+  }, [advies]);
+  const maten: Maten = useMemo(() => (advies ? adviesMaten(advies) : MATEN[rapportOpmaak ? "rapport" : soort]), [advies, rapportOpmaak, soort]);
   // Het bureau voor de voet en het logo van de vellen.
   const bureau = useRapportBureau();
   const voetafbeelding = bureau.voetafbeelding;
@@ -161,7 +174,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
   const kopLogo = bureau.logoInKop ? bureau.logo : "";
   const kopTekst = bureau.kopTekst;
   const voetTekst = bureau.voetTekst;
-  const huisstijl = useMemo(() => huisstijlVariabelen(bureau.huisstijl), [bureau.huisstijl]);
+  const huisstijl = useMemo(() => ({ ...huisstijlVariabelen(bureau.huisstijl), ...(advies ? adviesVariabelen(advies) : {}) }), [bureau.huisstijl, advies]);
   // Een bevestigde externe pagina (iframeBlok.ts) en een uitgevoerd `@js`-blok
   // (jsBlok.ts) vullen de vellen zelf in; de meetopstelling verandert daarbij niet.
   // Dan alles opnieuw opbouwen. Al het andere dat klaar komt (een PDF-pagina, een
@@ -308,11 +321,13 @@ export default function AfdrukVoorbeeld({ ingebed }: {
     iframesWeg.current?.();
     scriptsWeg.current?.();
     host.replaceChildren();
+    // Een bestek heeft op elk vel het project en het lopende hoofdstuk boven de tekst.
+    let hoofdstuk = "";
     const kopieen = new Map<HTMLElement, HTMLElement>();
     const eersten = new Set<HTMLElement>();
     paginas.forEach((pagina, i) => {
       const vel = document.createElement("div");
-      vel.className = rapportOpmaak ? "av-pagina print-opmaak rpa-wortel" : "av-pagina print-opmaak";
+      vel.className = advies ? "av-pagina print-opmaak adv-pagina" : rapportOpmaak ? "av-pagina print-opmaak rpa-wortel" : "av-pagina print-opmaak";
       // De huisstijl staat als CSS-variabelen op de wortel in de meetopstelling. Een vel
       // staat daar los van, dus krijgt hij ze mee.
       for (const [naam, waarde] of Object.entries(huisstijl)) vel.style.setProperty(naam, waarde);
@@ -361,7 +376,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
       if (eigenVel) {
         vel.append(inhoud);
         // In het rapport loopt de nummering ook over een vel op eigen formaat door.
-        if (rapportOpmaak) {
+        if (rapportOpmaak && !advies) {
           const nr = document.createElement("div");
           nr.className = "av-rapport-nummer";
           nr.textContent = String(i + 1);
@@ -369,6 +384,29 @@ export default function AfdrukVoorbeeld({ ingebed }: {
           nr.style.height = "8mm";
           vel.append(nr);
         }
+      } else if (advies) {
+        // Het briefpapier draagt kop en voet; alleen het nummer komt erbij.
+        if (advies.pagina.achtergrond) {
+          const papier = document.createElement("img");
+          papier.className = "adv-achtergrond";
+          papier.alt = "";
+          papier.src = advies.pagina.achtergrond;
+          vel.append(papier);
+        }
+        vel.append(inhoud);
+        if (/\badv-bestek\b/.test(pagina[0]?.sectie ?? "")) {
+          const eersteKop = pagina.find((b) => b.el.tagName === "H1");
+          if (eersteKop && (eersteKop === pagina[0] || !hoofdstuk)) hoofdstuk = eersteKop.el.textContent ?? "";
+          const kop = document.createElement("div");
+          kop.className = "adv-bestekkop";
+          Object.assign(kop.style, { left: `${maten.marge.links}mm`, width: `${maten.inhoud.breedte}mm`, top: `${Math.max(6, maten.marge.boven - 13)}mm` });
+          for (const tekst of [linksBoven, hoofdstuk, datum]) kop.append(Object.assign(document.createElement("span"), { textContent: tekst }));
+          vel.append(kop);
+          const laatste = [...pagina].reverse().find((b) => b.el.tagName === "H1");
+          if (laatste) hoofdstuk = laatste.el.textContent ?? "";
+        }
+        const nr = adviesNummer(advies, i + 1);
+        if (nr) vel.append(nr);
       } else if (rapportOpmaak) {
         // Geen loopkop: het rapport heeft alleen een voet, en op elk vel na het voorblad
         // het logo. Het voorblad draagt het al groter.
@@ -435,7 +473,7 @@ export default function AfdrukVoorbeeld({ ingebed }: {
     setOpgebouwdTeller((n) => n + 1);
     // paginaSleutel: de doorlopende paginanummers van een los blad (paginaVan).
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [linksBoven, onderdeel, datum, rapport, rapportOpmaak, maten, voetafbeelding, bureaunaam, kopLogo, kopTekst, voetTekst, huisstijl, t, kopieVan, vervangLos, paginaSleutel]);
+  }, [linksBoven, onderdeel, datum, rapport, rapportOpmaak, maten, voetafbeelding, bureaunaam, kopLogo, kopTekst, voetTekst, huisstijl, advies, letters, t, kopieVan, vervangLos, paginaSleutel]);
 
   /*
    * Opnieuw verdelen zodra de opmaak verandert.
@@ -657,12 +695,12 @@ export default function AfdrukVoorbeeld({ ingebed }: {
 
       {/* De meetopstelling: buiten beeld, op de breedte van de bladspiegel van deze soort. */}
       <div
-        className="av-meet print-opmaak"
+        className={`av-meet print-opmaak${advies ? " adv-bron" : ""}`}
         ref={meetRef}
         aria-hidden="true"
         style={{ ...huisstijl, width: `${maten.inhoud.breedte}mm` } as CSSProperties}
       >
-        {rapport ? <RapportAfdruk /> : <UitdraaiInhoud uitdraai={uitdraai} />}
+        {rapport ? <RapportAfdruk /> : advies ? <AdviesRapport key={uitdraai.bladen[0].ex.id} bladen={uitdraai.bladen} pakket={advies} datum={datum} /> : <UitdraaiInhoud uitdraai={uitdraai} />}
       </div>
     </div>
   );

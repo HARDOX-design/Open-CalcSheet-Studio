@@ -236,7 +236,7 @@ const parser: StreamParser<{ inPlot: boolean; inJs: boolean; inJsCommentaar: boo
     }
 
     // Block markers
-    if (stream.match(/^@(svg|3d|fem|last|end|kosten|select|gef|img|iframe|ifcx)\b/)) {
+    if (stream.match(/^@(svg|3d|fem|last|end|project|style|module|node|article|object|kosten|select|gef|img|iframe|ifcx)\b/)) {
       // For @img(), @iframe and @ifcx also consume the rest
       if (/^@(img|iframe|ifcx)$/.test(stream.current())) {
         stream.eatWhile(/[^\n]/);
@@ -525,6 +525,26 @@ function rekentaalCompletionSource(ctx: CompletionContext): CompletionResult | n
   };
 }
 
+/** De gegevens van het project (`@Naam`, `@Naam.veld`): de app meldt ze hier aan (modules/ModuleLaag.tsx). */
+let nodeBron: () => { label: string; uitleg: string }[] = () => [];
+export function zetNodeBron(bron: typeof nodeBron): void {
+  nodeBron = bron;
+}
+
+function nodeCompletionSource(ctx: CompletionContext): CompletionResult | null {
+  const voor = ctx.matchBefore(/@[\p{L}\p{N}_.]*$/u);
+  if (!voor) return null;
+  // Niet in een e-mailadres of een verwijzing die al verder loopt.
+  if (voor.from > 0 && /[\w.]/.test(ctx.state.sliceDoc(voor.from - 1, voor.from))) return null;
+  const opties = nodeBron();
+  if (!opties.length) return null;
+  return {
+    from: voor.from,
+    options: opties.map((o) => ({ label: o.label, detail: o.uitleg.length > 60 ? `${o.uitleg.slice(0, 58)}…` : o.uitleg, type: "variable", boost: 5 })),
+    validFor: /^@[\p{L}\p{N}_.]*$/u,
+  };
+}
+
 /** Composite extension consumed by `<CodeMirror extensions={[ifcCalcLang()]}/>`. */
 export function ifcCalcLang(): Extension {
   return [
@@ -532,7 +552,7 @@ export function ifcCalcLang(): Extension {
     syntaxHighlighting(ifcCalcHighlight),
     foldService.of(ifcCalcFoldService),
     autocompletion({
-      override: [rekentaalCompletionSource],
+      override: [nodeCompletionSource, rekentaalCompletionSource],
       activateOnTyping: true,
       defaultKeymap: true,
     }),

@@ -10,6 +10,8 @@ import {
   type Constructeur,
   type Huisstijl,
 } from "../../rapport/model";
+import { huisstijlUitBestanden } from "../../tauri/huisstijlLezen";
+import { useHuisstijlen } from "../../store/huisstijlen";
 import "../settings/SettingsDialog.css";
 
 /**
@@ -180,6 +182,8 @@ export default function BureauTab({
         <p className="settings-description bureau-hint">{t("bureau.kopVoetHint")}</p>
       </div>
 
+      <HuisstijlpakketVeld />
+
       <div className="settings-section">
         <h3>{t("bureau.huisstijl")}</h3>
         {KLEUREN.map(({ veld, sleutel }) => (
@@ -280,6 +284,72 @@ export default function BureauTab({
           {t("bureau.constructeurToevoegen")}
         </button>
       </div>
+    </div>
+  );
+}
+
+/**
+ * De huisstijlpakketten: een map van een bureau inlezen, kiezen welke geldt, of verwijderen.
+ * Anders dan de rest van deze tab werkt dit meteen: een pakket lezen duurt even, en het staat
+ * los van het bureauprofiel.
+ */
+function HuisstijlpakketVeld() {
+  const { t } = useTranslation("settings");
+  const { pakketten, gekozen, kies, voegToe, verwijder } = useHuisstijlen();
+  const invoer = useRef<HTMLInputElement>(null);
+  const [melding, setMelding] = useState("");
+  const [bezig, setBezig] = useState(false);
+
+  const lees = async (lijst: File[]) => {
+    if (!lijst.length) return;
+    setBezig(true);
+    setMelding("");
+    try {
+      const p = await huisstijlUitBestanden(lijst);
+      voegToe(p);
+      setMelding(t("bureau.pakketGelezen", { naam: p.naam }));
+    } catch (e) {
+      setMelding(t("bureau.pakketFout", { reden: t(`bureau.pakketReden.${(e as Error).message}`, { defaultValue: (e as Error).message }) }));
+    } finally {
+      setBezig(false);
+    }
+  };
+
+  return (
+    <div className="settings-section">
+      <h3>{t("bureau.pakket")}</h3>
+      <p className="settings-description bureau-hint">{t("bureau.pakketHint")}</p>
+      <div className="settings-row">
+        <span className="settings-label">{t("bureau.pakketKeuze")}</span>
+        <ThemedSelect
+          value={gekozen}
+          options={[{ value: "", label: t("bureau.pakketGeen") }, ...pakketten.map((p) => ({ value: p.slug, label: p.naam }))]}
+          onChange={kies}
+          style={{ width: 220 }}
+        />
+      </div>
+      <div className="bureau-rechts">
+        {gekozen && <button type="button" className="settings-btn settings-btn-secondary bureau-knop" onClick={() => verwijder(gekozen)}>{t("bureau.pakketVerwijderen")}</button>}
+        <button type="button" className="settings-btn settings-btn-secondary bureau-knop" disabled={bezig} onClick={() => invoer.current?.click()}>
+          {bezig ? t("bureau.pakketBezig") : t("bureau.pakketMap")}
+        </button>
+        <input
+          ref={(el) => {
+            invoer.current = el;
+            el?.setAttribute("webkitdirectory", "");
+          }}
+          type="file"
+          multiple
+          hidden
+          aria-label={t("bureau.pakketMap")}
+          onChange={(e) => {
+            const gekozenBestanden = [...(e.target.files ?? [])];
+            e.target.value = "";
+            void lees(gekozenBestanden);
+          }}
+        />
+      </div>
+      {melding && <p className="settings-description bureau-hint" role="status">{melding}</p>}
     </div>
   );
 }

@@ -1,7 +1,7 @@
 # Programma van eisen
 
-Een programma van eisen (PvE) is een blad in het project (templates **Programma van eisen** in de
-[bibliotheek met rapporten](rapporttemplates.md): leeg of uit een sjabloon). Het legt vast wat de opdrachtgever
+Een programma van eisen (PvE) is een blad in het project (uit een eerder project of een eigen
+template; de [bibliotheek met rapporten](rapporttemplates.md) maakt hiervan een rekenblad). Het legt vast wat de opdrachtgever
 vraagt en toetst het ontwerp daaraan: de ruimten uit de [oppervlakteberekening](oppervlakte.md),
 die op hun beurt uit het IFC-model komen of zelf zijn ingevoerd. De regels staan in de
 Rust-kern (`crates/ors-core/src/pve.rs`).

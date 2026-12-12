@@ -25,6 +25,7 @@ import {
   vergeetMeldingen,
 } from "./femBeeldenOphalen";
 import { useProjectStore } from "../store/projectStore";
+import { useModelBladBeelden } from "../requirements/model/ModelBeelden";
 import { useActiefExemplaar, useProjectScope } from "../store/actiefBlad";
 import { useDoorrekening } from "./doorrekening";
 
@@ -149,10 +150,11 @@ export function useBladBeeldenInvullen(html: string, bladId: string | undefined,
   const id = bladVan(bladId);
   const beelden = useProjectStore((s) => (id ? s.exemplaren.find((e) => e.id === id)?.beelden : undefined));
   const versie = useBeeldVersie();
+  const model = useModelBladBeelden(html);
   return useMemo(
-    () => (html.includes("calc-blad-beeld") ? vulBladBeelden(html, beelden, { taal, meldingen: beeldMeldingen() }) : html),
+    () => (html.includes("calc-blad-beeld") ? vulBladBeelden(html, model ? { ...model, ...beelden } : beelden, { taal, meldingen: beeldMeldingen() }) : html),
     // versie: de meldingen veranderen buiten React om.
     // eslint-disable-next-line react-hooks/exhaustive-deps
-    [html, beelden, taal, versie],
+    [html, beelden, model, taal, versie],
   );
 }

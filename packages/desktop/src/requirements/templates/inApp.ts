@@ -79,9 +79,9 @@ function projectContext(): Context {
  *
  * Een template met `uitModel` wordt in dezelfde stap uit het IFC-model van het project
  * gegenereerd: vóór de bladen van het template komen rekenbladen met de uitgangspunten, een
- * plattegrond per bouwlaag en een doorsnede (genereren/bblRapport.ts), en de Bbl-toets vult zich
- * uit het model. Is er geen model (of geen ruimten erin), dan komen alleen de bladen van het
- * template, leeg, en biedt de Bbl-toets zelf het genereren aan.
+ * plattegrond per bouwlaag, een doorsnede en de vrije hoogte (genereren/bblRapport.ts). Is er
+ * geen model (of geen ruimten erin), dan komen alleen de bladen van het template. Een eigen
+ * template met een Bbl-toets als formulier vult die toets ook uit het model.
  */
 export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): Promise<AangemaaktBlad[]> {
   await laadKern();

@@ -10,6 +10,8 @@ import { kernApi, useKern } from "../kern";
 import { PLANSTATUS_TEKST, usePlanContext } from "../plan/PlanEditor";
 import { PlanPapier } from "../plan/PlanAfdruk";
 import { maat, useBestekStaat, vulGegevens } from "./BestekEditor";
+import { inleidingBlokken } from "../rapport/InleidingBlokken";
+import { useModelBlokken } from "../model/ModelBeelden";
 import "../plan/PlanAfdruk.css";
 
 /** Het papier van een planblad: een bestek krijgt zijn eigen opmaak, de andere plannen de gewone. */
@@ -21,6 +23,7 @@ export function BestekPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
   const klaar = useKern((s) => s.klaar);
   const ctx = usePlanContext();
   const plan = ex.plan;
+  const modelBlokken = useModelBlokken(["voor", "achter"]);
   const staat = useBestekStaat(plan);
   const indeling = useMemo(() => (klaar && plan ? kernApi.bestekIndeling(plan) : null), [klaar, plan]);
   const teksten = useMemo(() => (klaar && plan ? new Map(kernApi.teksten(plan, ctx).map((t) => [t.id, t.tekst])) : null), [klaar, plan, ctx]);
@@ -45,12 +48,13 @@ export function BestekPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
     );
   }
   const gevuld = indeling.hoofdstukken.filter((h) => h.paragrafen > 0);
-  blokken.push(<h3 key="k-inhoud" className="plan-papier-kop">Inhoud</h3>);
+  blokken.push(<h3 key="k-inhoud" className="plan-papier-kop alleen-los">Inhoud</h3>);
   blokken.push(
-    <table key="t-inhoud" className="plan-papier-risico">
+    <table key="t-inhoud" className="plan-papier-risico alleen-los">
       <tbody>{gevuld.map((h) => <tr key={h.sectie}><td>{h.nummer}</td><td>{h.titel}</td><td>{h.paragrafen} paragrafen</td></tr>)}</tbody>
     </table>,
   );
+  blokken.push(...inleidingBlokken("bestek", ctx.gegevens), ...modelBlokken);
   for (const h of gevuld) {
     const sectie = plan.secties.find((s) => s.id === h.sectie);
     blokken.push(<h3 key={`k-${h.sectie}`} className="plan-papier-kop">{h.nummer} {h.titel}</h3>);

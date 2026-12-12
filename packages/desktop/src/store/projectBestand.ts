@@ -1,9 +1,12 @@
+import { isOsf, uitOsf } from "../modules/osf.ts";
+import { isSuf, uitSuf } from "../modules/suf.ts";
 import {
   afgeleideProjectId,
   bouwProjectIfcx,
   leesProjectId,
   isIfcxBestand,
   isProjectIfcx,
+  leesBestekIfcx,
   leesProjectIfcx,
   leesVastgelegdeToetsingen,
   leesBladBeelden,
@@ -343,6 +346,11 @@ export class GeenProjectFout extends Error {
  */
 export function leesProjectBestand(raw: string, bestandsnaam: string): GelezenProject {
   const trimmed = raw.trimStart();
+  // Een bestek in OSF of SUF (modules/osf.ts, modules/suf.ts): een project met dat bestek als blad.
+  if (isOsf(trimmed) || isSuf(trimmed)) {
+    const b = isOsf(trimmed) ? uitOsf(trimmed) : uitSuf(trimmed);
+    return { ...losBlad(b.bron, bestandsnaam), ...(b.project ? { projectNaam: b.project } : {}) };
+  }
 
   let parsed: { project?: Partial<ProjectPayload>; source?: { content?: unknown } } | null = null;
   if (trimmed.startsWith("{")) {
@@ -353,6 +361,13 @@ export function leesProjectBestand(raw: string, bestandsnaam: string): GelezenPr
     }
   }
   if (parsed && isIfcxBestand(parsed) && !isProjectIfcx(parsed)) {
+    // Een bestek (.ifcspecification): het bestek en zijn gegevens als bladen.
+    const b = leesBestekIfcx(parsed);
+    if (b) {
+      const los = losBlad(b.bron, b.naam);
+      const gegevens = b.gegevens ? losBlad(b.gegevens, "Gegevens").exemplaren : [];
+      return { ...los, projectNaam: b.project || bestandsnaam, exemplaren: [...gegevens, ...los.exemplaren] };
+    }
     throw new GeenProjectFout();
   }
 

@@ -17,7 +17,7 @@ import ProjectBrowser from "./components/calc/ProjectBrowser";
 import { designerVoor } from "./components/calc/designerKeuze";
 import { useHoofdstukOpwaardering } from "./components/calc/HoofdstukBlad";
 import { invoerSchermVoor } from "./components/calc/invoer/invoerScherm";
-import ProjectGegevensPanel from "./components/calc/ProjectGegevensPanel";
+import { volgProjectCode } from "./store/projectUitCode";
 import RapportPanel from "./components/rapport/RapportPanel";
 import RapportPlek from "./components/calc/RapportPlek";
 import { klaargezetteKoppen, vellenNaarPdf, wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./components/rapport/afdruk/drukvellen";
@@ -58,6 +58,7 @@ import { isJupyterBlad } from "./store/jupyterBlad";
 import { isMarimoBlad } from "./store/marimoBlad";
 // De extensie Requirements (docs/requirements.md): de editors per blad en het bouwmodel.
 import { isRequirementsBlad } from "./store/spreadsheetBlad";
+import ModuleLaag from "./modules/ModuleLaag";
 import RequirementsBlad, { requirementsTabSleutel } from "./requirements/RequirementsBlad";
 import { BOUWMODEL_ID } from "./store/bouwmodel";
 import NormpakkettenVenster from "./requirements/normen/NormpakkettenVenster";
@@ -125,6 +126,7 @@ export default function App() {
   const { t } = useTranslation("werkruimte");
   // Een hoofdstukblad van vóór de plek wordt stil een blad met een plek (HoofdstukBlad.tsx).
   useHoofdstukOpwaardering();
+  useEffect(() => volgProjectCode(), []);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState("general");
@@ -296,9 +298,13 @@ export default function App() {
   const invoerScherm = eigenBeeld || !actief ? null : invoerSchermVoor(actief);
   const designerPane = eigenBeeld ?? invoerScherm?.scherm ?? null;
   const opentMetScherm = eigenBeeld !== null || !!invoerScherm?.opent;
-  // Het projectgegevens-formulier is geen rekenblad: geen editor, geen
-  // uitwerking, geen splitsing — alleen het formulier.
+  // Geen blad gekozen. De projectgegevens zelf staan in de code (store/projectUitCode.ts);
+  // een project met bladen opent op zijn eerste blad.
   const toontProjectGegevens = activeId === PROJECT_ID;
+  const eersteBlad = useProjectStore((s) => s.exemplaren[0]?.id);
+  useEffect(() => {
+    if (activeId === PROJECT_ID && eersteBlad) useProjectStore.getState().selecteer(eersteBlad);
+  }, [activeId, eersteBlad]);
   // Het rapport is evenmin een rekenblad: een eigen paneel, met het hele
   // rapport als afdrukvoorbeeld in de tweede tab. Net als bij de bladen wint
   // een open voorbeeld van de IFC-weergave, het invulpaneel niet.
@@ -557,8 +563,6 @@ export default function App() {
             <IfcViewerPanel />
           ) : toontBouwmodel || toontModel ? (
             <ModelScherm deel={toontBouwmodel ? "bouwplaats" : "model"} />
-          ) : toontProjectGegevens ? (
-            <ProjectGegevensPanel />
           ) : !actief ? (
             <div className="werkruimte-leeg">
               <h2>{t("leeg.titel")}</h2>
@@ -681,6 +685,7 @@ export default function App() {
         </div>
       </main>
       {welkomOpen && <Welkom onSluit={() => setWelkomOpen(false)} />}
+      <ModuleLaag />
       <StatusBar />
       <SpreadsheetHouder />
       <GekoppeldeBestanden />

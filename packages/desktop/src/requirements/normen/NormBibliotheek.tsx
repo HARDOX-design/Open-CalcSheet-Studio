@@ -6,16 +6,20 @@
  * de normbestanden, dan opent "Norm openen" de eigen PDF.
  */
 import { useEffect, useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useProjectStore } from "../../store/projectStore";
 import { lijstLokaleNormen, leesLokaleNorm } from "../../normen/lokaleNormen";
 import { kernApi, useKern } from "../kern";
+import i18next from "i18next";
 import type { NormPakket } from "../typen";
 import { bewaarEigenPakket, laadEigenNormen, useEigenNormen, useIngebouwdeNormen, verwijderEigenPakket } from "./normenBibliotheek";
 import "./Normen.css";
 
-const getal = (x: number) => x.toLocaleString("nl-NL", { maximumFractionDigits: 4 });
+const getal = (x: number) => x.toLocaleString(i18next.language, { maximumFractionDigits: 4 });
 
 export default function NormBibliotheek({ zoek }: { zoek: string }) {
+  const { i18n } = useTranslation();
+  const nl = i18n.language.startsWith("nl");
   const klaar = useKern((s) => s.klaar);
   const ingebouwd = useIngebouwdeNormen();
   const eigen = useEigenNormen((s) => s.pakketten);
@@ -62,16 +66,16 @@ export default function NormBibliotheek({ zoek }: { zoek: string }) {
     if (blob) setNormPdf({ url: URL.createObjectURL(blob), naam: `${pdf.nummer} ${pdf.editie}.pdf` });
   };
 
-  if (!klaar) return <p className="norm-uitleg">De rekenkern wordt geladen…</p>;
+  if (!klaar) return <p className="norm-uitleg">{nl ? "De rekenkern wordt geladen…" : "Loading the calculation kernel…"}</p>;
 
   return (
     <div className="norm-bieb">
       <div className="norm-lijst">
         <p className="norm-uitleg">
-          Normpakketten bevatten de waarden en tabellen waarmee de app rekent. De ingebouwde pakketten hebben alleen openbare waarden. Een eigen pakket (TOML of JSON, zie de documentatie) blijft op deze computer; als u het in een project gebruikt, gaat er een kopie mee.
+          {nl ? "Normpakketten bevatten de waarden en tabellen waarmee de app rekent. De ingebouwde pakketten hebben alleen openbare waarden. Een eigen pakket (TOML of JSON, zie de documentatie) blijft op deze computer; als u het in een project gebruikt, gaat er een kopie mee." : "Norm packages hold the values and tables the app calculates with. The built-in packages only have public values. Your own package (TOML or JSON, see the documentation) stays on this computer; when you use it in a project, a copy goes along."}
         </p>
         <div className="norm-knoppen">
-          <button onClick={() => bestand.current?.click()}>Eigen normpakket inlezen…</button>
+          <button onClick={() => bestand.current?.click()}>{nl ? "Eigen normpakket inlezen…" : "Load your own norm package…"}</button>
           <input ref={bestand} type="file" accept=".toml,.json" hidden onChange={(e) => { void lees(e.target.files?.[0]); e.target.value = ""; }} />
         </div>
         {fout && <p className="norm-fout">{fout}</p>}
@@ -87,8 +91,8 @@ export default function NormBibliotheek({ zoek }: { zoek: string }) {
                   <button key={sleutel(p)} className={`norm-rij${gekozen === sleutel(p) ? " gekozen" : ""}`} onClick={() => setGekozen(sleutel(p))}>
                     <strong>{p.titel}</strong>
                     <span>
-                      versie {p.versie} · {p.licentie === "openbaar" ? "openbaar" : "eigen licentie"}{p.ingebouwd ? " · ingebouwd" : ""}
-                      {actief && " · in dit project"}
+                      {nl ? "versie" : "version"} {p.versie} · {p.licentie === "openbaar" ? (nl ? "openbaar" : "public") : nl ? "eigen licentie" : "own licence"}{p.ingebouwd ? (nl ? " · ingebouwd" : " · built in") : ""}
+                      {actief && (nl ? " · in dit project" : " · in this project")}
                     </span>
                   </button>
                 );
@@ -99,38 +103,38 @@ export default function NormBibliotheek({ zoek }: { zoek: string }) {
       </div>
       <div className="norm-detail">
         {!detail ? (
-          <p className="norm-uitleg">Kies een normpakket om de waarden te zien.</p>
+          <p className="norm-uitleg">{nl ? "Kies een normpakket om de waarden te zien." : "Choose a norm package to see its values."}</p>
         ) : (
           <>
             <h3>{detail.titel}</h3>
             <p className="norm-uitleg">{detail.omschrijving}</p>
             <dl className="norm-kop">
-              <dt>Versie</dt><dd>{detail.versie}{detail.geldig_vanaf ? `, geldig vanaf ${detail.geldig_vanaf}` : ""}</dd>
-              <dt>Uitgever</dt><dd>{detail.uitgever || "—"}</dd>
-              <dt>Licentie</dt><dd>{detail.licentie === "openbaar" ? "Openbaar" : "Eigen licentie: blijft op deze computer"}</dd>
-              {detail.document && <><dt>Norm</dt><dd>{detail.document.nummer} {detail.document.editie}</dd></>}
+              <dt>{nl ? "Versie" : "Version"}</dt><dd>{detail.versie}{detail.geldig_vanaf ? `${nl ? ", geldig vanaf" : ", valid from"} ${detail.geldig_vanaf}` : ""}</dd>
+              <dt>{nl ? "Uitgever" : "Publisher"}</dt><dd>{detail.uitgever || "—"}</dd>
+              <dt>{nl ? "Licentie" : "Licence"}</dt><dd>{detail.licentie === "openbaar" ? (nl ? "Openbaar" : "Public") : nl ? "Eigen licentie: blijft op deze computer" : "Own licence: stays on this computer"}</dd>
+              {detail.document && <><dt>{nl ? "Norm" : "Standard"}</dt><dd>{detail.document.nummer} {detail.document.editie}</dd></>}
             </dl>
             <div className="norm-knoppen">
               {(keuze[detail.onderwerp] ?? "") === detail.id || (!keuze[detail.onderwerp] && detail.ingebouwd) ? (
-                <span className="norm-actief">Geldt in dit project</span>
+                <span className="norm-actief">{nl ? "Geldt in dit project" : "Applies to this project"}</span>
               ) : (
-                <button onClick={() => kies(detail.onderwerp, detail.ingebouwd ? null : detail)}>Gebruik in dit project</button>
+                <button onClick={() => kies(detail.onderwerp, detail.ingebouwd ? null : detail)}>{nl ? "Gebruik in dit project" : "Use in this project"}</button>
               )}
               {detail.document && pdfs.some((x) => x.nummer.toLowerCase() === detail.document!.nummer.toLowerCase()) && (
-                <button onClick={() => void openNorm(detail)}>Norm openen</button>
+                <button onClick={() => void openNorm(detail)}>{nl ? "Norm openen" : "Open the standard"}</button>
               )}
               {normPdf && (
                 <>
-                  <a href={normPdf.url} target="_blank" rel="noopener noreferrer">PDF openen</a>
-                  <a href={normPdf.url} download={normPdf.naam}>PDF downloaden</a>
+                  <a href={normPdf.url} target="_blank" rel="noopener noreferrer">{nl ? "PDF openen" : "Open PDF"}</a>
+                  <a href={normPdf.url} download={normPdf.naam}>{nl ? "PDF downloaden" : "Download PDF"}</a>
                 </>
               )}
               {!detail.ingebouwd && (
-                <button onClick={() => { void verwijderEigenPakket(detail.id, detail.versie); setGekozen(null); }}>Uit de bibliotheek verwijderen</button>
+                <button onClick={() => { void verwijderEigenPakket(detail.id, detail.versie); setGekozen(null); }}>{nl ? "Uit de bibliotheek verwijderen" : "Remove from the library"}</button>
               )}
             </div>
             <table className="norm-tabel">
-              <thead><tr><th>Waarde</th><th className="getal">Waarde</th><th>Bron</th></tr></thead>
+              <thead><tr><th>{nl ? "Omschrijving" : "Description"}</th><th className="getal">{nl ? "Waarde" : "Value"}</th><th>{nl ? "Bron" : "Source"}</th></tr></thead>
               <tbody>
                 {detail.waarden.map((w) => (
                   <tr key={w.id} title={w.toelichting}>
@@ -143,7 +147,7 @@ export default function NormBibliotheek({ zoek }: { zoek: string }) {
             </table>
             {detail.tabellen.map((t) => (
               <details key={t.id} className="norm-tabel-blok">
-                <summary>{t.label} ({t.rijen.length} rijen){t.bron ? ` · ${t.bron}` : ""}</summary>
+                <summary>{t.label} ({t.rijen.length} {nl ? "rijen" : "rows"}){t.bron ? ` · ${t.bron}` : ""}</summary>
                 <table className="norm-tabel">
                   <thead><tr>{t.kolommen.map((k) => <th key={k} className="getal">{k}</th>)}</tr></thead>
                   <tbody>{t.rijen.map((r, i) => <tr key={i}>{r.map((v, j) => <td key={j} className="getal">{getal(v)}</td>)}</tr>)}</tbody>

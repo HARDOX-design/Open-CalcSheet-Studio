@@ -23,14 +23,16 @@ import { OoAchtergrondTab, OoWerkTab } from "./OoPanelen";
 import { BodemInformatieTab, BodemWerkTab } from "./BodemPanelen";
 import { EcologiePlanningTab, EcologieWerkTab } from "./EcologiePanelen";
 import { bewaarTekst } from "./bewaren";
+import { EchteProjecten } from "./EchteProjecten";
+import { GebruikTab } from "./GebruikTab";
 import { QuickscanKaart, kaderOm, type KaartLaag } from "./QuickscanKaart";
 import { EURO_TEKST, OORDEEL_KLEUR, oordeelKort, oordeelTekst, STAGE_TEKST, THEMA_TEKST, VOERTUIG_TEKST, afstand, datum, nl, useQuickscanUitkomst } from "./quickscanTeksten";
 import "../oppervlakte/OppervlakteEditor.css";
 import "./QuickscanEditor.css";
 
-type Tab = "conclusie" | "werkgebied" | "inzet" | "natura2000" | "verstoring" | "rijk" | "oo-werk" | "oo-achtergrond" | "bodem-werk" | "bodem-info" | "eco-werk" | "eco-planning" | "bronnen";
+type Tab = "conclusie" | "werkgebied" | "inzet" | "projecten" | "gebruik" | "natura2000" | "verstoring" | "rijk" | "oo-werk" | "oo-achtergrond" | "bodem-werk" | "bodem-info" | "eco-werk" | "eco-planning" | "bronnen";
 const THEMATABS: Record<QuickscanDocument["thema"], { id: Tab; tekst: string }[]> = {
-  stikstof: [{ id: "inzet", tekst: "Materieel en transport" }, { id: "natura2000", tekst: "Natura 2000" }],
+  stikstof: [{ id: "inzet", tekst: "Materieel en transport" }, { id: "projecten", tekst: "Echte projecten" }, { id: "gebruik", tekst: "Gebruik en officiële uitkomst" }, { id: "natura2000", tekst: "Natura 2000" }],
   archeologie: [{ id: "verstoring", tekst: "Verstoring en zones" }, { id: "rijk", tekst: "Gegevens van het Rijk" }],
   oo: [{ id: "oo-werk", tekst: "Werk en kaarten" }, { id: "oo-achtergrond", tekst: "Eerder onderzoek en omgeving" }],
   bodem: [{ id: "bodem-werk", tekst: "Ontgraving en aanwijzingen" }, { id: "bodem-info", tekst: "Bodeminformatie" }],
@@ -121,7 +123,7 @@ export default function QuickscanEditor({ ex }: { ex: Exemplaar }) {
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [klaar]);
 
-  const acties = useRef<{ ophalen?: () => void; perceel?: () => void; adres?: () => void; machine?: () => void; rit?: () => void; bron?: () => void; csv?: () => void }>({});
+  const acties = useRef<{ ophalen?: () => void; perceel?: () => void; adres?: () => void; machine?: () => void; rit?: () => void; bron?: () => void; csv?: () => void; ifc?: () => void }>({});
   useModuleLintVoor(ex.id, doc ? THEMA_TEKST[doc.thema] : "Quickscan", [
     {
       label: "Quickscan",
@@ -145,7 +147,7 @@ export default function QuickscanEditor({ ex }: { ex: Exemplaar }) {
       label: "Uitvoer",
       knoppen: [
         { id: "voorbeeld", label: "Afdrukvoorbeeld", icoon: "view.report-preview", sprite: "standard" as const, doe: () => usePrintStore.getState().toonVoorbeeld([ex.id], "bladen") },
-        ...(stikstof ? [{ id: "csv", label: "Invoer officiële berekening", icoon: "data.table", sprite: "standard" as const, titel: "De bronnen met jaaruitstoot en ligging als CSV", uitgeschakeld: !klaar, doe: () => acties.current.csv?.() }] : []),
+        ...(stikstof ? [{ id: "csv", label: "Invoer officiële berekening", icoon: "data.table", sprite: "standard" as const, titel: "De bronnen met jaaruitstoot en ligging als CSV", uitgeschakeld: !klaar, doe: () => acties.current.csv?.() }, { id: "ifc", label: "IFC-model", icoon: "file.save", titel: "De uitgangspunten als IFC4: elke machine en elk transport als object met zijn eigenschappen", uitgeschakeld: !klaar || !doc?.werkgebied.omtrek.length, doe: () => acties.current.ifc?.() }] : []),
       ],
     },
   ]);
@@ -221,6 +223,14 @@ export default function QuickscanEditor({ ex }: { ex: Exemplaar }) {
       setFout(`Opslaan mislukt: ${(e as Error).message}`);
     }
   };
+  const ifc = async () => {
+    try {
+      const ok = await bewaarTekst(kernApi.stikstofIfc(doc, ex.naam, context), `${ex.naam}.ifc`, "ifc", "application/x-step");
+      if (ok) setMelding("Het IFC-model is opgeslagen. Elke machine en elk transport is een object met zijn uitgangspunten.");
+    } catch (e) {
+      setFout(`Opslaan mislukt: ${(e as Error).message}`);
+    }
+  };
   acties.current = {
     ophalen: () => void ophalen(),
     perceel: () => void perceel(),
@@ -241,6 +251,7 @@ export default function QuickscanEditor({ ex }: { ex: Exemplaar }) {
       setTab("inzet");
     },
     csv: () => void csv(),
+    ifc: () => void ifc(),
   };
 
   const regel = (id: string) => r?.emissie.materieel.find((m) => m.id === id);
@@ -341,6 +352,23 @@ export default function QuickscanEditor({ ex }: { ex: Exemplaar }) {
         {tab === "inzet" && s && catalogus && r && (
           <InzetTabel inzet={s.inzet} catalogus={catalogus} uitkomst={uitkomst} zetInzet={zetInzet} werkMachine={werkMachine} werkRit={werkRit} werkBron={werkBron} regel={regel} ritRegel={ritRegel}
             sjabloon={(id) => { zet(kernApi.stikstofSjabloon(huidig(), id, context)); setMelding("De regels uit de bibliotheek zijn vervangen; eigen en gewijzigde regels zijn gebleven."); }} />
+        )}
+
+        {tab === "projecten" && s && r && (
+          <EchteProjecten noxKg={r.emissie.noxKg - r.emissie.perFase.filter((x) => x.fase.trim().toLowerCase() === "gebruik").reduce((a, x) => a + x.noxKg, 0)} overnemen={(id, omvang) => {
+            try {
+              zet(kernApi.stikstofUitVoorbeeld(huidig(), id, omvang));
+              setMelding("De machines van dit project zijn overgenomen; eigen en gewijzigde regels zijn gebleven. Controleer de uren.");
+              setTab("inzet");
+            } catch (e) {
+              setFout((e as Error).message);
+            }
+          }} />
+        )}
+
+        {tab === "gebruik" && s && (
+          <GebruikTab stikstof={s} zetInzet={(i) => { zetInzet(i); setMelding("Het gebruik is ingevuld als regels met de fase gebruik, bij Materieel en transport."); }}
+            zetOfficieel={(o) => { const d = huidig(); const { officieel: _weg, ...rest } = d.stikstof!; zet({ ...d, stikstof: o ? { ...rest, officieel: o } : rest }, "officieel"); }} />
         )}
 
         {tab === "natura2000" && s && r && (
@@ -444,7 +472,7 @@ function InzetTabel(p: {
 }) {
   const { inzet, catalogus, uitkomst } = p;
   const e = uitkomst.stikstof!.emissie;
-  const [keuze, setKeuze] = useState(inzet.sjabloon || catalogus.sjablonen[0]?.id || "");
+  const [keuze, setKeuze] = useState(catalogus.sjablonen.some((x) => x.id === inzet.sjabloon) ? inzet.sjabloon : (catalogus.sjablonen[0]?.id ?? ""));
   const weg = <K extends "materieel" | "transport" | "eigen">(soort: K, id: string) => p.zetInzet({ ...inzet, [soort]: (inzet[soort] as { id: string }[]).filter((x) => x.id !== id) } as Inzet);
   return (
     <>

@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHoofdstukMaken } from "../../store/hoofdstukMaken";
+import { useModuleKiezer } from "../../store/moduleKiezer";
 import i18next from "../../i18n/config";
 import Icoon from "../../components/Icoon";
 import { useProjectStore } from "../../store/projectStore";
@@ -151,6 +153,9 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
   onVoegToe: (keuze: string, naam: string) => void;
 }) {
   const { t, i18n } = useTranslation("rapporttemplates");
+  const { t: tw } = useTranslation("werkruimte");
+  const { t: tr } = useTranslation("rapport");
+  const sluit = useModuleKiezer((s) => s.sluiten);
   const taal = i18n.language;
   const groepen = useGevonden(zoek, land);
   const [melding, setMelding] = useState<Melding>(null);
@@ -162,6 +167,11 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
     <section className="mk-groep mk-niveau-0">
       <h3>{t("kiezer.kop")} <span className="mk-aantal">{aantal}</span></h3>
       <p className="mk-norm-uitleg">{t("kiezer.uitleg")}</p>
+      {/* Een rapport zonder template: leeg, of de hoofdstukken van het open rapport als bladen. */}
+      <p className="rt-zonder">
+        <button type="button" title={tw("rapporten.toevoegenUitleg")} onClick={() => { const s = useProjectStore.getState(); s.voegRapportToe(tw("rapporten.naamloos", { nr: s.rapporten.length + 1 })); sluit(); }}>{tw("rapporten.toevoegen")}</button>
+        <button type="button" title={tr("alsBladen.uitleg")} onClick={() => { useHoofdstukMaken.getState().maak([]); sluit(); }}>{tr("alsBladen.knop")}</button>
+      </p>
       {/* Het gekozen rapport: wat het is en welke bladen het in het project zet. */}
       {keus && (
         <div className="rt-keus" role="status">

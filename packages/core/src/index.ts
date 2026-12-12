@@ -174,3 +174,6 @@ export function process(
   const evaluated = evaluate(ast, selectValues, initialScope ?? options?.initialScope);
   return render(evaluated);
 }
+export { gegevenTekst, leesNodes, nodesVan, nodeVerwijzingen, vulVerwijzingen, zetNodeVeld, type GegevenNode } from './gegevens.js';
+export { bouwBestekIfcx, leesBestekIfcx, type BestekIfcxInvoer } from './ifcx/bestek.js';
+export { elementTest, leesObjecten, schrijfObject, vervangObject, type BladObject, type ElementGegevens } from './objecten.js';

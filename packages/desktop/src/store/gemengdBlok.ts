@@ -30,7 +30,10 @@ export interface Deel {
 const KOP_RE = /^\s*(#{1,6}\s+|")(.*)$/;
 
 /** De kop van een kopregel: het teken ervoor (`# `, `## `, `"`), het niveau en de tekst. Null als het geen kale kop is. */
-export function leesKop(regel: string): { voor: string; niveau: number; tekst: string } | null {
+export function leesKop(regel: string): { voor: string; niveau: number; tekst: string; code?: string } | null {
+  // De eerste regel van een object (`@article 22.31.10-a TITEL`): een kop van niveau 3 met zijn code ervoor.
+  const o = /^(@(?:article|object\s+[a-z][a-z-]*)\s+(\S+)\s+)(.+)$/i.exec(regel);
+  if (o) return /[<>'&]/.test(o[3]) ? null : { voor: o[1], niveau: 3, tekst: o[3].trim(), code: o[2] };
   const m = KOP_RE.exec(regel);
   if (!m || m[2].trim() === "" || /[<>'&]/.test(m[2])) return null;
   return { voor: m[1], niveau: m[1] === '"' ? 1 : m[1].trim().length, tekst: m[2].trim() };
@@ -82,6 +85,11 @@ export function deelOp(tekst: string): Deel[] {
 export function voegSamen(delen: readonly Deel[]): string {
   const vol = delen.filter((d) => d.tekst.trim() !== "");
   return vol.map((d, i) => d.tekst + (i < vol.length - 1 ? d.na || "\n" : "")).join("");
+}
+
+/** Regels van een object die niet op het vel staan: zijn eigenschappen en `@end`. */
+export function isObjectRegels(tekst: string): boolean {
+  return tekst.split("\n").every((r) => r.trim() === "" || /^@end\s*$/i.test(r.trim()) || /^\s+(?:model|quantity|unit|note)\s*=/i.test(r));
 }
 
 /** Is dit een blok om in delen te bewerken? Ja als er naast rekenregels ook een kop of tekst in staat. */

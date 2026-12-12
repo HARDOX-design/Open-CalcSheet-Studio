@@ -3,13 +3,13 @@
  *
  *   1. elk ingebouwd template (packages/desktop/src/requirements/templates/ingebouwd/*.json)
  *      staat in ingebouwd.ts, heeft een id gelijk aan zijn bestandsnaam, is geldig en heeft
- *      zijn teksten in het Nederlands, Engels en Litouws;
- *   2. elke bladsoort, planbibliotheek en elk quickscanthema is met een template te maken
- *      (het lint heeft er geen knoppen meer voor);
- *   3. elk ingebouwd template maakt in een leeg project precies de juiste bladen, met de
- *      voorinstelling (plan samengesteld, sjabloon van het PvE en de stikstof-quickscan,
- *      gebouwfunctie), als één stap ongedaan maken; een PvE en Bbl-toets uit hetzelfde
- *      template wijzen naar de oppervlakteberekening van dat template;
+ *      zijn teksten in het Nederlands en Engels;
+ *   2. elk ingebouwd template bestaat uit rekenbladen: geen enkel formulier komt nog uit de
+ *      bibliotheek; elk onderwerp dat vroeger een formulier had, heeft zijn rekenblad;
+ *   3. elk ingebouwd template maakt in een leeg project precies de juiste bladen, als één stap
+ *      ongedaan maken, en rekent door zonder fout; met ingevulde waarden klopt de uitkomst met
+ *      een handberekening; zonder ingevulde waarden geeft een blad geen oordeel. De bladsoorten
+ *      met een formulier werken nog uit een eigen template, met hun voorinstelling en koppeling;
  *   4. een template dat niet kan (onbekend sjabloon) verandert niets aan het project;
  *   5. eigen templates: een blad en een rapport bewaren (zonder vaststelling, revisies,
  *      koppeling en werkgebied), lezen uit de instellingen, hernoemen, verwijderen,
@@ -41,6 +41,7 @@ const MAP = "packages/desktop/src/requirements/templates";
 
 try {
   const rt = await server.ssrLoadModule("/src/requirements/templates/rapporttemplates.ts");
+  const modules = await server.ssrLoadModule("/src/modules/modules.ts");
   const { INGEBOUWDE_BESTANDEN } = await server.ssrLoadModule("/src/requirements/templates/ingebouwd.ts");
   const { laadKern, kernApi } = await server.ssrLoadModule("/src/requirements/kern.ts");
   const { useProjectStore } = await server.ssrLoadModule("/src/store/projectStore.ts");
@@ -69,35 +70,58 @@ try {
     assert.equal(`${g.template.id}.json`, f, `${f}: id gelijk aan de bestandsnaam`);
     assert(!rt.isEigen(g.template), `${f}: geen eigen id`);
     for (const veld of ["naam", "uitleg"]) {
-      for (const taal of ["nl", "en", "lt"]) assert(g.template[veld][taal]?.trim(), `${f}: ${veld} in het ${taal}`);
+      for (const taal of ["nl", "en"]) assert(g.template[veld][taal]?.trim(), `${f}: ${veld} in het ${taal}`);
     }
     assert(/^ {2}"formaat"/m.test(tekst.replace(/\r\n/g, "\n")), `${f}: inspringing 2`);
   }
   assert.equal(rt.INGEBOUWD.length, bestanden.length);
-  ok(`${bestanden.length} ingebouwde templates: in ingebouwd.ts, id = bestandsnaam, geldig, teksten in nl, en en lt`);
+  ok(`${bestanden.length} ingebouwde templates: in ingebouwd.ts, id = bestandsnaam, geldig, teksten in nl en en`);
 
-  // ── 2. Alles is bereikbaar ──────────────────────────────────────────────────
+  // ── 2. Alleen rekenbladen ────────────────────────────────────────────────────
   const enkel = rt.INGEBOUWD.filter((t) => !rt.isSamengesteld(t));
   const samengesteld = rt.INGEBOUWD.filter(rt.isSamengesteld);
-  for (const soort of rt.SOORTEN) assert(enkel.some((t) => t.bladen[0].soort === soort), `een enkel template voor ${soort}`);
-  for (const bib of rt.PLANBIBLIOTHEKEN) assert(enkel.some((t) => t.bladen[0].bibliotheek === bib), `een template voor plan ${bib}`);
-  for (const thema of THEMAS) assert(enkel.some((t) => t.bladen[0].thema === thema), `een template voor quickscan ${thema}`);
-  for (const g of rt.GROEPEN) assert(rt.INGEBOUWD.some((t) => t.groep === g), `groep ${g} is niet leeg`);
-  assert(samengesteld.length >= 4 && samengesteld.every((t) => t.groep === "rapporten"));
-  // De sjablonen bestaan in de kern; de rest verzint de bibliotheek niet.
-  const pveSjablonen = kernApi.pveSjablonen().map((s) => s.id);
-  const stikstofSjablonen = kernApi.stikstofCatalogus().sjablonen.map((s) => s.id);
   for (const t of rt.INGEBOUWD) {
     for (const b of t.bladen) {
-      if (b.soort === "pve" && b.sjabloon) assert(pveSjablonen.includes(b.sjabloon), `${t.id}: PvE-sjabloon ${b.sjabloon}`);
-      if (b.soort === "quickscan" && b.sjabloon) assert(stikstofSjablonen.includes(b.sjabloon), `${t.id}: stikstofsjabloon ${b.sjabloon}`);
+      assert.equal(b.soort, "rekenblad", `${t.id}: een ingebouwd template maakt alleen rekenbladen, geen formulier (${b.soort})`);
       assert.equal(b.document, undefined, `${t.id}: een ingebouwd template heeft geen eigen inhoud`);
+      const r = rt.rekenbladVan(b);
+      assert(r.bron, `${t.id}: het blad heeft rekentekst`);
+      if (b.template) assert(enkel.some((e) => e.id === b.template), `${t.id}: verwijst naar ${b.template}`);
     }
   }
-  ok(`elke bladsoort, planbibliotheek en elk quickscanthema heeft een template; ${samengesteld.length} samengestelde; sjablonen bestaan in de kern`);
+  // Elk onderwerp dat vroeger een formulier was, heeft zijn rekenblad.
+  for (const id of ["vg-plan", "blvc-plan", "bestek", "technische-omschrijving", "stikstof-nieuwbouw", "stikstof-groot", "stikstof-verbouw", "archeologie", "oo", "bodem", "ecologie", "water-klimaat", "veiligheid-geluid-lucht",
+    "bbl-woonfunctie", "beng-woning", "beng-appartement", "beng-kantoor", "pve-leeg", "pve-woning", "pve-appartement", "pve-kantoor", "oppervlakte", "opleverdossier"]) {
+    const t = enkel.find((e) => e.id === id);
+    assert(t, `een rekenblad voor ${id}`);
+    assert.equal(t.status, "concept", `${id}: nog niet nagekeken`);
+    if (!id.startsWith("pve-")) assert.equal(t.land, "NL", `${id}: Nederlandse regels`);
+  }
+  for (const g of rt.GROEPEN) assert(rt.INGEBOUWD.some((t) => t.groep === g), `groep ${g} is niet leeg`);
+  assert(samengesteld.length >= 4 && samengesteld.every((t) => t.groep === "rapporten"));
+  ok(`elk ingebouwd template maakt alleen rekenbladen; ${enkel.length} enkele en ${samengesteld.length} samengestelde, die naar de enkele verwijzen`);
+
+  // De bladsoorten met een formulier: alleen nog uit een eigen template of een oud project.
+  const formulier = (id, bladen) => {
+    const g = rt.leesTemplate({ formaat: 1, id: `eigen-${id}`, groep: "gebouw", naam: { nl: id, en: id }, uitleg: { nl: "", en: "" }, bladen });
+    assert.equal(g.fout, null, `${id}: ${g.fout}`);
+    return g.template;
+  };
+  const FORMULIEREN = [
+    ...rt.PLANBIBLIOTHEKEN.map((b) => formulier(`plan-${b}`, [{ soort: "plan", bibliotheek: b }])),
+    ...THEMAS.map((th) => formulier(`quickscan-${th}`, [{ soort: "quickscan", thema: th }])),
+    ...kernApi.stikstofCatalogus().sjablonen.map((x) => formulier(`stikstof-${x.id}`, [{ soort: "quickscan", thema: "stikstof", sjabloon: x.id }])),
+    ...kernApi.pveSjablonen().map((x) => formulier(`pve-${x.id}`, [{ soort: "pve", sjabloon: x.id }])),
+    formulier("pve", [{ soort: "pve" }]),
+    formulier("energie", [{ soort: "energie", gebouwfunctie: "office" }]),
+    formulier("oplevering", [{ soort: "oplevering" }]),
+    formulier("haalbaar", [{ soort: "pve", sjabloon: "woning" }, { soort: "oppervlakte" }, { soort: "bbl" }, { soort: "energie", gebouwfunctie: "residential_detached" }]),
+  ];
+  const FORM = Object.fromEntries(FORMULIEREN.map((t) => [t.id.slice("eigen-".length), t]));
+  for (const soort of rt.SOORTEN.filter((x) => x !== "rekenblad")) assert(FORMULIEREN.some((t) => t.bladen.some((b) => b.soort === soort)), `een eigen template voor ${soort}`);
 
   // ── 3. Toepassen ────────────────────────────────────────────────────────────
-  for (const t of rt.INGEBOUWD) {
+  for (const t of [...rt.INGEBOUWD, ...FORMULIEREN]) {
     st().nieuwProject();
     const voor = st().exemplaren.length;
     const nieuw = await inApp.voegTemplateToe(t);
@@ -122,8 +146,9 @@ try {
       if (b.soort === "energie") assert.equal(ex.energie.buildingFunction, b.gebouwfunctie, `${t.id}: gebouwfunctie`);
       if (b.soort === "rekenblad") {
         // Een gewoon rekenblad: de rekentekst van het template, onder de naam van het template.
-        assert(Object.values(typeof b.bron === "string" ? { x: b.bron } : b.bron).includes(ex.source), `${t.id}: de rekentekst staat in het blad`);
-        assert(Object.values(t.naam).includes(ex.naam), `${t.id}: het blad heet naar het template (${ex.naam})`);
+        const r = rt.rekenbladVan(b);
+        assert(Object.values(typeof r.bron === "string" ? { x: r.bron } : r.bron).some((x) => modules.metModule(x, b.template ?? t.id) === ex.source), `${t.id}: de rekentekst staat in het blad, met zijn module`);
+        assert(Object.values(r.naam ?? t.naam).includes(ex.naam), `${t.id}: het blad heet naar het template (${ex.naam})`);
       }
     });
     const opp = nieuw.find((n) => n.soort === "oppervlakte");
@@ -136,12 +161,12 @@ try {
     st().ongedaan();
     assert.equal(st().exemplaren.length, voor, `${t.id}: één keer ongedaan maken haalt alles weg`);
   }
-  ok("elk ingebouwd template maakt de juiste bladen met hun voorinstelling, als één stap ongedaan maken");
+  ok("elk ingebouwd template maakt de juiste rekenbladen, als één stap ongedaan maken; een eigen template maakt nog elke bladsoort met een formulier, met zijn voorinstelling");
 
   // Een rapport als rekenblad rekent in elke taal door zonder fout, en een toets erin slaagt
   // met de voorbeeldwaarden.
-  const rekenbladen = rt.INGEBOUWD.filter((t) => t.bladen.some((b) => b.soort === "rekenblad"));
-  assert(rekenbladen.length >= 5, "er zijn rapporten die een rekenblad zijn");
+  const rekenbladen = enkel;
+  assert(rekenbladen.length >= 20, "de rapporten zijn rekenbladen");
   for (const t of rekenbladen) {
     for (const b of t.bladen.filter((x) => x.soort === "rekenblad")) {
       for (const taal of ["nl", "en", "lt"]) {
@@ -149,10 +174,74 @@ try {
         const r = kern.evaluateMetScope(kern.parse(bron), {}, {}, {});
         const fout = JSON.stringify(r.nodes ?? []).match(/"(?:error|fout)":"([^"]+)"/);
         assert.equal(fout, null, `${t.id} (${taal}): ${fout?.[1]}`);
+        const html = kern.render(r.nodes);
+        assert.deepEqual(html.match(/calc-error-msg">[^<]*/g), null, `${t.id} (${taal}): een regel rekent niet`);
+        assert(!/\{\{\w*\}\}|\[\[|¦/.test(html), `${t.id} (${taal}): alles is ingevuld of gemarkeerd`);
+        // Zonder ingevulde waarden keurt een blad niets goed of af.
+        if (r.scope.UC_max !== undefined) assert(Number(r.scope.UC_max) > 0 && Number(r.scope.UC_max) <= 1, `${t.id} (${taal}): UC_max ${r.scope.UC_max}`);
+        // De opdrachten van de rekentaal zijn Engels, ook op een Nederlands blad.
+        assert(!/^@(aanzicht|tabel|bron)\b|^beeld\(|^ {2}(kolom|toets|totaal|snede|weergave|maat|waar)\b(?!\s*=)/m.test(bron), `${t.id} (${taal}): Engelse opdrachten`);
         if (r.scope.UC !== undefined) assert(Number(r.scope.UC) > 0 && Number(r.scope.UC) <= 1, `${t.id} (${taal}): UC ${r.scope.UC} met de voorbeeldwaarden`);
       }
     }
   }
+  // De formules zijn in elke taal dezelfde; alleen de tekst verschilt.
+  const formules = (bron) => bron.split("\n").filter((r) => r.trim() && !/^ *['"]|^#{1,3} /.test(r)).map((r) => r.replace(/', .*'$/, "").replace(/"[^"]*"/g, '""'));
+  for (const t of rekenbladen) if (typeof t.bladen[0].bron !== "string") assert.deepEqual(formules(t.bladen[0].bron.en), formules(t.bladen[0].bron.nl), `${t.id}: dezelfde formules in nl en en`);
+
+  // Met ingevulde waarden, tegen de handberekening.
+  const metInvoer = (id, waarden) => {
+    let bron = rt.inTaal(rt.INGEBOUWD.find((t) => t.id === id).bladen[0].bron, "nl");
+    for (const [n, w] of Object.entries(waarden)) {
+      const veld = new RegExp(`^(${n} = \\?\\{)[^}]*`, "m");
+      assert(veld.test(bron), `${id}: het invoerveld ${n}`);
+      bron = bron.replace(veld, `$1${w}`);
+    }
+    const r = kern.evaluateMetScope(kern.parse(bron), {}, {}, {});
+    assert.deepEqual(kern.render(r.nodes).match(/calc-error-msg">[^<]*/g), null, `${id}: rekent met ingevulde waarden`);
+    return r.scope;
+  };
+  const bijna = (a, b, wat) => assert(Math.abs(parseFloat(String(a)) - b) < 0.005 * Math.max(1, Math.abs(b)), `${wat}: ${a}, verwacht ${b}`);
+  // Archeologie: 100 m² bij 80 m² vrij = 1,25; 0,25 m bij 0,5 m vrij = 0,5. Eén grens is genoeg: 0,5; beide nodig: 1,25.
+  const grens = { A_work: 100, d_work: 0.25, A_exempt: 80, d_exempt: 0.5 };
+  bijna(metInvoer("archeologie", grens).UC_max, 0.5, "archeologie, één grens");
+  bijna(metInvoer("archeologie", { ...grens, n_rule: 2 }).UC_max, 1.25, "archeologie, beide grenzen");
+  // Bodem: 40 m² · 0,5 m + 3 m³ = 23 m³.
+  bijna(metInvoer("bodem", { A_dig: 40, d_dig: 0.5, V_extra: 3 }).V_dig, 23, "bodem, grond");
+  // Stikstof: verreiker 0,26 g/kWh · 75 kW · 100 h = 1,95 kg; gas 1000 m³ · 9 · 70 mg/m³ = 0,63 kg; neerslag 0,004 op 0,005 = 0,8.
+  const stikstof = metInvoer("stikstof-nieuwbouw", { t_handler: 100, V_gas: 1000, n_done: 1, D_construction: 0.004 });
+  bijna(stikstof.E_handler, 1.95, "stikstof, verreiker in kg");
+  bijna(stikstof.E_gas, 0.63, "stikstof, gas in kg");
+  bijna(stikstof.UC_max, 0.8, "stikstof, toets aan de rekengrens");
+  assert.equal(metInvoer("stikstof-nieuwbouw", {}).UC_max, undefined, "zonder officiële berekening geen oordeel");
+  // Water: 200 m² erbij · 60 mm = 12 m³, op 15 m³ berging = 0,8.
+  bijna(metInvoer("water-klimaat", { A_old: 100, A_new: 300, V_have: 15 }).UC_max, 0.8, "water, berging");
+  // BENG, grondgebonden woning met vormfactor 2: 55 + 30 · (2 − 1,5) = 70; 63/70 = 0,9.
+  const beng = metInvoer("beng-woning", { A_g: 100, A_ls: 200, BENG_1: 63, BENG_2: 24, BENG_3: 80 });
+  bijna(beng.BENG_1_limit, 70, "BENG 1, grens");
+  bijna(beng.UC_max, 0.9, "BENG, maatgevend");
+  // De grenzen van BENG zijn die van de energiekern.
+  for (const [id, functie] of [["beng-woning", "residential_detached"], ["beng-appartement", "residential_apartment"], ["beng-kantoor", "office"]]) {
+    const { calculateBENGLimits } = await server.ssrLoadModule("/../energie/src/energy/BENGLimits.ts");
+    for (const f of [1.2, 1.7, 2.4, 3.5]) {
+      const eis = calculateBENGLimits(functie, f);
+      const s = metInvoer(id, { A_g: 100, A_ls: f * 100 });
+      bijna(s.BENG_1_limit, eis.beng1, `${id}, BENG 1 bij vormfactor ${f}`);
+      bijna(s.BENG_2_limit, eis.beng2, `${id}, BENG 2`);
+      bijna(s.BENG_3_limit, eis.beng3, `${id}, BENG 3`);
+    }
+  }
+  // Bbl-toets: één ingevulde toets die klopt geeft nog geen oordeel, één die niet klopt wel (2,6/2,5 = 1,04).
+  assert.equal(metInvoer("bbl-woonfunctie", { h_min: 2.7 }).UC_max, undefined, "nog niet alles getoetst");
+  bijna(metInvoer("bbl-woonfunctie", { h_min: 2.5 }).UC_max, 1.04, "een te lage ruimte");
+  // Geluid in het BLVC-plan: 25 van 50 dagen boven 60 dB(A) en 12 van 15 boven 70 = 0,8.
+  bijna(metInvoer("blvc-plan", { n_60: 25, n_70: 12 }).UC_max, 0.8, "BLVC, geluid");
+  // Programma van eisen: 40 + 3 · 12 = 76 m² op 80 m² ontwerp = 0,95.
+  bijna(metInvoer("pve-woning", { A_living: 40, A_bed: 12, A_design_own: 80 }).UC_max, 0.95, "programma van eisen");
+  // Oppervlakte: 100 − 5 = 95 m² gebruiksoppervlakte, gevraagd 76 = 0,8.
+  bijna(metInvoer("oppervlakte", { A_NVO_own: 100, A_out: 5, A_req: 76 }).UC_max, 0.8, "oppervlakte");
+  ok("met ingevulde waarden kloppen archeologie, bodem, stikstof, water, BENG, Bbl, BLVC, programma van eisen en oppervlakte met de handberekening; zonder invoer geen oordeel");
+
   // Handberekening kostenraming: 1500 m² · (1400 + 450 + 60) = 2 865 000; +8% = 3 094 200; +5% = 3 248 910;
   // +15% = 3 736 246,50; +10% = 4 109 871,15.
   const raming = kern.evaluateMetScope(kern.parse(rt.inTaal(rt.INGEBOUWD.find((t) => t.id === "kostenraming").bladen[0].bron, "nl")), {}, {}, {}).scope;
@@ -178,13 +267,13 @@ try {
   // Ook met een oppervlakteberekening die al in het project stond: de toets wijst naar de nieuwe.
   st().nieuwProject();
   const oud = st().voegOppervlakteToe("Bestaand");
-  const haalbaar = rt.INGEBOUWD.find((t) => t.id === "haalbaarheid-woningbouw");
+  const haalbaar = FORM.haalbaar;
   const h = await inApp.voegTemplateToe(haalbaar);
   const nieuweOpp = h.find((n) => n.soort === "oppervlakte").id;
   assert.notEqual(nieuweOpp, oud);
   assert.equal(st().exemplaren.find((e) => e.id === h[0].id).pve.oppervlakte, nieuweOpp);
   assert.equal(st().exemplaren.find((e) => e.id === h[2].id).bbl.oppervlakte, nieuweOpp);
-  ok("haalbaarheid woningbouw: PvE (vóór de oppervlakte) en Bbl-toets wijzen naar de nieuwe oppervlakteberekening, niet naar een bestaande");
+  ok("een eigen template met formulieren: PvE (vóór de oppervlakte) en Bbl-toets wijzen naar de nieuwe oppervlakteberekening, niet naar een bestaande");
 
   // ── 4. Een template dat niet kan ────────────────────────────────────────────
   st().nieuwProject();
@@ -194,12 +283,15 @@ try {
   await assert.rejects(() => inApp.voegTemplateToe(kapot.template), /blad 2 \(pve\)/);
   assert.equal(st().exemplaren.length, stand);
   assert.equal(st().verleden.length, 0);
+  const zoek = rt.leesTemplate({ formaat: 1, id: "zoek", groep: "rapporten", naam: { nl: "K", en: "K" }, uitleg: { nl: "", en: "" }, bladen: [{ soort: "rekenblad", template: "bestaat-niet" }] });
+  await assert.rejects(() => inApp.voegTemplateToe(zoek.template), /bestaat-niet/);
+  assert.equal(st().exemplaren.length, stand);
   ok("een onbekend sjabloon: geweigerd met het blad erbij, het project is niet veranderd (ook het eerste blad niet)");
 
   // ── 5. Eigen templates ──────────────────────────────────────────────────────
   st().nieuwProject();
   useEigenTemplates.setState({ lijst: [], nieuw: null });
-  const [pve] = await inApp.voegTemplateToe(rt.INGEBOUWD.find((t) => t.id === "pve-appartement"));
+  const [pve] = await inApp.voegTemplateToe(FORM["pve-appartement"]);
   const pveEx = () => st().exemplaren.find((e) => e.id === pve.id);
   st().zetPve(pve.id, { ...pveEx().pve, status: "definitief", oppervlakte: "ergens", revisies: [{ letter: "A", datum: "2026-01-01", omschrijving: "x" }], margePct: 7 });
   st().hernoem(pve.id, "PvE bureau");
@@ -215,7 +307,7 @@ try {
   assert.equal(rt.leesTemplate(eigenPve).fout, null);
   ok("een blad als eigen template: id eigen-…, zonder vaststelling, revisies en koppeling; de inhoud blijft");
 
-  const [qs] = await inApp.voegTemplateToe(rt.INGEBOUWD.find((t) => t.id === "stikstof-verbouw"));
+  const [qs] = await inApp.voegTemplateToe(FORM["stikstof-verbouw"]);
   const qsEx = st().exemplaren.find((e) => e.id === qs.id);
   st().zetQuickscan(qs.id, { ...qsEx.quickscan, werkgebied: { soort: "eigen", omtrek: [[0, 0], [10, 0], [10, 10]], straalM: 0, omschrijving: "hier" }, opgehaald: "2026-01-01", toelichting: "Bureaustandaard", stikstof: { ...qsEx.quickscan.stikstof, inzet: { ...qsEx.quickscan.stikstof.inzet, jaren: 3 } } });
   const rapport = inApp.bewaarRapportAlsTemplate("Ons rapport");
@@ -280,6 +372,9 @@ try {
     [{ ...basis, status: "klaar" }, /status/],
     [{ ...basis, bladen: [{ soort: "rekenblad" }] }, /rekentekst/],
     [{ ...basis, bladen: [{ soort: "oppervlakte", bron: "a = 1" }] }, /bron/],
+    [{ ...basis, bladen: [{ soort: "oppervlakte", template: "bestek" }] }, /template/],
+    [{ ...basis, bladen: [{ soort: "rekenblad", bron: "a = 1", template: "bestek" }] }, /niet allebei/],
+    [{ ...basis, bladen: [{ soort: "rekenblad", template: "Met Spatie" }] }, /ongeldig template/],
     [{ ...basis, formaat: "1" }, /formaat/],
     [{ ...basis, extra: 1 }, /onbekend veld "extra"/],
     [{ ...basis, id: "Met Spatie" }, /ongeldig id/],
@@ -341,13 +436,14 @@ try {
   const graaf = lijstUit.data.templates.find((t) => t.id === "omgevingstoets-graafwerk");
   assert.equal(graaf.kind, "composite");
   assert.equal(graaf.name, "Surroundings check for excavation work");
-  assert.deepEqual(graaf.sheets.map((s) => s.theme), ["stikstof", "archeologie", "oo", "bodem", "ecologie"]);
+  assert.deepEqual(graaf.sheets.map((s) => s.reportTemplate), ["stikstof-verbouw", "archeologie", "oo", "bodem", "ecologie", "water-klimaat", "veiligheid-geluid-lucht"]);
+  assert(graaf.sheets.every((s) => s.kind === "rekenblad" && s.name));
   const alleenEigen = await tool("requirements_templates_list").handler({ group: "eigen" }, ctx);
   assert(alleenEigen.data.templates.length === 3 && alleenEigen.data.templates.every((t) => t.own));
   const zonder = await tool("requirements_templates_list").handler({}, { omgeving: { stand: ctx.omgeving.stand } });
   assert.equal(zonder.data.templates.length, rt.INGEBOUWD.length, "zonder de app: alleen de ingebouwde");
   const toegepast = await tool("requirements_template_apply").handler({ id: "omgevingstoets-graafwerk" }, ctx);
-  assert(toegepast.ok && toegepast.data.sheets.length === 5 && toegepast.data.sheets.every((s) => s.kind === "quickscan" && s.name));
+  assert(toegepast.ok && toegepast.data.sheets.length === 7 && toegepast.data.sheets.every((s) => s.kind === "rekenblad" && s.name));
   assert.equal(st().activeId, toegepast.data.sheets[0].id);
   st().ongedaan();
   assert.equal(st().exemplaren.length, 0, "via MCP ook één stap");

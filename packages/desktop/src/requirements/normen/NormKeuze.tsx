@@ -4,12 +4,15 @@
  * Normpakketten, NormpakkettenVenster.tsx) of uit een eerder opgeslagen project.
  */
 import { useEffect, useMemo, useState } from "react";
+import { useTranslation } from "react-i18next";
 import { useProjectStore } from "../../store/projectStore";
 import { kernApi, useKern } from "../kern";
 import { laadEigenNormen, useEigenNormen, useIngebouwdeNormen } from "./normenBibliotheek";
 import "./Normen.css";
 
 export default function NormKeuze() {
+  const { i18n } = useTranslation();
+  const nl = i18n.language.startsWith("nl");
   const klaar = useKern((s) => s.klaar);
   const normen = useProjectStore((s) => s.normpakketten);
   const kies = useProjectStore((s) => s.kiesNormpakket);
@@ -26,8 +29,8 @@ export default function NormKeuze() {
   return (
     <div className="pg-groep norm-keuze">
       <h2>
-        <button type="button" className="norm-kopknop" onClick={() => setOpen(!open)}>{open ? "▾" : "▸"} Normpakketten voor dit project</button>
-        {Object.keys(normen.keuze).length > 0 && <small> · {Object.keys(normen.keuze).length} eigen keuze</small>}
+        <button type="button" className="norm-kopknop" onClick={() => setOpen(!open)}>{open ? "▾" : "▸"} {nl ? "Normpakketten voor dit project" : "Norm packages for this project"}</button>
+        {Object.keys(normen.keuze).length > 0 && <small> · {Object.keys(normen.keuze).length} {nl ? "eigen keuze" : "own choice"}</small>}
       </h2>
       {open && (
         <>
@@ -46,7 +49,7 @@ export default function NormKeuze() {
                 >
                   {opties.map((p) => (
                     <option key={`${p.id}@${p.versie}`} value={p.ingebouwd ? "" : p.id}>
-                      {p.titel} {p.versie}{p.ingebouwd ? " (ingebouwd)" : p.licentie === "eigen_licentie" ? " (eigen licentie)" : ""}
+                      {p.titel} {p.versie}{p.ingebouwd ? (nl ? " (ingebouwd)" : " (built in)") : p.licentie === "eigen_licentie" ? (nl ? " (eigen licentie)" : " (own licence)") : ""}
                     </option>
                   ))}
                 </select>
@@ -54,7 +57,7 @@ export default function NormKeuze() {
             );
           })}
           <p className="norm-uitleg">
-            Een eigen normpakket leest u hieronder in, onder Normenbibliotheek. Het gekozen pakket gaat als kopie mee in het projectbestand.
+            {nl ? "Een eigen normpakket leest u hieronder in, onder Normenbibliotheek. Het gekozen pakket gaat als kopie mee in het projectbestand." : "Load your own norm package below, under Norm library. A copy of the chosen package is saved in the project file."}
           </p>
         </>
       )}

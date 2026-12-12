@@ -139,6 +139,8 @@ export interface Feiten {
   bouwlagen: number;
   kelder: boolean;
   footprint_m2: number;
+  /** Het omhullende vlak van de nieuwe delen, als het model nieuw en bestaand onderscheidt. */
+  footprint_nieuw_m2?: number;
   lengte_m: number;
   breedte_m: number;
   max_element_lengte_m: number;
@@ -898,7 +900,15 @@ export interface N2000Gebied {
   omtrek: Punt[][];
 }
 
+/** De uitkomst van de officiële berekening, per fase. */
+export interface Officieel {
+  datum: string;
+  versie: string;
+  regels: { naam: string; noxKg: number; nh3Kg: number; depositie: number }[];
+}
+
 export interface Stikstof {
+  officieel?: Officieel;
   inzet: Inzet;
   gebieden: N2000Gebied[];
   gebiedenOpgehaald: boolean;
@@ -1014,6 +1024,44 @@ export interface QuickscanUitkomst {
   oo?: OoResultaat;
   bodem?: BodemResultaat;
   ecologie?: EcologieResultaat;
+}
+
+/** Een gepubliceerde berekening van de aanlegfase (bibliotheek/stikstof/voorbeelden.json). */
+export interface StikstofVoorbeeld {
+  id: string;
+  soort: string;
+  naam: string;
+  omvang: number | null;
+  eenheid: string;
+  rekenjaar: number;
+  noxKg: number;
+  nh3Kg: number;
+  licht: number | null;
+  middelzwaar: number | null;
+  zwaar: number | null;
+  werktuigen: { soort: string; vermogenKw: number; draaiuren: number; dieselL: number }[];
+  opmerking: string;
+  bron: string;
+}
+
+export interface StikstofVoorbeelden {
+  opgehaald: string;
+  methode: string;
+  soorten: { id: string; naam: string; eenheid: string }[];
+  voorbeelden: StikstofVoorbeeld[];
+}
+
+export interface StikstofVerwachting {
+  soort: string;
+  eenheid: string;
+  omvang: number;
+  laag: number;
+  midden: number;
+  hoog: number;
+  voorbeelden: string[];
+  ruw: boolean;
+  past: "past" | "laag" | "hoog" | "onbekend";
+  tekst: string;
 }
 
 export interface StikstofCatalogus {
@@ -1348,6 +1396,8 @@ export interface Ecologie {
   natura2000: { naam: string; afstandM: number; omtrek: Punt[][] }[];
   nnn: { raakt: boolean; afstandM?: number; natuurM2: number; omtrek: Punt[][] };
   ganzen: boolean;
+  /** De kaarten die geen antwoord gaven: het oordeel daarover is onbekend. */
+  nietBevraagd?: string[];
   terrein: {
     groenM2: number; bosM2: number; ruigteM2: number; schraalM2: number; graslandAgrarischM2: number; braakM2: number; bosNabij: boolean;
     waterM2: number; oeverM2: number; waterNabij: boolean; bruggen: number; bomen: Punt[]; panden: number; pandenOud: number;

@@ -4,8 +4,8 @@ import BlijvendVenster from "./BlijvendVenster";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import { useProjectScope } from "../../store/actiefBlad";
 import {
-  heeftEenheden, INVOER_BREEDTE, klemOpVel, leesEenheden, maxBreedte, naastDeVouw, nieuwId, opRaster, schrijfEenheden,
-  splitsOpKoppen, stapelOnderElkaar, velBegin, velVan, verwijderEenheid, VEL_BREEDTE, zetEenheid, zoomNaWiel, type Eenheid,
+  eenhedenVan, INVOER_BREEDTE, klemOpVel, metPlekken, maxBreedte, naastDeVouw, nieuwId, opRaster, schrijfEenheden,
+  velBegin, velVan, verwijderEenheid, VEL_BREEDTE, zetEenheid, zoomNaWiel, type Eenheid,
 } from "../../store/canvasBlad";
 import { registreerBewaarder } from "../../store/spreadsheetBlad";
 import { huisstijlVariabelen } from "../../rapport/model";
@@ -29,6 +29,9 @@ import { isTekstBlok } from "../../store/tekstBlok";
 import GemengdBlokBewerker from "./GemengdBlokBewerker";
 import { isGemengdBlok } from "../../store/gemengdBlok";
 import { heeftHoofdstukPlek } from "../../rapport/hoofdstukPlek";
+import { useNodesInvullen } from "../../modules/nodes";
+import { useObjectVenster } from "../../modules/artikelen";
+import { useRapportStijl } from "../rapport/advies/rapportStijl";
 import "./CanvasBladWeergave.css";
 
 /*
@@ -48,7 +51,7 @@ const SLEEP_DREMPEL = 4;
 /** De uitkomst van één eenheid. Hetzelfde object zolang de html gelijk blijft, zie Preview.tsx. */
 const Uitkomst = memo(function Uitkomst({ html: kern }: { html: string }) {
   // De plek van een stuk van een hoofdstuk (H5), gevuld uit het rapport (HoofdstukBlad.tsx).
-  const html = useHoofdstukPlekken(kern);
+  const html = useNodesInvullen(useHoofdstukPlekken(kern));
   const inhoud = useMemo(() => ({ __html: schoonUitwerking(html) }), [html]);
   // De knop "opnieuw toetsen" van een @toets-blok; de klik selecteert de eenheid dan niet.
   return (
@@ -142,8 +145,9 @@ const RUIMTE_ONDER = 40;
 
 /** Het vel met de eenheden: klik op een lege plek voor een nieuwe, sleep om te verplaatsen. */
 export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zetBron, zetWaarde, kop, uitleg, vellen = false, bronnen }: CanvasVlakProps) {
-  const { t } = useTranslation("werkruimte");
+  const { t, i18n } = useTranslation("werkruimte");
   const bureau = useRapportBureau();
+  const stijl = useRapportStijl(bladId, vellen);
 
   useEffect(() => zorgVoorKernstijlen(), []);
 
@@ -152,9 +156,8 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   // (splitsOpKoppen). De tekst blijft ongemoeid tot je een eenheid verplaatst of
   // bewerkt; dan komen de merktekens met deze plekken erin. De doorrekening krijgt
   // steeds de tekst met merktekens, in de volgorde van de tekst.
-  const gemerkt = heeftEenheden(source);
-  const delen = useMemo(() => (gemerkt ? leesEenheden(source) : splitsOpKoppen(source)), [source, gemerkt]);
-  const bron = useMemo(() => schrijfEenheden(delen), [delen]);
+  const delen = useMemo(() => eenhedenVan(source), [source]);
+  const bron = useMemo(() => schrijfEenheden(delen, true), [delen]);
   const { doorrekening, bezig } = useDoorrekening(bladId, bron, waarden, scope, naam);
   const htmlVan = useMemo(
     () => new Map((doorrekening?.eenheden ?? []).map((u) => [u.id, u.html])),
@@ -163,16 +166,22 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
 
   const vlak = useRef<HTMLDivElement>(null);
   const maten = useEenheidMaten(vlak);
+  // Wat een eenheid mat voordat hij openging: een open eenheid staat niet op het vel en wordt
+  // dus niet gemeten, maar zijn bewerker moet even breed zijn als hij.
+  const gemeten = useRef<Record<string, { b: number; h: number }>>({});
+  Object.assign(gemeten.current, maten);
   const eenheden = useMemo(
-    () => (gemerkt ? delen : stapelOnderElkaar(delen, (e) => maten[e.id]?.h)),
-    [gemerkt, delen, maten],
+    () => metPlekken(delen, (e) => maten[e.id]?.h),
+    [delen, maten],
   );
   const eenhedenRef = useRef(eenheden);
   eenhedenRef.current = eenheden;
   const [open, zetOpen] = useState<OpenEenheid | null>(null);
   const [blijvend, zetBlijvend] = useState(false);
+  const getypt_ = useRef<{ id: string; tekst: string } | null>(null);
   const openRef = useRef<OpenEenheid | null>(null);
-  openRef.current = open;
+  // Wat getypt is en nog niet in het blad staat, blijft gelden.
+  openRef.current = open && getypt_.current?.id === open.id ? { ...open, tekst: getypt_.current.tekst } : open;
   const [gesleept, zetGesleept] = useState<{ id: string; x: number; y: number } | null>(null);
   const sleep = useRef<Sleep | null>(null);
 
@@ -223,7 +232,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
    */
   const huidigeBron = useCallback(() => {
     const nu = leesBron();
-    return heeftEenheden(nu) ? nu : schrijfEenheden(eenhedenRef.current);
+    return nu;
   }, [leesBron]);
 
   /** Zet wat in het open invoerveld staat in het blad; een leeg veld haalt de eenheid weg. */
@@ -231,7 +240,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
     const o = openRef.current;
     if (!o) return;
     const nu = huidigeBron();
-    const oud = leesEenheden(nu).find((e) => e.id === o.id);
+    const oud = eenhedenVan(nu).find((e) => e.id === o.id);
     const tekst = o.tekst.trim();
     if (oud ? oud.tekst === tekst : !tekst) return;
     zetBron(tekst ? zetEenheid(nu, o.id, { x: o.x, y: o.y, tekst }) : verwijderEenheid(nu, o.id));
@@ -287,6 +296,9 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
     // Een formulier dat dichtgaat laat geen halve regels achter; een leeg blok verdwijnt.
     const o = openRef.current;
     if (o && formulier) openRef.current = { ...o, tekst: ruimLastOp(o.tekst) ?? "" };
+    if (getypt.current && o && getypt.current.id === o.id) openRef.current = { ...o, tekst: getypt.current.tekst };
+    getypt.current = null;
+    window.clearTimeout(uitstel.current);
     bewaarOpen();
     zetAlsTekst(false);
     zetOpen(null);
@@ -298,12 +310,37 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
     zetOpen({ ...open, tekst });
     zetBron(zetEenheid(huidigeBron(), open.id, { x: open.x, y: open.y, tekst }));
   };
+  /**
+   * Typen in een tekstblok op het vel: de tekst gaat pas het blad in als je even stopt, en
+   * anders bij het sluiten. Elke toets het hele blad doorrekenen en alle blokken opnieuw
+   * tekenen maakte typen op een groot blad traag.
+   */
+  const getypt = getypt_;
+  const uitstel = useRef(0);
+  const schrijfGetypt = useCallback(() => {
+    window.clearTimeout(uitstel.current);
+    const g = getypt.current;
+    getypt.current = null;
+    const o = openRef.current;
+    if (!g || !o || o.id !== g.id) return;
+    openRef.current = { ...o, tekst: g.tekst };
+    // Ook de stand zelf: anders zet het sluiten de tekst van vóór het typen terug.
+    zetOpen(openRef.current);
+    bewaarOpen();
+  }, [bewaarOpen]);
+  const wijzigTekst = useCallback((tekst: string) => {
+    const o = openRef.current;
+    if (!o) return;
+    getypt.current = { id: o.id, tekst };
+    window.clearTimeout(uitstel.current);
+    uitstel.current = window.setTimeout(schrijfGetypt, 900);
+  }, [schrijfGetypt]);
 
   /** Een nieuw lastblok, onder alles wat er al staat. */
   const nieuweLast = () => {
     bewaarOpen();
     const nu = huidigeBron();
-    const bestaand = leesEenheden(nu);
+    const bestaand = eenhedenVan(nu);
     const onder = Math.max(0, ...bestaand.map((u) => u.y + (maten[u.id]?.h ?? 10)));
     const y = opRaster(bestaand.length ? onder + 2 * 5 : 5);
     const id = nieuwId(new Set(bestaand.map((u) => u.id)));
@@ -334,6 +371,8 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
     const s = sleep.current;
     if (!s) return;
     if (!s.bewogen && Math.hypot(e.clientX - s.px, e.clientY - s.py) < SLEEP_DREMPEL) return;
+    // Een vergrendelde eenheid schuift mee met de tekst: eerst losmaken.
+    if (eenhedenRef.current.find((u) => u.id === s.id)?.vast) return;
     s.bewogen = true;
     const nu = naarMm(e.clientX, e.clientY);
     const start = naarMm(s.px, s.py);
@@ -360,6 +399,18 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
     zetGesleept(null);
   };
 
+  const nl = i18n.language.startsWith("nl");
+  const slotTekst = nl
+    ? { artikel: "Artikel…", maakLos: "Losmaken", maakLosUitleg: "Vergrendeld: schuift mee met de tekst. Klik om hem vrij te kunnen verplaatsen.", zetVast: "Vergrendelen", zetVastUitleg: "Los op het vel. Klik om hem weer mee te laten schuiven met de tekst.", alles: "Alles vergrendelen" }
+    : { artikel: "Article…", maakLos: "Unlock", maakLosUitleg: "Locked: moves along with the text. Click to place it freely.", zetVast: "Lock", zetVastUitleg: "Placed freely. Click to let it move along with the text again.", alles: "Lock all" };
+  /** Vergrendelen of losmaken; losgemaakt houdt de eenheid de plek waar hij nu staat. */
+  const wisselSlot = (u: Eenheid) => zetBron(schrijfEenheden(eenhedenRef.current.map((e) => {
+    if (e.id !== u.id) return e;
+    const { vast, ...los } = e;
+    return vast ? los : { ...los, vast: true };
+  })));
+  const losse = eenheden.filter((e) => !e.vast).length;
+
   // Altijd een vel meer dan er gevuld is: er blijft ruimte om iets neer te zetten.
   const onderkant = Math.max(0, ...eenheden.map((u) => u.y + (maten[u.id]?.h ?? 0)), open?.y ?? 0, gesleept?.y ?? 0);
   const aantalVellen = velVan(onderkant) + 2;
@@ -370,6 +421,10 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   useLayoutEffect(() => zetPapierHoogte(papier.current?.offsetHeight ?? 0));
 
   const zichtbaar = eenheden.filter((u) => u.id !== open?.id);
+  // De bewerker van een open eenheid: zo breed als het blok op het vel. Een vergrendelde eenheid in
+  // de opmaak van het rapport loopt over de hele breedte; anders zijn laatst gemeten breedte.
+  const openVast = !!open && !!eenheden.find((u) => u.id === open.id)?.vast;
+  const breedteOpen = !open ? 0 : Math.min(maxBreedte(open.x), stijl && openVast ? VEL_BREEDTE : Math.max(gemeten.current[open.id]?.b ?? 0, 90));
   return (
     <div className="canvas-weergave" ref={schuif}>
       {blijvend && bladId && <BlijvendVenster bladId={bladId} onSluit={() => zetBlijvend(false)} />}
@@ -379,12 +434,17 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
           <span>{t("lastblok.balkUitleg")}</span>
         </div>
       )}
+      {vellen && losse > 0 && eenheden.length > 1 && (
+        <div className="canvas-balk">
+          <button type="button" onClick={() => zetBron(schrijfEenheden(eenhedenRef.current.map((e) => ({ ...e, vast: true }))))}>{slotTekst.alles}</button>
+        </div>
+      )}
       <div className="canvas-schaal" style={{ "--canvas-zoom": zoom, height: papierHoogte * zoom } as CSSProperties}>
-      <div ref={papier} className={`canvas-papier print-opmaak${bezig ? " rekent" : ""}`} data-oa-theme="light" style={huisstijlVariabelen(bureau.huisstijl) as CSSProperties}>
+      <div ref={papier} className={`canvas-papier print-opmaak${stijl ? " adv-bron" : ""}${bezig ? " rekent" : ""}`} data-oa-theme="light" style={{ ...huisstijlVariabelen(bureau.huisstijl), ...(stijl?.variabelen ?? {}) } as CSSProperties}>
         {kop}
         <div
           ref={vlak}
-          className="canvas-vlak print-blad"
+          className={`canvas-vlak print-blad${stijl ? ` ${stijl.klasse}` : ""}`}
           style={{ width: `${VEL_BREEDTE}mm`, height: `${vlakHoogte}mm` }}
           onClick={opVlakKlik}
         >
@@ -403,10 +463,10 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
             return (
               <div
                 key={u.id}
-                className={`canvas-eenheid${gesleept?.id === u.id ? " sleept" : ""}${overDeVouw ? " over-de-vouw" : ""}`}
+                className={`canvas-eenheid${u.vast ? " vast" : ""}${gesleept?.id === u.id ? " sleept" : ""}${overDeVouw ? " over-de-vouw" : ""}`}
                 data-eenheid={u.id}
                 title={overDeVouw ? t("canvas.overDeVouw") : t("canvas.eenheidUitleg")}
-                style={{ left: `${x}mm`, top: `${plek.y}mm`, maxWidth: `${maxBreedte(plek.x)}mm` }}
+                style={{ left: `${x}mm`, top: `${plek.y}mm`, maxWidth: `${maxBreedte(plek.x)}mm`, ...(stijl && u.vast ? { width: `${VEL_BREEDTE}mm` } : {}) }}
                 onPointerDown={(e) => beginSlepen(e, u)}
                 onPointerMove={volgSlepen}
                 onPointerUp={() => eindSlepen(u)}
@@ -415,7 +475,13 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
                   zetGesleept(null);
                 }}
               >
-                {html !== undefined && heeftInhoud(html) ? <Uitkomst html={html} /> : <pre className="canvas-alleen-tekst">{u.tekst}</pre>}
+                {html !== undefined && heeftInhoud(html) ? <Uitkomst html={html} /> : <pre className="canvas-alleen-tekst">{/^@(?:style|module) .*$/.test(u.tekst) ? "" : u.tekst}</pre>}
+                <span className="canvas-slot">
+                  {/^@(?:article|object)\s/i.test(u.tekst) && (
+                    <button type="button" title={slotTekst.artikel} onClick={() => useObjectVenster.getState().toon(/^@(?:article|object\s+\S+)\s+(\S+)/i.exec(u.tekst)?.[1])}>{slotTekst.artikel}</button>
+                  )}
+                  <button type="button" title={u.vast ? slotTekst.maakLosUitleg : slotTekst.zetVastUitleg} aria-pressed={!!u.vast} onClick={() => wisselSlot(u)}>{u.vast ? slotTekst.maakLos : slotTekst.zetVast}</button>
+                </span>
                 <button
                   className="canvas-weg"
                   title={t("canvas.verwijderen")}
@@ -447,8 +513,9 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
             <div
               className="canvas-plek-bewerker"
               style={{
-                left: `${Math.max(0, Math.min(open.x, VEL_BREEDTE - (maten[open.id]?.b ?? 0)))}mm`,
+                left: `${Math.max(0, Math.min(open.x, VEL_BREEDTE - breedteOpen))}mm`,
                 top: `${open.y}mm`,
+                width: `${breedteOpen}mm`,
                 maxWidth: `${maxBreedte(open.x)}mm`,
               }}
             >
@@ -459,25 +526,26 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
             <div
               className="canvas-plek-bewerker"
               style={{
-                left: `${Math.max(0, Math.min(open.x, VEL_BREEDTE - (maten[open.id]?.b ?? 0)))}mm`,
+                left: `${Math.max(0, Math.min(open.x, VEL_BREEDTE - breedteOpen))}mm`,
                 top: `${open.y}mm`,
+                width: `${breedteOpen}mm`,
                 maxWidth: `${maxBreedte(open.x)}mm`,
               }}
             >
-              <TekstBlokBewerker key={open.id} tekst={open.tekst} onWijzig={wijzigLast} onKlaar={sluitOpen} onAlsTekst={() => zetAlsTekst(true)} />
+              <TekstBlokBewerker key={open.id} tekst={open.tekst} onWijzig={wijzigTekst} onKlaar={sluitOpen} onAlsTekst={() => zetAlsTekst(true)} />
             </div>
           )}
           {open && gemengdOpen && (
             <div
               className="canvas-plek-bewerker"
               style={{
-                left: `${Math.max(0, Math.min(open.x, VEL_BREEDTE - (maten[open.id]?.b ?? 0)))}mm`,
+                left: `${Math.max(0, Math.min(open.x, VEL_BREEDTE - breedteOpen))}mm`,
                 top: `${open.y}mm`,
-                width: `${Math.max(maten[open.id]?.b ?? 0, 90)}mm`,
+                width: `${breedteOpen}mm`,
                 maxWidth: `${maxBreedte(open.x)}mm`,
               }}
             >
-              <GemengdBlokBewerker key={open.id} tekst={open.tekst} onWijzig={wijzigLast} onKlaar={sluitOpen} onAlsTekst={() => zetAlsTekst(true)} />
+              <GemengdBlokBewerker key={open.id} tekst={open.tekst} onWijzig={wijzigTekst} onKlaar={sluitOpen} onAlsTekst={() => zetAlsTekst(true)} />
             </div>
           )}
           {open && !formulier && !plekOpen && !tekstOpen && !gemengdOpen && (

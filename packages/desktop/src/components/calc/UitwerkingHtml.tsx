@@ -12,6 +12,7 @@ import { useAfdrukTaal } from "./afdrukTaal";
 import { useTranslation } from "react-i18next";
 import { useProjectStore } from "../../store/projectStore";
 import { bladenUitSleutel, bladNamenSleutel, bronnenInvullen, bronTeksten } from "./bronnen";
+import { useNodesInvullen } from "../../modules/nodes";
 import { useBladBeeldenInvullen } from "../../rekenen/femBeelden";
 
 /**
@@ -48,7 +49,7 @@ export function UitwerkingHtml({ html, bladId }: { html: string; bladId?: string
   }, [metOpgave, komma, t, bladNamen]);
   // De beelden van het blad in `beeld(…)` en `@fembeeld` (rekenen/femBeelden.ts); na de komma's:
   // een data-URL blijft zoals hij is.
-  const metBeelden = useBladBeeldenInvullen(schoon, bladId, taal);
+  const metBeelden = useBladBeeldenInvullen(useNodesInvullen(schoon, taal), bladId, taal);
   const inhoud = useMemo(() => ({ __html: metBeelden }), [metBeelden]);
   return <div ref={ref} className="ifc-calc" dangerouslySetInnerHTML={inhoud} />;
 }

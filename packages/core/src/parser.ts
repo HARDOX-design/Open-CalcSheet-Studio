@@ -1,3 +1,5 @@
+import { OBJECT_EIGENSCHAP_RE, OBJECT_EIND_RE, OBJECT_RE } from './objecten.js';
+import { metVerwijzingen, NODE_BLOK_RE, NODE_REGEL_RE } from './gegevens.js';
 import { math } from './eenheden.js';
 
 const { Unit } = math;
@@ -1122,7 +1124,7 @@ function parseLines(
     const proseMatch = trimmed.match(PROSE_RE);
     if (proseMatch) {
       const inline = proseMatch[1].startsWith(INLINE_MARK);
-      const text = inline ? proseMatch[1].slice(INLINE_MARK.length) : proseMatch[1];
+      const text = metVerwijzingen(inline ? proseMatch[1].slice(INLINE_MARK.length) : proseMatch[1]);
       const textTrim = text.trim();
       const extra = inline ? { inline: true } : {};
       // Skip empty prose AND the language's persisted input values that latch
@@ -1404,6 +1406,54 @@ function parseLines(
       const blok = leesLastNode(trimmed, blokRegels, normaliseer3d);
       if (i >= end) blok.fouten.push('@last-blok zonder @end');
       nodes.push(markHidden({ type: 'last', ...blok }, state));
+      if (i < end) i++;
+      continue;
+    }
+
+    // `@style specification`: het blad krijgt op papier de opmaak van een bestek (codes links,
+    // tekst ingesprongen). De app leest de markering; in de uitwerking staat er niets.
+    if (/^@style\s+specification\s*$/i.test(trimmed)) {
+      nodes.push(markHidden({ type: 'text', html: true, text: '<div class="rb-bestek"></div>' }, state));
+      i++;
+      continue;
+    }
+
+    // Een object (`@article 22.31.10-a …`, objecten.ts): de eerste regel is een kop.
+    const objectMatch = OBJECT_RE.exec(trimmed);
+    if (objectMatch) {
+      nodes.push(markHidden({ type: 'heading', level: 3, text: [objectMatch[2], objectMatch[3]].filter(Boolean).join(' ') }, state));
+      i++;
+      while (i < end && OBJECT_EIGENSCHAP_RE.test(lines[i])) i++;
+      continue;
+    }
+    // Het eind van een object; elk ander blok leest zijn eigen `@end`.
+    if (OBJECT_EIND_RE.test(trimmed)) {
+      i++;
+      continue;
+    }
+
+    // `@module naam`: welk lint de app bij dit blad toont; in de uitwerking staat er niets.
+    if (/^@module\s+[a-z][a-z-]*\s*$/i.test(trimmed)) {
+      i++;
+      continue;
+    }
+
+    // Een gegeven (`@node`, gegevens.ts): voor de verwijzingen in de tekst.
+    if (NODE_REGEL_RE.test(trimmed)) {
+      i++;
+      continue;
+    }
+    if (NODE_BLOK_RE.test(trimmed)) {
+      i++;
+      while (i < end && !BLOCK_END_RE.test(lines[i].trim())) i++;
+      if (i < end) i++;
+      continue;
+    }
+
+    // Projectgegevens (`@project … @end`): voor de app, niet voor de uitwerking.
+    if (/^@project\s*$/i.test(trimmed)) {
+      i++;
+      while (i < end && !BLOCK_END_RE.test(lines[i].trim())) i++;
       if (i < end) i++;
       continue;
     }

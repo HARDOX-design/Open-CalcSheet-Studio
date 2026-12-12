@@ -11,6 +11,7 @@ import type { Maten } from "../components/calc/paginering";
 import { berekenEnergie, energieLabel } from "../store/energieBlad";
 import { useI18n } from "./i18n/i18n";
 import { toJuliReasonKey } from "./i18n/toJuliReason";
+import { useModelBlokken } from "../requirements/model/ModelBeelden";
 import "../requirements/plan/PlanAfdruk.css";
 import "./energie.css";
 
@@ -39,6 +40,7 @@ function getal(x: number, d = 1): string {
 
 export function EnergiePapier({ ex }: { ex: Exemplaar; maten: Maten }) {
   const { t } = useI18n();
+  const modelBlokken = useModelBlokken(["voor"]);
   const project: IProject | undefined = ex.energie;
   const uitkomst = useMemo(() => (project ? berekenEnergie(project) : null), [project]);
   if (!project) return <p className="print-pdf-melding">{t("blad.geenModel")}</p>;
@@ -60,6 +62,7 @@ export function EnergiePapier({ ex }: { ex: Exemplaar; maten: Maten }) {
     </table>,
   );
 
+  blokken.push(...modelBlokken);
   if (!uitkomst) {
     blokken.push(<p key="geen" className="plan-papier-open">{t("afdruk.geenUitkomst")}</p>);
     return <>{blokken}</>;

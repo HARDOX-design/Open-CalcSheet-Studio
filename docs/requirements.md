@@ -8,13 +8,11 @@ komt in het rapport zoals elk ander blad.
 
 ## Openen
 
-Requirements-bladen komen uit de bibliotheek met rapporten: **Rapport toevoegen** op de
-linttab **Rapporten en Requirements** (zie [rapporttemplates.md](rapporttemplates.md)).
-Een template zet één blad met een voorinstelling in het project (een PvE uit het sjabloon
-appartement, een stikstof-quickscan voor een verbouwing, BENG voor een kantoor) of meer bladen
-tegelijk (haalbaarheid woningbouw, bouwaanvraag, de vijf quickscans voor graafwerk). Dezelfde
-templates staan in **Rapport toevoegen**, per land en met gewone rekenbladen als rapport
-([rapporttemplates.md](rapporttemplates.md)). Het lint heeft geen eigen tab Requirements; een open
+Rapporten komen uit de bibliotheek: **Rapport toevoegen** op de linttab **Rapporten en
+Requirements** (zie [rapporttemplates.md](rapporttemplates.md)). Alles wat daaruit komt, is een
+gewoon rekenblad: een programma van eisen, een stikstofberekening, een V&G-plan. De bladsoorten
+hieronder hebben een eigen formulier. Ze openen en werken in projecten die ze al hebben, en een
+eigen template kan ze nog maken, maar de bibliotheek maakt ze niet meer. Het lint heeft geen eigen tab Requirements; een open
 Requirements-blad krijgt wel een tab met de knoppen van die module (importeren, vaststellen,
 **Bewaar als template** en dergelijke).
 

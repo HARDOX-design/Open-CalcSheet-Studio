@@ -78,9 +78,9 @@ Plaats een object door het te kiezen en op het maaiveld te klikken. Een lijn, zo
 
 ## Plannen
 
-Voeg een plan toe met een template uit de [bibliotheek met rapporten](rapporttemplates.md):
-**BLVC-plan**, **V&G-plan** of **Bestek**, of samen in **Uitvoering** en **Bestek en oplevering**. Het blad komt meteen in het project; de vragen
-die de bibliotheek heeft, staan in de editor van het plan. Een nieuw plan wordt samengesteld
+De [bibliotheek met rapporten](rapporttemplates.md) maakt een BLVC-plan, V&G-plan of bestek als
+rekenblad. Het planblad hieronder is de bladsoort met een formulier; die komt uit een eerder
+project of een eigen template. De vragen die de bibliotheek heeft, staan in de editor van het plan. Een nieuw plan wordt samengesteld
 uit zijn bibliotheek (in de Rust-kern, `crates/ors-core/bibliotheek/` in de repository van
 Open Requirements Studio):
 

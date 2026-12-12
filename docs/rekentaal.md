@@ -188,6 +188,31 @@ plaat van verschillende dikten, met veren, lijnsteunen en combinaties, rekent he
 - `@tabel ruimten` voor een tabel die uit het model komt, met een filter, kolommen, een toets en een som
 - `beeld("vl_mxx")` voor een beeld uit de beelden van het blad, met zijn onderschrift; `@fembeeld` haalt beelden van een plaatmodel uit Open FEM Studio
 
+## Tekst, tabellen en projectgegevens
+
+- **Tabel:** tekstregels tussen rechte strepen vormen een tabel. De streepjesregel zet de kop
+  erboven, met als u wilt de breedte van een kolom in procenten. `{{naam}}` vult de waarde van
+  een variabele in, zonder eenheid:
+
+  ```text
+  '| Machine | Uitstoot |
+  '|--- 70|---|
+  '| Kraan | {{E_crane}} kg |
+  ```
+
+  Een tabel met meer dan vier rijen mag op papier tussen de rijen over twee vellen.
+- **Opsomming:** opeenvolgende tekstregels die met een streepje beginnen: `'- eerste punt`.
+- **Projectgegevens:** het blok `@project … @end` zet de gegevens van het project, met een
+  regel `naam = waarde` per gegeven (`name`, `number`, `client`, `location`, `municipality`,
+  `province`, `phase`, `x`, `y`, `country`, of de naam van een projectgegeven zoals `CC`). Het
+  blok staat op een blad naar keuze en komt niet in de uitwerking.
+- **Beelden van het model:** `image("model_front"; 165)`, `model_back`, `model_top` en
+  `model_plan` tekenen het gekoppelde IFC-model, met een uitbreiding in kleur als het model
+  nieuw en bestaand onderscheidt.
+- **Huisstijl:** met een huisstijl gekozen (Instellingen, Bureau en huisstijl) komt een blad op
+  papier met de omslag, het colofon, de inhoudsopgave, kop en voet en het achterblad van het
+  bureau. De koppen met één `#` zijn de hoofdstukken.
+
 ## Een view uit het 3D-model: `@aanzicht`
 
 Een regel `@aanzicht` zet een bewaarde blik op het model van het project als figuur op die

@@ -51,6 +51,8 @@ import type {
   QuickscanThema,
   QuickscanUitkomst,
   StikstofCatalogus,
+  StikstofVerwachting,
+  StikstofVoorbeelden,
   Bepaling,
   Product,
   Schrijfstand,
@@ -263,6 +265,11 @@ export const kernApi = {
     roep<QuickscanDocument>("archeologieRijk", { document, amk: gegevens.amk ?? null, monumenten: gegevens.monumenten ?? null, meldingen: gegevens.meldingen ?? null, ...(typeof gegevens.verwachting === "number" ? { verwachting: gegevens.verwachting } : {}), informatie: gegevens.informatie ?? null, kaarten: gegevens.kaarten ?? null }),
   /** De invoer voor de officiële depositieberekening als CSV (puntkomma, decimale komma). */
   stikstofInvoer: (document: QuickscanDocument) => roep<string>("stikstofInvoer", { document }),
+  stikstofVoorbeelden: () => roep<StikstofVoorbeelden>("stikstofVoorbeelden"),
+  stikstofVerwachting: (soort: string, omvang: number, noxKg?: number) => roep<StikstofVerwachting>("stikstofVerwachting", { soort, omvang, noxKg: noxKg ?? null }),
+  stikstofUitVoorbeeld: (document: QuickscanDocument, voorbeeld: string, omvang?: number) =>
+    roep<QuickscanDocument>("stikstofUitVoorbeeld", { document, voorbeeld, omvang: omvang ?? null }),
+  stikstofIfc: (document: QuickscanDocument, naam: string, context: Context) => roep<string>("stikstofIfc", { document, naam, context: schoon(context) }),
 };
 
 /** Alleen tekstwaarden in de gegevens: de kern verwacht strings. */

@@ -1933,7 +1933,11 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
           // De normbladen schrijven een uitkomst als {{naam}} in een tekstregel,
           // zoals in een tekening. Zonder invulling stond er letterlijk
           // "UC = {{UC_druk}}" op het blad.
-          const text = node.text.includes('{{') ? interpolateBraces(node.text, scope) : node.text;
+          // In een tabelregel staat het getal apart: op papier krijgt het het decimaalteken van de taal,
+          // terwijl een getypt getal (1.100) blijft zoals het is.
+          const inTabel = /^\s*\|.*\|\s*$/.test(node.text);
+          const tekst = inTabel ? node.text.replace(/\{\{(\w+)\}\}/g, '<span class="calc-waarde">$&</span>') : node.text;
+          const text = tekst.includes('{{') ? interpolateBraces(tekst, scope) : tekst;
           result.push({ type: 'text', text, html: node.html, ...(node.inline ? { inline: true } : {}) });
         }
         break;

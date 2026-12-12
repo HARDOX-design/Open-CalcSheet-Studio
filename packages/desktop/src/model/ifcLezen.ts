@@ -24,6 +24,8 @@ export interface ModelElement {
   klasse: string;
   /** De naam van de bouwlaag waar het element in zit. */
   bouwlaag?: string;
+  /** De bouwfase, als het model die meegeeft. */
+  fase?: "new" | "existing" | "demolished";
   /** x, y, z per punt, in meters. */
   posities: Float32Array;
   /** Drie nummers per driehoek. */
@@ -229,6 +231,29 @@ export function leesIfcModel(api: IfcAPI, bytes: Uint8Array): GelezenModel {
     }
     if (bogen) meldingen.push(`${bogen} stramienlijn(en) zijn geen rechte lijn en zijn overgeslagen.`);
 
+    // ── De bouwfase: de status in Pset_…Common, of de fasering van het tekenpakket ──
+    const faseVan = new Map<number, NonNullable<ModelElement["fase"]>>();
+    for (const id of alle("IFCRELDEFINESBYPROPERTIES")) {
+      const r = regel(id);
+      const set = regel(ref(r?.RelatingPropertyDefinition));
+      if (!/^(?:Pset_.+Common|phasing|fasering)$/i.test(tekst(set?.Name))) continue;
+      let fase: ModelElement["fase"];
+      for (const x of (set?.HasProperties as unknown[] | undefined) ?? []) {
+        const p = regel(ref(x));
+        const w = tekst(p?.NominalValue ?? (p?.EnumerationValues as unknown[] | undefined)?.[0]);
+        if (!w || /^(?:none|geen|notknown|unset)$/i.test(w)) continue;
+        if (/^(?:Phase Demolished|Fase gesloopt)$/i.test(tekst(p?.Name))) fase = "demolished";
+        else if (/^(?:Status|Phase Created|Fase gemaakt)$/i.test(tekst(p?.Name)) && fase !== "demolished") {
+          fase = /demolish|sloop|tempor/i.test(w) ? "demolished" : /bestaand|exist/i.test(w) ? "existing" : "new";
+        }
+      }
+      if (!fase) continue;
+      for (const e of (r?.RelatedObjects as unknown[] | undefined) ?? []) {
+        const el = ref(e);
+        if (el !== undefined && faseVan.get(el) !== "demolished") faseVan.set(el, fase);
+      }
+    }
+
     // ── Elementen met hun vorm ──
     const elementen: ModelElement[] = [];
     const ruimten: ModelElement[] = [];
@@ -287,6 +312,7 @@ export function leesIfcModel(api: IfcAPI, bytes: Uint8Array): GelezenModel {
         naam: tekst(r?.Name),
         klasse: soort || "IfcProduct",
         ...(bouwlaagVan(mesh.expressID) ? { bouwlaag: bouwlaagVan(mesh.expressID) } : {}),
+        ...(faseVan.has(mesh.expressID) ? { fase: faseVan.get(mesh.expressID) } : {}),
         posities,
         indices,
         kleur,

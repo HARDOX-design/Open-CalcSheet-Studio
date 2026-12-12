@@ -16,7 +16,8 @@ import { ruweEigenEenheden } from "./projectEenheden";
 import { projectTekstVan } from "./projectBlad";
 import { globaleSleutel } from "../rekenen/globalen";
 import { zetRapportBladen } from "../rekenen/verwijzingen";
-import { getSetting, setSetting } from "../store";
+import { getSetting } from "../store";
+import { bewaarProjectStand, leesProjectStand } from "./projectHerstel";
 import { legeGegevens, type ProjectGegevens } from "./projectGegevens";
 import i18next, { LANGUAGES } from "../i18n/config";
 import { leesTaal, normaliseerRapport, type Rapport } from "../rapport/model";
@@ -71,7 +72,6 @@ import { leesModellen, modellenVoorOpslag, nieuweModelId, type ProjectModel } fr
 import { aanzichtenVoorOpslag, leesAanzichten, nieuweAanzichtId, type Aanzicht } from "./aanzichten";
 import { EERSTE_RAPPORT, isProjectRapporten, nieuweRapportId, rapportenVan, rapportenVoorOpslag, type ProjectRapporten, type RapportDeel } from "./rapporten";
 
-const STORE_KEY = "projectState";
 
 /** Vaste id van het projectgegevens-formulier; geen exemplaar, wel selecteerbaar. */
 export const PROJECT_ID = "__projectgegevens__";
@@ -1669,7 +1669,7 @@ let timer: ReturnType<typeof setTimeout> | null = null;
 function schedulePersist(snapshot: Persisted) {
   if (timer) clearTimeout(timer);
   timer = setTimeout(() => {
-    void setSetting(STORE_KEY, snapshot);
+    bewaarProjectStand(snapshot as unknown as Parameters<typeof bewaarProjectStand>[0]);
     timer = null;
   }, 400);
 }
@@ -1762,7 +1762,7 @@ if (typeof window !== "undefined") {
   });
 }
 
-void getSetting<Persisted | null>(STORE_KEY, null).then((saved) => {
+void leesProjectStand<Persisted>().then((saved) => {
   // De opgeslagen staat komt asynchroon binnen. Heeft de gebruiker in die
   // tussentijd al iets gedaan — een module toegevoegd, een veld ingevuld — dan
   // zou terugzetten dat werk weggooien. Alleen hydrateren als er nog niets is

@@ -52,7 +52,8 @@
     "resources": [
       "WebView2Loader.dll",
       "jupyter-omgeving/*",
-      "fem-studio/*"
+      "fem-studio/*",
+      "bimviewer/*"
     ],
     "icon": [
       "icons/32x32.png",

@@ -1,6 +1,7 @@
+import { zetCaretOpKlik } from "./caretOpKlik";
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
-import { deelOp, kopRegel, leesKop, voegSamen, type Deel } from "../../store/gemengdBlok";
+import { deelOp, kopRegel, leesKop, voegSamen, type Deel, isObjectRegels } from "../../store/gemengdBlok";
 import { blokHtml, regelsUitHtml, UITDRUKKING } from "../../store/tekstBlok";
 import { schoonUitwerking } from "./uitwerkingOpschonen";
 import "../rapport/paneel/OpmaakVeld.css";
@@ -58,7 +59,7 @@ function TekstDeel({ tekst, label, onWijzig }: { tekst: string; label: string; o
 /** Een kop zoals hij op het vel staat; je typt de tekst, het niveau blijft. */
 function KopDeel({ tekst, label, onWijzig }: { tekst: string; label: string; onWijzig: (tekst: string) => void }) {
   const kop = leesKop(tekst);
-  const wortel = useRef<HTMLHeadingElement>(null);
+  const wortel = useRef<HTMLSpanElement>(null);
   useLayoutEffect(() => {
     if (wortel.current) wortel.current.textContent = kop?.tekst ?? "";
     // Alleen bij het openen.
@@ -68,7 +69,10 @@ function KopDeel({ tekst, label, onWijzig }: { tekst: string; label: string; onW
   const Tag = `h${Math.min(kop.niveau, 6)}` as "h1";
   return (
     <div className="ifc-calc gemengd-kop">
-      <Tag
+      <Tag>
+        {kop.code && <span className="calc-kopcode" contentEditable={false}>{kop.code}</span>}
+        {kop.code && " "}
+      <span
         ref={wortel}
         contentEditable
         suppressContentEditableWarning
@@ -89,6 +93,7 @@ function KopDeel({ tekst, label, onWijzig }: { tekst: string; label: string; onW
           document.execCommand("insertText", false, e.clipboardData.getData("text/plain").replace(/\s+/g, " "));
         }}
       />
+      </Tag>
     </div>
   );
 }
@@ -119,6 +124,9 @@ export default function GemengdBlokBewerker({ tekst, onWijzig, onKlaar, onAlsTek
     nu.current[i] = { ...nu.current[i], tekst: nieuw };
     onWijzig(voegSamen(nu.current));
   }, [onWijzig]);
+
+  // Bij het openen staat de cursor waar je klikte.
+  useEffect(() => zetCaretOpKlik(omhulsel.current), []);
 
   // Een klik buiten het blok sluit het, zoals het invoervak van een gewone eenheid.
   useEffect(() => {
@@ -177,7 +185,7 @@ export default function GemengdBlokBewerker({ tekst, onWijzig, onKlaar, onAlsTek
       {delen.map((d, i) =>
         d.soort === "kop" ? <KopDeel key={i} tekst={d.tekst} label={t("tekstblok.kopLabel")} onWijzig={(n) => wijzig(i, n)} />
           : d.soort === "tekst" ? <TekstDeel key={i} tekst={d.tekst} label={t("tekstblok.label")} onWijzig={(n) => wijzig(i, n)} />
-            : (
+            : isObjectRegels(d.tekst) ? null : (
               <textarea
                 key={i}
                 className="gemengd-code"

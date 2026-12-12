@@ -1,0 +1,42 @@
+.gegevens-venster { display: flex; flex-direction: column; gap: 10px; height: 100%; min-height: 0; padding: 12px; box-sizing: border-box; }
+.gegevens-balk { display: flex; gap: 14px; align-items: center; }
+.gegevens-balk > input { flex: 1; }
+.gegevens-balk label { white-space: nowrap; font-size: 12px; }
+.gegevens-venster input:not([type="checkbox"]) { background: var(--oa-raised); color: var(--oa-text); border: 1px solid var(--oa-border); border-radius: 4px; padding: 4px 8px; font: inherit; font-size: 12px; box-sizing: border-box; }
+.gegevens-lijst { flex: 1; min-height: 0; overflow: auto; }
+.gegevens-lijst table { width: 100%; border-collapse: collapse; font-size: 12px; }
+.gegevens-lijst th { position: sticky; top: 0; background: var(--oa-surface, var(--oa-raised)); text-align: left; padding: 4px 6px; }
+.gegevens-lijst td { padding: 3px 6px; border-top: 1px solid var(--oa-border); vertical-align: middle; }
+.gegevens-lijst td:nth-child(1) { width: 34%; }
+.gegevens-lijst td:nth-child(3) { width: 60px; }
+.gegevens-lijst td input { width: 100%; }
+.gegevens-lijst td small { display: block; color: var(--oa-text-secondary); }
+.gegevens-lijst tr.is-open input { border-color: #c08a2e; }
+.preview .calc-node, .ifc-calc .calc-node { cursor: pointer; }
+@media screen { .ifc-calc .calc-node:not(.rb-open):hover { text-decoration: underline dotted; text-underline-offset: 2px; } }
+
+.object-venster { display: grid; grid-template-columns: 1.1fr 1fr; gap: 20px; height: 100%; min-height: 0; padding: 14px; box-sizing: border-box; font-size: 12px; }
+.object-venster section { display: flex; flex-direction: column; gap: 8px; min-height: 0; }
+.object-venster h3 { margin: 4px 0 0; font-size: 13px; }
+.object-venster label { display: grid; grid-template-columns: 110px 1fr; align-items: center; gap: 8px; }
+.object-venster input, .object-venster select { background: var(--oa-raised); color: var(--oa-text); border: 1px solid var(--oa-border); border-radius: 4px; padding: 5px 8px; font: inherit; min-width: 0; }
+.object-codes { flex: 1; min-height: 0; overflow: auto; border: 1px solid var(--oa-border); border-radius: 4px; }
+.object-codes button { display: grid; grid-template-columns: 84px 1fr auto; gap: 8px; width: 100%; text-align: left; padding: 4px 8px; border: 0; border-bottom: 1px solid var(--oa-border-subtle); background: none; color: var(--oa-text); font: inherit; cursor: pointer; }
+.object-codes button:hover { background: var(--oa-hover, rgba(128, 128, 128, 0.12)); }
+.object-codes button.gekozen { background: color-mix(in srgb, var(--oa-accent) 16%, transparent); }
+.object-codes i { font-style: normal; color: var(--oa-text-secondary); }
+.object-aantal { display: flex; align-items: center; gap: 10px; margin: 2px 0; }
+.object-elementen { flex: 1; min-height: 0; overflow: auto; margin: 0; padding-left: 16px; color: var(--oa-text-secondary); }
+.object-elementen small { margin-left: 8px; }
+.object-voet { display: flex; gap: 8px; align-items: center; width: 100%; }
+.object-voet span { flex: 1; color: #c0392b; font-size: 12px; }
+.object-voet button, .object-aantal button { font: inherit; font-size: 12px; padding: 5px 14px; border: 1px solid var(--oa-border); border-radius: 4px; background: var(--oa-raised); color: var(--oa-text); cursor: pointer; }
+.object-voet button.primair { background: var(--oa-accent); border-color: var(--oa-accent); color: #fff; }
+.object-voet button:disabled { opacity: 0.5; cursor: default; }
+
+.node-aanvuller { position: fixed; z-index: 4000; margin: 0; padding: 3px; list-style: none; width: 430px; max-width: 90vw; background: var(--oa-raised, #fff); color: var(--oa-text, #222); border: 1px solid var(--oa-border, #ccc); border-radius: 5px; box-shadow: 0 6px 20px rgba(0, 0, 0, 0.2); font: 12px/1.4 var(--font-body, sans-serif); }
+.node-aanvuller li { display: flex; gap: 10px; padding: 3px 8px; border-radius: 3px; cursor: pointer; white-space: nowrap; }
+.node-aanvuller li.gekozen, .node-aanvuller li:hover { background: color-mix(in srgb, var(--oa-accent, #d97706) 18%, transparent); }
+.node-aanvuller code { flex: none; font-size: 11.5px; }
+.node-aanvuller span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--oa-text-secondary, #666); text-align: right; }
+.node-aanvuller li.is-open span { color: #b7791f; }

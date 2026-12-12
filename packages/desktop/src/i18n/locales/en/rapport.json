@@ -1,4 +1,8 @@
 {
+  "advies": {
+    "inhoud": "Contents",
+    "samenvatting": "Summary"
+  },
   "paneel": {
     "titel": "Report",
     "intro": "Document details, texts, design basis and loads of the structural report. Everything here belongs to the project and is included in saving and undo. Grey values come from the project data or the standard.",

@@ -1,3 +1,4 @@
+import { openProjectBlad } from "../../../store/projectUitCode";
 import {
   Fragment,
   createContext,
@@ -13,7 +14,7 @@ import { tekstRegels } from "../../../rapport/invullen";
 import { isOpmaak } from "../../../rapport/opmaaktekst";
 import { bouwOpzet, opzetVan, titelVan, type Rapportknoop } from "../../../rapport/opzet";
 import { bladVoorOpzet } from "../../calc/bladSoorten";
-import { PROJECT_ID, useProjectStore } from "../../../store/projectStore";
+import { useProjectStore } from "../../../store/projectStore";
 import { vindKnoop } from "./hulp";
 import { EenheidInvoer } from "./EenheidInvoer";
 import { useBeeldEenheden } from "../../calc/useBeeldEenheden";
@@ -432,9 +433,9 @@ export function Afgeleid({ regels, uitProjectgegevens = false }: {
 /** Springt naar het formulier Projectgegevens in de projectboom. */
 export function NaarProjectgegevens() {
   const { t } = useTranslation("rapport");
-  const selecteer = useProjectStore((s) => s.selecteer);
+  const { t: tl } = useTranslation("ribbon");
   return (
-    <button type="button" className="rapport-link" onClick={() => selecteer(PROJECT_ID)}>
+    <button type="button" className="rapport-link" onClick={() => openProjectBlad(tl("calc.project"))}>
       {t("velden.naarProjectgegevens")}
     </button>
   );

@@ -1,3 +1,4 @@
+import { openProjectBlad } from "../../store/projectUitCode";
 import { useCallback } from "react";
 import { useTranslation } from "react-i18next";
 import { openSearchPanel } from "@codemirror/search";
@@ -31,7 +32,7 @@ import {
   vergelijkIcon,
 } from "./calcIcons";
 import { useVergelijkVenster } from "../calc/VergelijkVenster";
-import { useProjectStore, PROJECT_ID, RAPPORT_ID } from "../../store/projectStore";
+import { useProjectStore, RAPPORT_ID } from "../../store/projectStore";
 import { usePrintStore } from "../../store/printStore";
 import { useModuleKiezer } from "../../store/moduleKiezer";
 import { useEditorViewStore } from "../../store/editorViewStore";
@@ -148,9 +149,7 @@ export default function CalcTab({ onSettingsClick, onHelpClick, onWelkomClick }:
             label={t("calc.project")}
             size="large"
             onClick={() => {
-              const s = useProjectStore.getState();
-              s.zetVerborgen("gegevens", false);
-              s.selecteer(PROJECT_ID);
+              openProjectBlad(t("calc.project"));
             }}
           />
           <RibbonButton icon={settingsIcon} label={t("calc.settings")} size="large" onClick={() => onSettingsClick?.()} />

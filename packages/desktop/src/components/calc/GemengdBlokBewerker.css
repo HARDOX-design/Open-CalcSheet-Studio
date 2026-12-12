@@ -43,3 +43,5 @@
 .gemengd-code:focus {
   background: #fff8eb;
 }
+
+.gemengd-kop span[contenteditable="true"] { outline: none; display: inline-block; min-width: 20mm; text-indent: 0; text-decoration: inherit; }

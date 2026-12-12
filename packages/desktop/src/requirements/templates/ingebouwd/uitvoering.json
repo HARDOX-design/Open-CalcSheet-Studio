@@ -3,18 +3,24 @@
   "id": "uitvoering",
   "groep": "rapporten",
   "land": "NL",
+  "status": "concept",
   "naam": {
     "nl": "Uitvoering",
-    "en": "Construction phase",
+    "en": "Construction",
     "lt": "Statybos darbų vykdymas"
   },
   "uitleg": {
-    "nl": "Twee plannen in één keer: het BLVC-plan en het V&G-plan. Een antwoord op een vraag in het ene plan gaat naar de projectgegevens, zodat het andere het niet opnieuw vraagt.",
-    "en": "Two plans at once: the BLVC plan and the health and safety plan. An answer to a question in one plan goes to the project data, so the other does not ask it again.",
-    "lt": "Du planai iš karto: BLVC planas ir saugos ir sveikatos planas. Atsakymas į vieno plano klausimą patenka į projekto duomenis, todėl kitas planas jo nebeklausia."
+    "nl": "Twee rekenbladen in één keer: BLVC-plan en V&G-plan.",
+    "en": "Two calculation sheets at once: BLVC plan and health and safety plan."
   },
   "bladen": [
-    { "soort": "plan", "bibliotheek": "blvc" },
-    { "soort": "plan", "bibliotheek": "vg" }
+    {
+      "soort": "rekenblad",
+      "template": "blvc-plan"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "vg-plan"
+    }
   ]
 }

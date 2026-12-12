@@ -4,8 +4,9 @@
  * bestand komt pas in de app als het hier ook staat. scripts/check-rapporttemplates.mjs
  * controleert dat elk bestand in de map hier staat en geldig is.
  *
- * Gebundeld in plaats van opgehaald, zoals de Library: een template noemt bladsoorten,
- * bibliotheken en sjablonen van de kern, en die horen bij deze versie van de app.
+ * Alle templates maken rekenbladen: tekst, invoer en formules in de rekentaal, geen formulieren.
+ * Gebundeld in plaats van opgehaald, zoals de Library: de rekentekst hoort bij de rekentaal van
+ * deze versie van de app.
  */
 import oppervlakte from "./ingebouwd/oppervlakte.json" with { type: "json" };
 import pveLeeg from "./ingebouwd/pve-leeg.json" with { type: "json" };
@@ -21,6 +22,9 @@ import archeologie from "./ingebouwd/archeologie.json" with { type: "json" };
 import oo from "./ingebouwd/oo.json" with { type: "json" };
 import bodem from "./ingebouwd/bodem.json" with { type: "json" };
 import ecologie from "./ingebouwd/ecologie.json" with { type: "json" };
+import waterKlimaat from "./ingebouwd/water-klimaat.json" with { type: "json" };
+import veiligheidGeluidLucht from "./ingebouwd/veiligheid-geluid-lucht.json" with { type: "json" };
+import technischeOmschrijving from "./ingebouwd/technische-omschrijving.json" with { type: "json" };
 import blvcPlan from "./ingebouwd/blvc-plan.json" with { type: "json" };
 import vgPlan from "./ingebouwd/vg-plan.json" with { type: "json" };
 import bengWoning from "./ingebouwd/beng-woning.json" with { type: "json" };
@@ -50,6 +54,7 @@ export const INGEBOUWDE_BESTANDEN: Record<string, unknown> = {
   "pve-woning.json": pveWoning,
   "pve-appartement.json": pveAppartement,
   "pve-kantoor.json": pveKantoor,
+  "technische-omschrijving.json": technischeOmschrijving,
   "bestek.json": bestek,
   "bbl-woonfunctie.json": bblWoonfunctie,
   "stikstof-nieuwbouw.json": stikstofNieuwbouw,
@@ -59,6 +64,8 @@ export const INGEBOUWDE_BESTANDEN: Record<string, unknown> = {
   "oo.json": oo,
   "bodem.json": bodem,
   "ecologie.json": ecologie,
+  "water-klimaat.json": waterKlimaat,
+  "veiligheid-geluid-lucht.json": veiligheidGeluidLucht,
   "blvc-plan.json": blvcPlan,
   "vg-plan.json": vgPlan,
   "beng-woning.json": bengWoning,

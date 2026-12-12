@@ -2877,6 +2877,70 @@
     }
   },
   {
+    "name": "calcsheet_nitrogen_examples",
+    "description": "Realistic assumptions for a nitrogen quick scan: published construction-phase calculations per kind of project, with NOx, NH3, machine hours and source. With kind and size (dwellings, m2, km, as given per kind) it also returns what is usual for that size; with id it compares the emissions of that sheet.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "kind": {
+          "type": "string"
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0
+        },
+        "id": {
+          "type": "string"
+        }
+      },
+      "additionalProperties": false
+    }
+  },
+  {
+    "name": "calcsheet_nitrogen_example_apply",
+    "description": "Replace the library equipment and transport of a nitrogen quick scan by those of a published example (see nitrogen_examples), scaled to size when given. Own and edited rows stay.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        },
+        "example": {
+          "type": "string",
+          "minLength": 1
+        },
+        "size": {
+          "type": "number",
+          "minimum": 0
+        }
+      },
+      "required": [
+        "id",
+        "example"
+      ],
+      "additionalProperties": false
+    },
+    "bevestigen": true
+  },
+  {
+    "name": "calcsheet_nitrogen_ifc_export",
+    "description": "The nitrogen quick scan as IFC4 (STEP text) in RD New (EPSG:28992): the work area, every machine and transport as an object whose height is its NOx emission, and the direction of each Natura 2000 area, with all assumptions as properties.",
+    "inputSchema": {
+      "type": "object",
+      "properties": {
+        "id": {
+          "type": "string",
+          "minLength": 1
+        }
+      },
+      "required": [
+        "id"
+      ],
+      "additionalProperties": false
+    }
+  },
+  {
     "name": "calcsheet_archaeology_disturbance_set",
     "description": "Set the ground disturbance of an archaeology check: areaM2 (the disturbed area; null means the whole work area), depthCm below ground level (the deepest of foundation, basement or excavation), piling (true, false or null for unknown) and a note. The check compares these with the limits in the rules of each archaeological zone. Use what the design or the user says; do not guess a depth.",
     "inputSchema": {
@@ -3397,7 +3461,7 @@
   },
   {
     "name": "calcsheet_requirements_templates_list",
-    "description": "The report templates of the Requirements extension: ready-made starts for one Requirements sheet with presets (kind single, e.g. a design brief from the apartment template, a nitrogen quick scan for a renovation, BENG for an office) or several sheets at once (kind composite, e.g. a housing feasibility study, a building permit application, the five quick scans for excavation work, the BLVC and health and safety plans). Built-in templates plus the user's own (group eigen). Names and descriptions in the language asked (nl, en or lt; default en). Apply one with requirements_template_apply.",
+    "description": "The report templates of the Requirements extension: ready-made starts for one sheet (kind single, e.g. a design brief, a nitrogen calculation, a health and safety plan, BENG for an office) or several sheets at once (kind composite, e.g. a housing feasibility study, a building permit application, the quick scans for excavation work, the BLVC and health and safety plans). The built-in templates all make calculation sheets (kind rekenblad): text, input fields, formulas and checks in the calculation language, with marked places to fill in. The user's own templates (group eigen) may hold other sheet kinds. Names and descriptions in the language asked (nl, en or lt; default en). Apply one with requirements_template_apply.",
     "inputSchema": {
       "type": "object",
       "properties": {
@@ -3428,7 +3492,7 @@
   },
   {
     "name": "calcsheet_requirements_template_apply",
-    "description": "Apply a report template (see requirements_templates_list): its sheets are added at the end of the project, in the template's order, as one undo step, and the first one opens. Plans are composed from their library, a design brief from its template, quick scans get their work area around the project address (rd_x, rd_y) and the standard input of their theme; a design brief and a Bbl check in the same template are linked to the floor area calculation of that template. Nothing is added if any sheet cannot be made. Returns the new sheet ids; continue with the tools of each sheet kind (plan_read, program_read, quickscan_fetch and so on).",
+    "description": "Apply a report template (see requirements_templates_list): its sheets are added at the end of the project, in the template's order, as one undo step, and the first one opens. A built-in template makes calculation sheets: read and edit them with sheet_get, sheet_set_source and sheet_set_input. A user's own template may also make form sheets (plans, design briefs, quick scans and so on), each with its own tools. Nothing is added if any sheet cannot be made. Returns the new sheet ids.",
     "inputSchema": {
       "type": "object",
       "properties": {

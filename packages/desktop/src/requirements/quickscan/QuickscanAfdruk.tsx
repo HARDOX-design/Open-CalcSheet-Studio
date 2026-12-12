@@ -13,15 +13,21 @@ import { RijkLijst, ZoneTabel, Zonekaart } from "./ArcheologiePanelen";
 import { AchtergrondLijst, DelenTabel, GemeentenLijst, OoKaart, VlakkenTabel } from "./OoPanelen";
 import { AanwijzingenTabel, BodemInformatie, BodemKaart, BodemUitkomst } from "./BodemPanelen";
 import { AntwoordenLijst, EcoKaart, PlanningTabel, ThemasTabel, WaarnemingenLijst } from "./EcologiePanelen";
+import { inleidingBlokken } from "../rapport/InleidingBlokken";
+import { useModelBlokken } from "../model/ModelBeelden";
 import { EURO_TEKST, OORDEEL_KLEUR, STAGE_TEKST, VOERTUIG_TEKST, afstand, datum, nl, useQuickscanUitkomst } from "./quickscanTeksten";
 import "../oppervlakte/OppervlakteEditor.css";
 import "../plan/PlanAfdruk.css";
 import "./QuickscanEditor.css";
 
+/** Na een schuine streep mag een naam afbreken; anders drukt hij een tabel te breed. */
+const breek = (s: string) => s.replace(/[/]/g, `/${String.fromCharCode(0x200b)}`);
+
 export function QuickscanPapier({ ex, maten }: { ex: Exemplaar; maten: Maten }) {
   const doc = ex.quickscan;
   const context = usePlanContext();
   const u = useQuickscanUitkomst(doc, context);
+  const modelBlokken = useModelBlokken();
   if (!doc) return <p className="print-pdf-melding">Dit blad bevat geen quickscan.</p>;
   if (!u) return <p className="print-pdf-melding" data-afdruk-laadt="">De quickscan wordt opgebouwd…</p>;
   const vast = doc.status === "definitief" || doc.status === "ingediend";
@@ -50,6 +56,8 @@ export function QuickscanPapier({ ex, maten }: { ex: Exemplaar; maten: Maten }) 
     b.push(<div key="open" className="plan-papier-open"><strong>Aandachtspunten</strong>{aandacht.map((m, i) => <p key={i}>{m.tekst}</p>)}</div>);
   }
 
+  b.push(...inleidingBlokken(doc.thema, g));
+
   kop("project", "Project en werk");
   b.push(
     <table key="t-project" className="plan-papier-risico">
@@ -67,12 +75,35 @@ export function QuickscanPapier({ ex, maten }: { ex: Exemplaar; maten: Maten }) 
   );
   b.push(<div key="kaart-werk" className="qs-papier-kaart"><Werkgebiedkaart doc={doc} breedte={breedte} /></div>);
 
+  b.push(...modelBlokken);
+
+  if (s?.officieel?.regels.length) {
+    const o = s.officieel;
+    const hoogste = Math.max(...o.regels.map((x) => x.depositie));
+    kop("officieel", "De officiële berekening");
+    b.push(
+      <p key="p-officieel">
+        {o.versie ? `Gerekend met ${o.versie}${o.datum ? ` op ${datum(o.datum)}` : ""}.` : ""}{" "}
+        {hoogste > 0 ? `De hoogste toename is ${nl(hoogste, 2)} mol per hectare per jaar: daarvoor is nader onderzoek of een vergunning nodig.` : "Nergens is er een toename boven de rekengrens van 0,005 mol per hectare per jaar. Significante gevolgen voor Natura 2000-gebieden door stikstof zijn daarmee op voorhand uit te sluiten."}
+        {" "}Deze uitkomst gaat voor de indicatie in de rest van dit rapport.
+      </p>,
+    );
+    b.push(
+      <table key="t-officieel" className="plan-papier-risico">
+        <thead><tr><th>Fase</th><th>NOx (kg per jaar)</th><th>NH3 (kg per jaar)</th><th>Hoogste toename (mol/ha/jr)</th></tr></thead>
+        <tbody>{o.regels.map((x, i) => <tr key={i}><td><strong>{x.naam}</strong></td><td>{nl(x.noxKg, 1)}</td><td>{nl(x.nh3Kg, 1)}</td><td>{x.depositie > 0 ? nl(x.depositie, 2) : "0,00"}</td></tr>)}</tbody>
+      </table>,
+    );
+  }
+
   if (s && r) {
     const e = r.emissie;
-    kop("emissie", "Uitstoot tijdens de bouw");
+    const gebruik = e.perFase.find((x) => x.fase.trim().toLowerCase() === "gebruik");
+    kop("emissie", gebruik ? "Uitstoot van bouw en gebruik" : "Uitstoot tijdens de bouw");
     b.push(
       <p key="p-emissie">
         In totaal {nl(e.noxKg, 1)} kg NOx en {nl(e.nh3Kg, 2)} kg NH3{e.jaren > 1 ? `, verdeeld over ${nl(e.jaren, 1)} jaar: ${nl(e.noxKgJaar, 1)} kg NOx en ${nl(e.nh3KgJaar, 2)} kg NH3 per jaar` : "; de bouw valt in één jaar"}.
+        {gebruik ? ` Daarvan komt ${nl(gebruik.noxKg, 1)} kg NOx per jaar van het gebruik na de bouw. Voorzichtig gerekend: alsof bouw en gebruik in hetzelfde jaar vallen.` : ""}{" "}
         Standaard Stage: {STAGE_TEKST[s.inzet.stage].toLowerCase()}; transport: {EURO_TEKST[s.inzet.euro].toLowerCase()}, {nl(s.inzet.rijafstandKm, 1)} km per beweging tot het verkeer opgaat in het gewone verkeer.
       </p>,
     );
@@ -92,8 +123,8 @@ export function QuickscanPapier({ ex, maten }: { ex: Exemplaar; maten: Maten }) 
           <tbody>
             {e.materieel.map((m) => (
               <tr key={m.id}>
-                <td>{m.naam}{m.aantal !== 1 && ` (${nl(m.aantal)}x)`}<br /><span className="qs-papier-klein">{m.fase}</span></td>
-                <td>{m.soort}</td><td>{nl(m.vermogenKw)}</td><td>{STAGE_TEKST[m.stage]}</td><td>{nl(m.draaiuren)}</td><td>{nl(m.noxGUur, 1)}</td><td>{nl(m.noxKg, 1)}</td><td>{nl(m.nh3Kg, 3)}</td>
+                <td>{breek(m.naam)}{m.aantal !== 1 && ` (${nl(m.aantal)}x)`}<br /><span className="qs-papier-klein">{m.fase}</span></td>
+                <td>{breek(m.soort)}</td><td>{nl(m.vermogenKw)}</td><td>{STAGE_TEKST[m.stage]}</td><td>{nl(m.draaiuren)}</td><td>{nl(m.noxGUur, 1)}</td><td>{nl(m.noxKg, 1)}</td><td>{nl(m.nh3Kg, 3)}</td>
               </tr>
             ))}
           </tbody>
@@ -281,19 +312,19 @@ export function QuickscanPapier({ ex, maten }: { ex: Exemplaar; maten: Maten }) 
     b.push(<dl key="l-kader" className="qs-papier-kader">{u.kader.map((k) => <div key={k.datum}><dt>{k.datum}</dt><dd>{k.tekst}</dd></div>)}</dl>);
   }
   kop("beperkingen", "Wat deze quickscan niet doet");
-  b.push(<dl key="l-beperkingen" className="qs-papier-kader">{u.beperkingen.map((x) => <div key={x.onderwerp}><dt>{x.onderwerp}</dt><dd>{x.tekst}</dd></div>)}</dl>);
+  b.push(<dl key="l-beperkingen" className="qs-papier-kader">{u.beperkingen.filter((x) => !(s?.officieel?.regels.length && /^Officiële/.test(x.onderwerp))).map((x) => <div key={x.onderwerp}><dt>{x.onderwerp}</dt><dd>{x.tekst}</dd></div>)}</dl>);
 
   if (s && r) {
     kop("invoer", "Invoer voor de officiële berekening");
     const m = doc.werkgebied.midden;
-    const j = r.emissie.jaren;
+    const jr = (fase: string) => (fase.trim().toLowerCase() === "gebruik" ? 1 : r.emissie.jaren);
     b.push(
       <table key="t-invoer" className="plan-papier-risico">
         <thead><tr><th>Bron</th><th>Soort</th><th>NOx (kg/jr)</th><th>NH3 (kg/jr)</th><th>Ligging (RD)</th></tr></thead>
         <tbody>
-          {r.emissie.materieel.map((x) => <tr key={x.id}><td>{x.naam}</td><td>mobiele werktuigen, {STAGE_TEKST[x.stage].toLowerCase()}, {nl(x.draaiuren)} uur</td><td>{nl(x.noxKg / j, 2)}</td><td>{nl(x.nh3Kg / j, 4)}</td><td>{m ? `${nl(m[0])}, ${nl(m[1])}` : "—"}</td></tr>)}
-          {r.emissie.transport.map((x) => <tr key={x.id}><td>{x.naam}</td><td>verkeer, {VOERTUIG_TEKST[x.categorie].toLowerCase()}, {nl(x.km)} km</td><td>{nl(x.noxKg / j, 2)}</td><td>{nl(x.nh3Kg / j, 4)}</td><td>{m ? `${nl(m[0])}, ${nl(m[1])}` : "—"}</td></tr>)}
-          {r.emissie.eigen.map((x) => <tr key={x.id}><td>{x.naam}</td><td>eigen bron</td><td>{nl(x.noxKg / j, 2)}</td><td>{nl(x.nh3Kg / j, 4)}</td><td>{m ? `${nl(m[0])}, ${nl(m[1])}` : "—"}</td></tr>)}
+          {r.emissie.materieel.map((x) => <tr key={x.id}><td>{breek(x.naam)}</td><td>mobiele werktuigen, {STAGE_TEKST[x.stage].toLowerCase()}, {nl(x.draaiuren)} uur</td><td>{nl(x.noxKg / jr(x.fase), 2)}</td><td>{nl(x.nh3Kg / jr(x.fase), 4)}</td><td>{m ? `${nl(m[0])}, ${nl(m[1])}` : "—"}</td></tr>)}
+          {r.emissie.transport.map((x) => <tr key={x.id}><td>{x.naam}</td><td>verkeer, {VOERTUIG_TEKST[x.categorie].toLowerCase()}, {nl(x.km)} km</td><td>{nl(x.noxKg / jr(x.fase), 2)}</td><td>{nl(x.nh3Kg / jr(x.fase), 4)}</td><td>{m ? `${nl(m[0])}, ${nl(m[1])}` : "—"}</td></tr>)}
+          {r.emissie.eigen.map((x) => <tr key={x.id}><td>{x.naam}</td><td>eigen bron</td><td>{nl(x.noxKg / jr(x.fase), 2)}</td><td>{nl(x.nh3Kg / jr(x.fase), 4)}</td><td>{m ? `${nl(m[0])}, ${nl(m[1])}` : "—"}</td></tr>)}
         </tbody>
       </table>,
     );
