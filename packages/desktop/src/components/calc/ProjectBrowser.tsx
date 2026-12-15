@@ -1,4 +1,5 @@
 import { useState, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
+import { icoonVanBlad } from "../../modules/rapportIcoon";
 import { browserVoorkeur } from "../../werkplek/werkplek";
 import { Trans, useTranslation } from "react-i18next";
 import { modulesPerTemplate } from "./projectTree";
@@ -124,6 +125,7 @@ function ExemplaarRij({
   const jupyter = isJupyterBlad(ex);
   const marimo = isMarimoBlad(ex);
   const requirements = isRequirementsBlad(ex);
+  const rapportIcoon = icoonVanBlad(ex.source);
   const stip = requirements
     ? <Icoon id="report.validate" uit="calculations" />
     : pdf
@@ -144,6 +146,8 @@ function ExemplaarRij({
     ? <Icoon id="file.structure" uit="calculations" />
     : marimo
     ? <Icoon id="data.chart" />
+    : rapportIcoon
+    ? <Icoon id={rapportIcoon.id} uit={rapportIcoon.uit} />
     : <span className={`pb-stip${status ? ` pb-status-${status}` : ""}`} aria-hidden="true" />;
   const uitleg = requirements
     ? `${ex.naam}\n${tw(requirementsTabSleutel(ex))}\n${tw("browser.dubbelklik")}`

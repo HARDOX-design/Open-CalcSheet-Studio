@@ -1,5 +1,6 @@
 import type { TFunction } from "i18next";
 import type { Sprite } from "../../components/ribbon/calcIcons";
+import { icoonVanTemplate } from "../../modules/rapportIcoon";
 import { INGEBOUWD, inTaal, type RapportTemplate, type TemplateBlad } from "./rapporttemplates";
 
 /** Hoe een blad van een template heet in de lijst "maakt deze bladen". */
@@ -20,6 +21,8 @@ export function bladOmschrijving(b: TemplateBlad, t: TFunction<"rapporttemplates
 
 /** Het icoon van een template: dat van zijn bladsoort, of van een rapport bij meer bladen. */
 export function templateIcoon(tpl: RapportTemplate): { id: string; uit: Sprite } {
+  const eigen = icoonVanTemplate(tpl.id);
+  if (eigen) return eigen;
   if (tpl.bladen.length > 1) return { id: "report.cover", uit: "standard" };
   const b = tpl.bladen[0];
   switch (b.soort) {

@@ -33,6 +33,11 @@
     "afdrukvoorbeeld": "Print preview",
     "rapportvoorbeeld": "Report preview"
   },
+  "documentBlad": {
+    "tab": "Document",
+    "code": "Code",
+    "codeUitleg": "The calculation text behind this document"
+  },
   "weergave": {
     "codeVisueel": "Code + visual",
     "codeUitwerking": "Code + output",
@@ -204,6 +209,8 @@
       "femLater": "Coming later",
       "femUitleg": "Add a project from Open FEM Studio to this report. This is coming later; it is not available yet."
     },
+    "metWizard": "Add with wizard",
+    "metWizardUitleg": "Add the report and fill it in step by step",
     "titelRapport": "Add report",
     "land": "Country",
     "alleLanden": "All countries",
@@ -1370,7 +1377,7 @@
     },
     "geenWebgl": "This device cannot show a 3D view.",
     "tab": {
-      "model": "Model",
+      "model": "Elements",
       "modelUitleg": "The linked models in 3D: grid and levels, elements and their dimensions, linking calculation sheets and saving views",
       "bouwplaats": "Site",
       "bouwplaatsUitleg": "The model with the site layout, the programme of requirements in 3D and the check of the site"

@@ -18,12 +18,15 @@ export const useObjectVenster = create<{ open: boolean; code: string; toon: (cod
 }));
 
 export interface ArtikelKeuze { code: string; titel: string; tekst: string }
+/** De rekentekst van het ingebouwde bestek: de catalogus van hoofdstukken en artikelen. */
+export const artikelCatalogusTekst = () =>
+  import("../requirements/templates/ingebouwd/bestek.json").then((m) => String((m.default as unknown as { bladen: { bron: string }[] }).bladen[0].bron));
+
 let catalogus: Promise<{ artikelen: ArtikelKeuze[]; koppen: Map<string, string> }> | null = null;
 
 /** De artikelen en de koppen van het ingebouwde bestek, om uit te kiezen. */
 export function artikelCatalogus() {
-  catalogus ??= import("../requirements/templates/ingebouwd/bestek.json").then((m) => {
-    const bron = String((m.default as unknown as { bladen: { bron: string }[] }).bladen[0].bron);
+  catalogus ??= artikelCatalogusTekst().then((bron) => {
     const koppen = new Map<string, string>();
     for (const k of bron.matchAll(/^#{1,2} (\d\d(?:\.\d\d)?) (.+)$/gm)) koppen.set(k[1], k[2]);
     return { artikelen: leesObjecten(bron).map(({ code, titel, tekst }) => ({ code, titel, tekst })), koppen };
@@ -37,7 +40,7 @@ export function voegArtikelIn(bron: string, o: Pick<BladObject, "soort" | "code"
   const [h, p] = o.code.split(".");
   const codes = regels.map((r) => /^(?:#{1,3}|@article|@object article) (\d\d(?:\.\d\d(?:\.\d{2,3}(?:-[a-z])?)?)?)(?= |$)/.exec(r.trim())?.[1] ?? "");
   const heeft = (c: string) => codes.includes(c);
-  let plek = codes.findIndex((c) => c !== "" && c > o.code);
+  let plek = codes.findIndex((c) => c !== "" && c.localeCompare(o.code, "nl", { numeric: true }) > 0);
   // Vóór een bijlage, en anders achteraan.
   if (plek < 0) plek = regels.findIndex((r) => /^# (?:Bijlage|Annex|Appendix) /.test(r));
   if (plek < 0) plek = regels.length;

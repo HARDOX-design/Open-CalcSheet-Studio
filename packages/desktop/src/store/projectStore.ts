@@ -1600,7 +1600,7 @@ function idVan(p: Partial<Persisted>): string {
 }
 
 /** Is dit de naam die de app zelf aan een nieuw project gaf, in welke taal dan ook? */
-const isStandaardNaam = (naam: string) =>
+export const isStandaardNaam = (naam: string) =>
   LANGUAGES.some((l) => i18next.t("werkruimte:project.nieuweNaam", { lng: l.code }) === naam);
 
 /*

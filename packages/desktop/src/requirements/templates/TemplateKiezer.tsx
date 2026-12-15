@@ -38,14 +38,16 @@ export function templateVanKeuze(keuze: string): RapportTemplate | undefined {
 /**
  * Past de gekozen template toe; een fout komt als melding, het project blijft dan zoals het was.
  * `alsRapport`: de bladen komen in een nieuw rapport in het project, met de naam van het template.
+ * Geeft de bladen terug die erbij kwamen.
  */
-export async function voegKeuzeToe(keuze: string, alsRapport = false): Promise<void> {
+export async function voegKeuzeToe(keuze: string, alsRapport = false): Promise<string[]> {
   const tpl = templateVanKeuze(keuze);
-  if (!tpl) return;
+  if (!tpl) return [];
   try {
-    await voegTemplateToe(tpl, alsRapport ? inTaal(tpl.naam, i18next.language) : undefined);
+    return (await voegTemplateToe(tpl, alsRapport ? inTaal(tpl.naam, i18next.language) : undefined)).map((b) => b.id);
   } catch (err) {
     alert(i18next.t("rapporttemplates:fout", { fout: (err as Error)?.message ?? String(err) }));
+    return [];
   }
 }
 
@@ -207,14 +209,13 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
                     }
                   }}>
                   <span className="mk-kop">
-                    <Icoon id={icoon.id} uit={icoon.uit} />
+                    <span className="rt-icoon"><Icoon id={icoon.id} uit={icoon.uit} maat={24} /></span>
                     <span className="mk-naam">{naam}</span>
                   </span>
                   <span className="mk-onder zonder-stip">
                     <span className="mk-status">{t("aantalBladen", { count: x.bladen.length })}</span>
                     {x.land && <span className="rt-merk">{x.land}</span>}
                     {x.uitModel && <span className="rt-merk rt-model" title={t("uitModelUitleg")}>{t("uitModel")}</span>}
-                    {x.status === "concept" && <span className="rt-merk rt-concept" title={t("conceptUitleg")}>{t("concept")}</span>}
                   </span>
                 </button>
               );

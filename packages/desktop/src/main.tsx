@@ -15,6 +15,7 @@ import { wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./compone
 import { laadKernOpAfroep } from "./requirements/kernOpAfroep";
 import "./themes.css";
 import "./App.css";
+import "./schil.css";
 
 // De extensie Requirements: de kern laadt op de achtergrond zodra het project hem nodig heeft.
 laadKernOpAfroep();

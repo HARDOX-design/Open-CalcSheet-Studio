@@ -8,7 +8,7 @@ import { useProjectStore, type Exemplaar } from "../../store/projectStore";
 import { useProjectScope } from "../../store/actiefBlad";
 import {
   eenhedenVan, INVOER_BREEDTE, klemOpVel, metPlekken, maxBreedte, naastDeVouw, nieuwId, opRaster, schrijfEenheden,
-  velBegin, velVan, verwijderEenheid, VEL_BREEDTE, zetEenheid, zoomNaWiel, type Eenheid,
+  velBegin, velVan, verwijderEenheid, VEL_BREEDTE, ZOOM_MIN, zetEenheid, zoomNaWiel, type Eenheid,
 } from "../../store/canvasBlad";
 import { registreerBewaarder } from "../../store/spreadsheetBlad";
 import { huisstijlVariabelen } from "../../rapport/model";
@@ -175,9 +175,11 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   // dus niet gemeten, maar zijn bewerker moet even breed zijn als hij.
   const gemeten = useRef<Record<string, { b: number; h: number }>>({});
   Object.assign(gemeten.current, maten);
+  // In een document staan blokken zonder uitkomst (@project, @style, @node) alleen in de code.
+  const stil = useCallback((u: Eenheid) => document_ && !/^\s*(?:#{1,6}\s|['"])/m.test(u.tekst) && !heeftInhoud(htmlVan.get(u.id) ?? ""), [document_, htmlVan]);
   const eenheden = useMemo(
-    () => metPlekken(delen, (e) => maten[e.id]?.h),
-    [delen, maten],
+    () => metPlekken(delen, (e) => (stil(e) ? 0 : maten[e.id]?.h)),
+    [delen, maten, stil],
   );
   const eenhedenRef = useRef(eenheden);
   eenhedenRef.current = eenheden;
@@ -196,6 +198,22 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   const zoomDoel = useRef(1);
   const [papierHoogte, zetPapierHoogte] = useState(0);
   /** Het punt onder de muis: op het scherm, en op het vel in px bij 100 %. */
+  const eigenZoom = useRef(false);
+  // Een document past in de breedte van het venster, tot je zelf inzoomt.
+  useEffect(() => {
+    const el = schuif.current;
+    if (!el || !document_) return;
+    const pas = () => {
+      const b = papier.current?.offsetWidth ?? 0;
+      if (eigenZoom.current || !b) return;
+      zoomDoel.current = Math.max(ZOOM_MIN, Math.min(1, (el.clientWidth - 40) / b));
+      zetZoom(zoomDoel.current);
+    };
+    pas();
+    const kijk = new ResizeObserver(pas);
+    kijk.observe(el);
+    return () => kijk.disconnect();
+  }, [document_]);
   const anker = useRef<{ cx: number; cy: number; x: number; y: number } | null>(null);
 
   // Ctrl en scrollen zoomt rond het punt onder de muis. Niet via onWheel: React luistert
@@ -211,6 +229,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
       const r = p.getBoundingClientRect();
       const getoond = r.width / p.offsetWidth;
       anker.current = { cx: e.clientX, cy: e.clientY, x: (e.clientX - r.left) / getoond, y: (e.clientY - r.top) / getoond };
+      eigenZoom.current = true;
       zoomDoel.current = zoomNaWiel(zoomDoel.current, e.deltaY);
       zetZoom(zoomDoel.current);
     };
@@ -427,7 +446,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   // Elke render: ook de kop kan groeien (het formulier van de projectgegevens).
   useLayoutEffect(() => zetPapierHoogte(papier.current?.offsetHeight ?? 0));
 
-  const zichtbaar = eenheden.filter((u) => u.id !== open?.id);
+  const zichtbaar = eenheden.filter((u) => u.id !== open?.id && !stil(u));
   // De bewerker van een open eenheid: zo breed als het blok op het vel. Een vergrendelde eenheid in
   // de opmaak van het rapport loopt over de hele breedte; anders zijn laatst gemeten breedte.
   const openVast = !!open && !!eenheden.find((u) => u.id === open.id)?.vast;

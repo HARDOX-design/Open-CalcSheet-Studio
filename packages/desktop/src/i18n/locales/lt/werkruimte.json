@@ -33,6 +33,11 @@
     "afdrukvoorbeeld": "Spaudinio peržiūra",
     "rapportvoorbeeld": "Ataskaitos peržiūra"
   },
+  "documentBlad": {
+    "tab": "Dokumentas",
+    "code": "Kodas",
+    "codeUitleg": "Šio dokumento skaičiavimo tekstas"
+  },
   "weergave": {
     "codeVisueel": "Kodas + vaizdas",
     "codeUitwerking": "Kodas + išvestis",
@@ -204,6 +209,8 @@
       "femLater": "Bus vėliau",
       "femUitleg": "Pridėti į šią ataskaitą projektą iš Open FEM Studio. Ši galimybė bus vėliau; kol kas ji neprieinama."
     },
+    "metWizard": "Pridėti su vedliu",
+    "metWizardUitleg": "Pridėkite ataskaitą ir užpildykite ją žingsnis po žingsnio",
     "titelRapport": "Pridėti ataskaitą",
     "land": "Šalis",
     "alleLanden": "Visos šalys",
@@ -1394,7 +1401,7 @@
     },
     "geenWebgl": "Šis įrenginys negali rodyti 3D vaizdo.",
     "tab": {
-      "model": "Modelis",
+      "model": "Elementai",
       "modelUitleg": "Susieti modeliai 3D: ašys ir lygiai, elementai ir jų matmenys, skaičiavimo lapų susiejimas ir vaizdų išsaugojimas",
       "bouwplaats": "Statybvietė",
       "bouwplaatsUitleg": "Modelis su statybvietės išdėstymu, reikalavimų programa 3D ir statybvietės patikra"

@@ -83,7 +83,8 @@ export function useNodesInvullen(html: string, taal?: string): string {
   const nodes = useNodes();
   return useMemo(() => {
     const t = taal ?? i18next.language;
-    return vulVerwijzingen(html, nodes, t, t.startsWith("nl") ? "in te vullen" : "to fill in");
+    // Een merkteken met een vraag ("in te vullen: uren") valt op en is aan te klikken; een score ("wat") niet.
+    return vulVerwijzingen(html, nodes, t, t.startsWith("nl") ? "in te vullen" : "to fill in").replace(/class="rb-merk rb-open">(?=[^:<>]{2,28}:\s*\S)/g, 'class="rb-merk rb-open rb-vraag">');
   }, [html, nodes, taal]);
 }
 

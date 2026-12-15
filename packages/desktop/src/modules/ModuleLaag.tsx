@@ -4,8 +4,7 @@ import { bouwBestekIfcx, leesBestekIfcx, leesNodes, leesObjecten } from "@ifc-ca
 import { useProjectStore } from "../store/projectStore";
 import { useEditorViewStore } from "../store/editorViewStore";
 import { useModuleLintVoor, type LintGroep } from "../store/moduleLint";
-import { usePrintStore } from "../store/printStore";
-import { vraagCode } from "../store/codeVerzoek";
+import { metEditor, vraagCode } from "../store/codeVerzoek";
 import { actieveBron, artikelCatalogus, gekoppeld, leesModel, modelElementen, objectOpRegel, useObjectVenster } from "./artikelen";
 import { bewaarBestek, BESTEK_EXTENSIES } from "./bestekBestand";
 import { isOsf, naarOsf, uitOsf } from "./osf";
@@ -20,6 +19,10 @@ import { MODULES, moduleVan } from "./modules";
 import { nodesNu, useGegevensVenster } from "./nodes";
 import GegevensVenster from "./GegevensVenster";
 import InvulplekVenster, { volgendeInvulplek } from "./Invulplek";
+import RapportWizard from "./RapportWizard";
+import { useWizard } from "./wizardStand";
+import { blokInBeeld, useInhoudPaneel, voegInOpCanvas, type InhoudTab } from "./InhoudPaneel";
+import { eenhedenVan } from "../store/canvasBlad";
 
 export default function ModuleLaag() {
   const id = useProjectStore((s) => s.activeId);
@@ -33,6 +36,7 @@ export default function ModuleLaag() {
       <NodeAanvuller />
       <GegevensVenster />
       <InvulplekVenster />
+      <RapportWizard />
       <ObjectVenster />
     </>
   );
@@ -120,34 +124,46 @@ function ModuleLint({ id, module }: { id: string; module: string }) {
   const nl = i18n.language.startsWith("nl");
   const m = MODULES[module];
   const toon = useGegevensVenster((s) => s.toon);
+  const wizard = useWizard((s) => s.toon);
+  const paneel = useInhoudPaneel();
+  const T = (n: string, e: string) => (nl ? n : e);
+  // Op het canvas komt het na het blok dat in beeld is, in de code op de plek van de cursor.
   const invoegen = (tekst: string) => {
+    if (voegInOpCanvas(tekst)) return;
     const view = useEditorViewStore.getState().view;
     if (view) voegIn(view, { tekst, regel: true } as Parameters<typeof voegIn>[1]);
     else vraagCode();
   };
+  const ditArtikel = () => {
+    const bron = actieveBron()?.source ?? "";
+    const blok = blokInBeeld();
+    const view = useEditorViewStore.getState().view;
+    const inBeeld = blok ? eenhedenVan(bron).slice(eenhedenVan(bron).findIndex((e) => e.id === blok)).flatMap((e) => leesObjecten(e.tekst))[0] : undefined;
+    const o = inBeeld ?? (view ? objectOpRegel(bron, view.state.doc.lineAt(view.state.selection.main.head).number - 1) : undefined);
+    useObjectVenster.getState().toon(o ? o.code : "");
+  };
+  const toonPaneel = (tab: InhoudTab) => paneel.zet(paneel.open && paneel.tab === tab ? { open: false } : { open: true, tab });
   const groepen: LintGroep[] = [
-    { label: nl ? "Gegevens" : "Data", knoppen: [
-      { id: "gegevens", label: nl ? "Gegevens" : "Data", icoon: "project.properties", sprite: "standard", doe: () => toon() },
-      { id: "open", label: nl ? "Nog invullen" : "To fill in", icoon: "status.warning", sprite: "standard", doe: () => { if (!volgendeInvulplek()) toon("", true); } },
-      { id: "node", label: nl ? "Nieuw gegeven" : "New data node", icoon: "file.new", doe: () => invoegen('@node ⟨Naam⟩ "Omschrijving" : IfcLabel\n  waarde = ?\n@end') },
+    { label: T("Invullen", "Fill in"), knoppen: [
+      { id: "wizard", label: "Wizard", titel: T("Het rapport stap voor stap invullen", "Fill in the report step by step"), icoon: "form.field-group", sprite: "rapport", doe: () => wizard([id], "vragen") },
+      { id: "open", label: T("Volgende vraag", "Next question"), titel: T("Naar de volgende plek die nog ingevuld moet worden", "Go to the next place that still has to be filled in"), icoon: "nav.next-step", sprite: "rapport", doe: () => { if (!volgendeInvulplek()) toon("", true); } },
+      { id: "gegevens", label: T("Gegevens", "Data"), titel: T("De gegevens waar de tekst naar verwijst, zoals @Opdrachtgever", "The data the text refers to, such as @Opdrachtgever"), icoon: "template.fields", sprite: "rapport", klein: true, doe: () => toon() },
+      { id: "node", label: T("Nieuw gegeven", "New data item"), icoon: "form.field-add", sprite: "rapport", klein: true, doe: () => metEditor((v) => voegIn(v, { tekst: '@node ⟨Naam⟩ "Omschrijving" : IfcLabel\n  waarde = ?\n@end', regel: true } as Parameters<typeof voegIn>[1])) },
     ] },
-    ...(module === "bestek" ? [{ label: nl ? "Artikel" : "Article", knoppen: [
-      { id: "artikel", label: nl ? "Nieuw artikel" : "New article", icoon: "file.new", doe: () => useObjectVenster.getState().toon() },
-      { id: "artikel-nu", label: nl ? "Dit artikel" : "This article", titel: nl ? "Code en model van het artikel bij de cursor" : "Code and model link of the article at the cursor", icoon: "project.properties", sprite: "standard", doe: () => {
-        const view = useEditorViewStore.getState().view;
-        const bron = actieveBron()?.source ?? "";
-        const o = view && objectOpRegel(bron, view.state.doc.lineAt(view.state.selection.main.head).number - 1);
-        useObjectVenster.getState().toon(o ? o.code : "");
-      } },
+    ...(module === "bestek" && /^@article\b/m.test(actieveBron()?.source ?? "") ? [{ label: T("Bestek", "Specification"), knoppen: [
+      { id: "hoofdstukken", label: T("Hoofdstukken", "Chapters"), titel: T("Kiezen welke hoofdstukken in het bestek staan", "Choose which chapters are in the specification"), icoon: "report.chapter-add", sprite: "rapport", doe: () => wizard([id], "hoofdstukken") },
+      { id: "artikel", label: T("Artikel toevoegen", "Add article"), titel: T("Een artikel uit de catalogus, of een eigen artikel", "An article from the catalogue, or your own"), icoon: "list.item-add", sprite: "rapport", doe: () => useObjectVenster.getState().toon() },
+      { id: "artikel-nu", label: T("Artikel bewerken", "Edit article"), titel: T("Code, titel en modelkoppeling van het artikel in beeld", "Code, title and model link of the article in view"), icoon: "object.edit", sprite: "rapport", doe: ditArtikel },
     ] } as LintGroep] : []),
-    ...m.groepen.map((g): LintGroep => ({ label: nl ? g.nl : g.en, knoppen: g.knoppen.map((k) => ({ id: k.id, label: nl ? k.nl : k.en, icoon: k.icoon, sprite: k.sprite, doe: () => invoegen(k.tekst) })) })),
-    ...(module === "bestek" ? [{ label: nl ? "Bestand" : "File", knoppen: [
-      { id: "ifcx-op", label: nl ? "Bestek opslaan" : "Save specification", titel: "IFCX, .ifcspecification, OSF, SUF (.s01)", icoon: "file.export", doe: () => void bewaar(id, i18n.language) },
-      { id: "ifcx-in", label: nl ? "Bestek openen" : "Open specification", titel: "IFCX, .ifcspecification, OSF, SUF (.s01)", icoon: "ifc.import", doe: () => void openIfcx(nl ? "Dit is geen bestek als IFCX, OSF of SUF." : "This is not a specification as IFCX, OSF or SUF.", nl ? "Gegevens" : "Data") },
-    ] } as LintGroep] : []),
-    { label: nl ? "Uitvoer" : "Output", knoppen: [
-      { id: "voorbeeld", label: nl ? "Afdrukvoorbeeld" : "Print preview", icoon: "view.report-preview", sprite: "standard", doe: () => usePrintStore.getState().toonVoorbeeld([id], "bladen") },
+    ...m.groepen.map((g): LintGroep => ({ label: nl ? g.nl : g.en, knoppen: g.knoppen.map((k) => ({ id: k.id, label: nl ? k.nl : k.en, icoon: k.icoon, sprite: k.sprite, klein: k.klein, doe: () => invoegen(k.tekst) })) })),
+    { label: T("Nakijken", "Review"), knoppen: [
+      { id: "inhoud", label: T("Inhoud", "Contents"), titel: T("De hoofdstukken als boom naast de tekst", "The chapters as a tree next to the text"), icoon: "panel.model-tree", sprite: "standard", actief: paneel.open && paneel.tab === "inhoud", doe: () => toonPaneel("inhoud") },
+      { id: "controle", label: T("Controle", "Check"), titel: T("Wat nog open staat en wat niet klopt", "What is still open and what is wrong"), icoon: "report.validate", sprite: "rapport", actief: paneel.open && paneel.tab === "controle", doe: () => toonPaneel("controle") },
     ] },
+    ...(module === "bestek" ? [{ label: T("Bestand", "File"), knoppen: [
+      { id: "ifcx-op", label: T("Bestek opslaan", "Save specification"), titel: "IFCX, .ifcspecification, OSF, SUF (.s01)", icoon: "file.save-as", klein: true, doe: () => void bewaar(id, i18n.language) },
+      { id: "ifcx-in", label: T("Bestek openen", "Open specification"), titel: "IFCX, .ifcspecification, OSF, SUF (.s01)", icoon: "file.open", klein: true, doe: () => void openIfcx(nl ? "Dit is geen bestek als IFCX, OSF of SUF." : "This is not a specification as IFCX, OSF or SUF.", nl ? "Gegevens" : "Data") },
+    ] } as LintGroep] : []),
   ];
   useModuleLintVoor(id, nl ? m.nl : m.en, groepen);
   return null;

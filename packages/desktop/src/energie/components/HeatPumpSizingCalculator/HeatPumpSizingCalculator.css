@@ -40,7 +40,7 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--theme-text-secondary);
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .hp-result-value {
@@ -293,7 +293,7 @@
   font-weight: 600;
   font-family: 'JetBrains Mono', monospace;
   color: var(--theme-accent);
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.1em;
   padding: 8px 10px 4px;
 }

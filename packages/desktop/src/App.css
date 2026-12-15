@@ -88,7 +88,7 @@ body,
   transform: rotate(180deg);
   font-size: var(--oa-size-label);
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
   letter-spacing: 1px;
 }
@@ -109,7 +109,7 @@ body,
 .left-panel-title {
   font-size: var(--oa-size-label);
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.5px;
   color: var(--theme-accent-tint);
 }
@@ -246,7 +246,7 @@ body,
   writing-mode: vertical-lr;
   font-size: var(--oa-size-label);
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   white-space: nowrap;
   letter-spacing: 1px;
 }
@@ -267,7 +267,7 @@ body,
 .right-panel-title {
   font-size: var(--oa-size-label);
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.5px;
   color: var(--theme-accent-tint);
 }
@@ -528,7 +528,7 @@ button, input, select, textarea {
 .werk-paneel-titel {
   font-size: var(--oa-size-label);
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.5px;
   color: var(--theme-accent-tint);
 }
@@ -597,3 +597,6 @@ button, input, select, textarea {
 .werkruimte-leeg-keuzes button.primair { border-color: var(--theme-accent); background: color-mix(in srgb, var(--theme-accent) 10%, transparent); }
 .werkruimte-leeg-keuzes b { font-size: 13px; }
 .werkruimte-leeg-keuzes span { font-size: 12px; color: var(--theme-text-secondary); line-height: 1.35; }
+
+/* Bij een document staat de code rechts: je hebt hem zelden nodig. */
+.split-tab-rechts { margin-left: auto; }

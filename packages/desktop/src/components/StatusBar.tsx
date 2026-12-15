@@ -38,11 +38,6 @@ export default function StatusBar() {
 
       <div className="status-bar-right">
         <McpStatusItem />
-        <div className="status-separator" />
-        <div className="status-item">
-          <span className="status-item-label">{t("zoom")}:</span>
-          <span className="status-item-value">100%</span>
-        </div>
       </div>
     </div>
   );

@@ -62,7 +62,7 @@
   font-weight: 500;
   font-family: 'JetBrains Mono', monospace;
   color: var(--theme-accent);
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.1em;
   margin-bottom: 8px;
 }

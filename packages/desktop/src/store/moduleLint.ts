@@ -38,6 +38,9 @@ interface ModuleLint {
   wis: (eigenaar: string) => void;
 }
 
+/** De schermen Model en Bouwplaats zijn geen rapport: zij houden een eigen tab in het lint. */
+export const isSchermLint = (eigenaar: string | null) => eigenaar === "__model__" || eigenaar === "__bouwmodel__";
+
 export const useModuleLint = create<ModuleLint>((set, get) => ({
   eigenaar: null,
   titel: "",

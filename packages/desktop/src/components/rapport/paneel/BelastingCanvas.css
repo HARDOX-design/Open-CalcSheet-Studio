@@ -183,7 +183,7 @@
   font-size: 10px;
   font-weight: 600;
   letter-spacing: 0.5px;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--theme-accent-tint, #b45309);
 }
 

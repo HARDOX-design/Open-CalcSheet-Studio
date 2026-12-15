@@ -17,24 +17,34 @@ export default function BimKern() {
   useEffect(() => (plek.current ? toonBimKern(plek.current) : undefined), []);
   useEffect(() => void bimOpenModel(), [ids, stand]);
 
-  const k = (id: string, n: string, e: string, icoon: string, klein = true): LintKnop => ({ id, label: nl ? n : e, icoon, sprite: "standard", klein, doe: () => bimOpdracht(id) });
+  const k = (id: string, n: string, e: string, icoon: string, klein = true): LintKnop => ({ id, label: nl ? n : e, icoon: icoon.replace("rapport:", ""), sprite: icoon.startsWith("rapport:") ? "rapport" : "standard", klein, doe: () => bimOpdracht(id) });
   useModuleLintVoor(MODEL_ID, nl ? "Model" : "Model", [
     { label: "Model", knoppen: [{ id: "koppelen", label: t("model.koppelen"), icoon: "ifc.import", doe: () => void koppelModel() }] },
-    { label: "Camera", knoppen: [
-      k("camera.fit", "Passend", "Fit", "view.fit", false), k("camera.iso", "Iso", "Iso", "view.orbit"), k("camera.top", "Boven", "Top", "view.orbit"), k("camera.front", "Voor", "Front", "view.orbit"),
-      k("camera.right", "Rechts", "Right", "view.orbit"), k("camera.perspective", "Perspectief", "Perspective", "view.orbit"), k("camera.ortho", "Orthografisch", "Orthographic", "view.fit"),
+    // In de volgorde van het werk: kijken, hoe het eruitziet, welke elementen, doorsnijden, meten.
+    { label: nl ? "Aanzicht" : "View", knoppen: [
+      k("camera.fit", "Passend", "Fit", "view.fit", false), k("camera.iso", "Schuin", "Isometric", "rapport:view.isometric", false),
+      k("camera.top", "Boven", "Top", "rapport:view.top"), k("camera.front", "Voor", "Front", "rapport:view.front"), k("camera.right", "Rechts", "Right", "rapport:view.right"),
+      k("camera.perspective", "Perspectief", "Perspective", "rapport:camera.open"), k("camera.ortho", "Evenwijdig", "Parallel", "rapport:drawing.plan"),
     ] },
-    { label: nl ? "Weergave" : "Display", knoppen: [
-      k("view.solid", "Volledig", "Solid", "view.orbit"), k("view.wireframe", "Draadmodel", "Wireframe", "view.orbit"), k("view.edges", "Randen", "Edges", "view.orbit"),
-      k("view.hidden", "Verborgen lijnen", "Hidden line", "view.orbit"), k("view.shadows", "Schaduw", "Shadows", "view.orbit"), k("view.grid", "Raster", "Grid", "view.orbit"),
+    { label: nl ? "Stijl" : "Style", knoppen: [
+      k("view.solid", "Volledig", "Solid", "rapport:mesh.closed"), k("view.hidden", "Verborgen lijnen", "Hidden line", "rapport:mesh.faces"), k("view.wireframe", "Draadmodel", "Wireframe", "rapport:mesh.surface"),
     ] },
-    { label: nl ? "Selectie" : "Selection", knoppen: [k("object.hide", "Verbergen", "Hide", "view.orbit"), k("object.isolate", "Isoleren", "Isolate", "view.orbit"), k("object.show-all", "Alles tonen", "Show all", "view.orbit")] },
+    { label: nl ? "Aan en uit" : "On and off", knoppen: [
+      k("view.edges", "Randen", "Edges", "rapport:draw.polygon"), k("view.shadows", "Schaduw", "Shadows", "rapport:theme.light"), k("view.grid", "Raster", "Grid", "rapport:view.grid"),
+    ] },
+    { label: nl ? "Elementen" : "Elements", knoppen: [
+      k("object.isolate", "Isoleren", "Isolate", "rapport:section.fit-selection", false),
+      k("object.hide", "Verbergen", "Hide", "rapport:object.hide"), k("object.show-all", "Alles tonen", "Show all", "rapport:object.show"), k("view.explode", "Uit elkaar", "Explode", "rapport:object.layers"),
+    ] },
     { label: nl ? "Doorsnede" : "Section", knoppen: [
-      k("section.box", "Doorsnedebox", "Section box", "section.box", false), k("section.plane", "Doorsnedevlak", "Section plane", "section.box", false),
-      k("section.flip", "Omdraaien", "Flip", "view.orbit"), k("section.selection", "Om selectie", "To selection", "view.fit"), k("section.reset", "Herstellen", "Reset", "view.reset-camera"),
+      k("section.box", "Doorsnedebox", "Section box", "section.box", false), k("section.plane", "Doorsnedevlak", "Section plane", "rapport:section.plane-x", false),
+      k("section.selection", "Om selectie", "To selection", "rapport:section.fit-selection"), k("section.flip", "Omdraaien", "Flip", "rapport:transform.mirror"), k("section.reset", "Doorsnede wissen", "Clear section", "rapport:section.reset-box"),
     ] },
-    { label: nl ? "Meten" : "Measure", knoppen: [k("measure.distance", "Afstand", "Distance", "measure.distance", false), k("measure.angle", "Hoek", "Angle", "measure.distance"), k("measure.area", "Oppervlakte", "Area", "measure.distance"), k("measure.clear", "Wissen", "Clear", "status.error")] },
-    { label: nl ? "Panelen" : "Panels", knoppen: [k("view.left", "Verkenner", "Explorer", "panel.left"), k("view.right", "Eigenschappen", "Properties", "panel.right"), k("view.explode", "Uit elkaar", "Explode", "view.orbit")] },
+    { label: nl ? "Meten" : "Measure", knoppen: [
+      k("measure.distance", "Afstand", "Distance", "measure.distance", false),
+      k("measure.angle", "Hoek", "Angle", "rapport:measure.angle"), k("measure.area", "Oppervlakte", "Area", "rapport:measure.area"), k("measure.clear", "Maten wissen", "Clear measures", "status.error"),
+    ] },
+    { label: nl ? "Panelen" : "Panels", knoppen: [k("view.left", "Verkenner", "Explorer", "panel.left"), k("view.right", "Eigenschappen", "Properties", "panel.right")] },
   ]);
   return (
     <div ref={plek} className="bim-kern-plek">

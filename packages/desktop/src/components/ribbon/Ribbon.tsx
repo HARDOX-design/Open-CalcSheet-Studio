@@ -8,7 +8,7 @@ import SpreadsheetTab from "./SpreadsheetTab";
 import PdfTab from "./PdfTab";
 import ModuleTab from "./ModuleTab";
 import RapportenTab from "./RapportenTab";
-import { useModuleLint } from "../../store/moduleLint";
+import { isSchermLint, useModuleLint } from "../../store/moduleLint";
 import TekenenTab from "../tekenen/TekenenTab";
 import { toonTekenen, useTeken, verbergTekenen } from "../tekenen/tekenStore";
 import { useEditorViewStore } from "../../store/editorViewStore";
@@ -37,8 +37,8 @@ const MET_SPREADSHEET = [...TABS, "spreadsheet"] as const;
 const MET_PDF = [...TABS, "pdf"] as const;
 /**
  * Een blad of scherm van de extensie Requirements (plan, bestek, oppervlakte, PvE, Bbl,
- * energie, opleverdossier, quickscan, bouwmodel) heeft een eigen tab, met zijn eigen naam
- * (store/moduleLint.ts).
+ * energie, opleverdossier, quickscan) zet zijn knoppen in de tab Rapporten en Requirements
+ * (store/moduleLint.ts); de schermen Model en Bouwplaats hebben een eigen tab.
  */
 type TabId = (typeof MET_SPREADSHEET)[number] | (typeof MET_PDF)[number] | "module";
 
@@ -52,7 +52,9 @@ export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, o
   const moduleTitel = useModuleLint((s) => (s.eigenaar ? s.titel : null));
   const moduleEigenaar = useModuleLint((s) => s.eigenaar);
   const basis: readonly TabId[] = spreadsheet ? MET_SPREADSHEET : pdf ? MET_PDF : TABS;
-  const tabs: readonly TabId[] = moduleTitel ? [...basis, "module"] : basis;
+  // Een rapport heeft geen eigen tab: zijn knoppen staan in Rapporten en Requirements.
+  const eigenTab = moduleEigenaar !== null && isSchermLint(moduleEigenaar);
+  const tabs: readonly TabId[] = moduleTitel && eigenTab ? [...basis, "module"] : basis;
   const [activeTab, setActiveTab] = useState<TabId>("calc");
   const [prevTab, setPrevTab] = useState<TabId | null>(null);
   const [animating, setAnimating] = useState(false);
@@ -133,8 +135,8 @@ export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, o
   useEffect(() => {
     if (vorigeModule.current === moduleEigenaar) return;
     vorigeModule.current = moduleEigenaar;
-    if (moduleEigenaar) switchTab("module");
-    else if (activeTab === "module") switchTab("calc");
+    if (moduleEigenaar) switchTab(isSchermLint(moduleEigenaar) ? "module" : "rapporten");
+    else if (activeTab === "module" || activeTab === "rapporten") switchTab("calc");
   }, [moduleEigenaar, activeTab, switchTab]);
 
   // Een view van een tekenblad gaat open: de tab Tekenen erbij.

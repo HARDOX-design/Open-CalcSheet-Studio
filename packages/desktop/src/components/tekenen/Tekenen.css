@@ -35,7 +35,7 @@
 .tk-titel {
   font-size: var(--oa-size-label);
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.5px;
   color: var(--theme-accent-tint);
   white-space: nowrap;
@@ -275,7 +275,7 @@
   font-size: var(--oa-size-label);
   font-weight: 600;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .tk-knop-klein {
@@ -399,7 +399,7 @@ textarea.tk-veld {
   color: var(--theme-text-secondary);
   font-size: 10px;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .tk-maat > label {

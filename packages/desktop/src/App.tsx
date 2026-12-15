@@ -2,6 +2,7 @@ import { useState, useEffect, useCallback, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { useModuleKiezer } from "./store/moduleKiezer";
 import { moduleVan } from "./modules/modules";
+import InhoudPaneel from "./modules/InhoudPaneel";
 import i18next from "./i18n/config";
 import TitleBar from "./components/TitleBar";
 import Ribbon from "./components/ribbon/Ribbon";
@@ -404,7 +405,16 @@ export default function App() {
     setVariantenOpen(false);
     setControleOpen(false);
   }, [codeVerzoek, sluitVoorbeeld]);
-  const tabBalk = actief && !toontProjectGegevens && (pdfBlad || spreadsheetBlad || markdownBlad || graafBlad || tekenBlad || jupyterBlad || marimoBlad || eisenBlad || requirementsBlad) ? (
+  // Een rapporttekst is een document: alleen het vel, de tekst erachter en het voorbeeld.
+  const documentBlad = !!actief && typeof actief.source === "string" && moduleVan(actief.source) !== null;
+  const tabBalk = actief && !toontProjectGegevens && documentBlad ? (
+    <div className="split-tabs">
+      <button className={`split-tab${!printVoorbeeld && toontCanvas ? " active" : ""}`} onClick={() => { sluitVoorbeeld(); setCanvasGekozen(true); setVariantenOpen(false); setControleOpen(false); }}>{t("documentBlad.tab")}</button>
+      <button className={`split-tab${printVoorbeeld && printSelectie !== null ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
+      {exemplaren.length > 1 && <button className={`split-tab${printVoorbeeld && printSelectie === null ? " active" : ""}`} onClick={() => toonVoorbeeld(null, "bladen")}>{t("algemeen.rapportvoorbeeld")}</button>}
+      <button className={`split-tab split-tab-rechts${!printVoorbeeld && !toontCanvas && !toontVarianten && !toontControle ? " active" : ""}`} title={t("documentBlad.codeUitleg")} onClick={() => kiesWeergave("cu")}>{t("documentBlad.code")}</button>
+    </div>
+  ) : actief && !toontProjectGegevens && (pdfBlad || spreadsheetBlad || markdownBlad || graafBlad || tekenBlad || jupyterBlad || marimoBlad || eisenBlad || requirementsBlad) ? (
     <div className="split-tabs">
       <button className={`split-tab${printVoorbeeld ? "" : " active"}`} onClick={() => sluitVoorbeeld()}>{t(requirementsBlad ? requirementsTabSleutel(actief) : pdfBlad ? "pdf.tab" : eisenBlad ? "eisen.tab" : jupyterBlad ? "jupyter.tab" : marimoBlad ? "marimo.tab" : tekenBlad ? "tekenblad.tab" : graafBlad ? "graaf.tab" : spreadsheetBlad ? "spreadsheet.tab" : "markdown.tab")}</button>
       <button className={`split-tab${printVoorbeeld && printSelectie !== null ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
@@ -545,6 +555,7 @@ export default function App() {
       <DocumentBar />
       <main className="main-view" style={{ flex: 1, minHeight: 0, display: "flex" }}>
         <ProjectBrowser />
+        <InhoudPaneel />
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
           {rapportWerkruimte ? (
             <>
@@ -617,9 +628,11 @@ export default function App() {
             <>
               {tabBalk}
               <div style={{ flex: 1, minHeight: 0 }}>
-                <WerkPaneel titel={t("canvas.paneel")} info={<><RapportPlek blad={actief.id} /><EisenBijBlad blad={actief.id} /><UcInfo blad={actief.id} /></>}>
-                  <CanvasBladWeergave key={actief.id} ex={actief} />
-                </WerkPaneel>
+                {documentBlad ? <CanvasBladWeergave key={actief.id} ex={actief} /> : (
+                  <WerkPaneel titel={t("canvas.paneel")} info={<><RapportPlek blad={actief.id} /><EisenBijBlad blad={actief.id} /><UcInfo blad={actief.id} /></>}>
+                    <CanvasBladWeergave key={actief.id} ex={actief} />
+                  </WerkPaneel>
+                )}
               </div>
             </>
           ) : graafBlad ? (

@@ -47,6 +47,21 @@ export function projectBlok(gegevens: Readonly<Record<string, string | undefined
   return ["@project", ...["name", "number", "client", "location", "municipality"].map(regel), "@end", ""].join("\n");
 }
 
+/** Zet projectgegevens in het blok `@project` van een tekst; is er geen blok, dan komt het bovenaan. */
+export function zetProjectBlok(bron: string, waarden: Readonly<Record<string, string>>): string {
+  const eng = Object.fromEntries(Object.entries(NAMEN).map(([e, n]) => [n, e]));
+  const regel = (k: string, v: string) => `  ${eng[k] ?? k} = ${v.replace(/\s+/g, " ").trim()}`.trimEnd();
+  const blok = new RegExp(BLOK_RE.source, "im").exec(bron);
+  if (!blok) return `@project\n${Object.entries(waarden).filter(([, v]) => v.trim()).map(([k, v]) => regel(k, v)).join("\n")}\n@end\n\n${bron}`;
+  const regels = blok[0].split("\n");
+  for (const [k, v] of Object.entries(waarden)) {
+    const i = regels.findIndex((r) => { const m = REGEL_RE.exec(r); return !!m && (NAMEN[m[1]] ?? m[1]) === k; });
+    if (i >= 0) regels[i] = regel(k, v);
+    else if (v.trim()) regels.splice(regels.length - 1, 0, regel(k, v));
+  }
+  return bron.slice(0, blok.index) + regels.join("\n") + bron.slice(blok.index + blok[0].length);
+}
+
 /** Opent het blad met de projectgegevens; is dat er nog niet, dan komt het erbij. */
 export function openProjectBlad(naam: string): void {
   const s = useProjectStore.getState();

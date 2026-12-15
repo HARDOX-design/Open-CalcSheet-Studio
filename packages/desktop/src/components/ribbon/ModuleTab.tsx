@@ -36,9 +36,10 @@ function Knop({ k }: { k: LintKnop }) {
 /**
  * Het lint van de module die openstaat: de groepen en knoppen die zijn editor aanmeldt
  * (store/moduleLint.ts). Is dat een Requirements-blad, dan komt er een groep Template bij om het
- * blad als eigen rapporttemplate te bewaren (requirements/templates/).
+ * blad als eigen rapporttemplate te bewaren (requirements/templates/). Bij een rapport staan deze
+ * groepen in de tab Rapporten en Requirements (RapportenTab.tsx).
  */
-export default function ModuleTab() {
+export function ModuleGroepen() {
   const { t } = useTranslation("rapporttemplates");
   const groepen = useModuleLint((s) => s.groepen);
   const eigenaar = useModuleLint((s) => s.eigenaar);
@@ -50,8 +51,7 @@ export default function ModuleTab() {
       }]
     : groepen;
   return (
-    <div className="ribbon-content">
-      <div className="ribbon-groups">
+    <>
         {alle.map((g) => (
           <RibbonGroup key={g.label} label={g.label}>
             {inStapels(g.knoppen).map((x) =>
@@ -63,7 +63,11 @@ export default function ModuleTab() {
             )}
           </RibbonGroup>
         ))}
-      </div>
-    </div>
+    </>
   );
+}
+
+/** De eigen tab van een scherm dat geen rapport is: Model, Bouwplaats. */
+export default function ModuleTab() {
+  return <div className="ribbon-content"><div className="ribbon-groups"><ModuleGroepen /></div></div>;
 }

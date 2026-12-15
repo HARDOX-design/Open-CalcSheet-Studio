@@ -108,7 +108,7 @@
   font-size: 12px;
   font-weight: 600;
   color: var(--theme-text-secondary);
-  text-transform: uppercase;
+  text-transform: none;
 }
 
 .uvalue-result-value {

@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
+import { useWizard } from "../../modules/wizardStand";
 import { useTranslation } from "react-i18next";
 import i18next from "../../i18n/config";
 import { isNederlands } from "../../i18n/talen";
@@ -529,7 +530,7 @@ export default function ModuleKiezer() {
     setGekozen(null);
   };
 
-  const toevoegen = (item: Item | null) => {
+  const toevoegen = (item: Item | null, metWizard = false) => {
     if (item?.templateId === TEKEN_BLAD) {
       voegTekenbladToe(tw("kiezer.leeg.tekening"), tw("tekenblad.viewNaam", { n: 1 }));
       setGekozen(null);
@@ -548,7 +549,7 @@ export default function ModuleKiezer() {
     }
     // Een rapporttemplate van Requirements: één of meer bladen (requirements/templates/).
     if (item?.id.startsWith(TEMPLATE_KEUZE)) {
-      void voegKeuzeToe(item.id, alsRapport);
+      void voegKeuzeToe(item.id, alsRapport).then((bladen) => { if (metWizard) useWizard.getState().toon(bladen); });
       afbreken();
       return;
     }
@@ -580,11 +581,16 @@ export default function ModuleKiezer() {
       <button className="settings-btn settings-btn-secondary" onClick={afbreken}>{tw(kiest ? "common:cancel" : "common:close")}</button>
       {kiest && (
         <button
-          className="settings-btn settings-btn-primary"
+          className={`settings-btn ${tab === "rapporten" ? "settings-btn-secondary" : "settings-btn-primary"}`}
           disabled={!gekozen}
           onClick={() => toevoegen(gekozen)}
         >
           {tw("kiezer.toevoegen")}
+        </button>
+      )}
+      {tab === "rapporten" && (
+        <button className="settings-btn settings-btn-primary" title={tw("kiezer.metWizardUitleg")} disabled={!gekozen} onClick={() => toevoegen(gekozen, true)}>
+          {tw("kiezer.metWizard")}
         </button>
       )}
     </>

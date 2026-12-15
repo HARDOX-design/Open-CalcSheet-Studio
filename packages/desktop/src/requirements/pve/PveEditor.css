@@ -17,7 +17,7 @@
 .pve-eis { border: 1px solid var(--theme-border); border-radius: 4px; padding: 8px 10px; margin: 0 0 10px; }
 .pve-eis-kop { display: flex; gap: 8px; align-items: center; }
 .pve-eis-kop input.pve-naam { flex: 1; font-size: 13px; font-weight: 600; padding: 3px 5px; }
-.pve-herkomst { color: var(--theme-text-secondary); font-size: 10px; text-transform: uppercase; letter-spacing: 0.03em; }
+.pve-herkomst { color: var(--theme-text-secondary); font-size: 10px; text-transform: none; letter-spacing: 0.03em; }
 .pve-velden { display: grid; grid-template-columns: repeat(auto-fill, minmax(190px, 1fr)); gap: 6px 14px; margin: 8px 0 4px; }
 .pve-veld { display: grid; gap: 2px; font-size: 11px; color: var(--theme-text-secondary); }
 .pve-bereik { display: flex; gap: 4px; align-items: center; color: var(--theme-text-secondary); }
