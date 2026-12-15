@@ -122,3 +122,18 @@
 @media (prefers-reduced-motion: reduce) {
   .ribbon-content-panel { animation: none !important; }
 }
+
+/* ── Een lintknop die aan staat: een gevuld vlak, dus in één blik te zien ── */
+.ribbon-btn.active, .ribbon-btn.small.active { background: color-mix(in srgb, var(--oa-accent) 24%, var(--schil-lint)); border-color: var(--oa-accent); border-radius: 5px; box-shadow: none; }
+.ribbon-btn.active .ribbon-btn-label { color: var(--oa-text); font-weight: 600; }
+.ribbon-btn:disabled { opacity: 0.38; }
+/* Een knop met keuzes: een pijltje achter het woord, dat blijft staan in een volle groep. */
+.lint-keuze .ribbon-btn-label::after { content: ""; display: inline-block; width: 5px; height: 5px; margin: 0 1px 2px 6px; border: solid currentColor; border-width: 0 1.5px 1.5px 0; transform: rotate(45deg); }
+.lint-keuze[aria-expanded="true"] { background: var(--oa-hover); }
+.lint-keuze-rij { height: 30px; }
+.lint-keuze-rij .ribbon-btn-icon .oa-b2-16 { display: none; }
+.lint-keuze-rij .ribbon-btn-icon svg.oa-icon { width: 20px; height: 20px; }
+.lint-keuze-rij.gekozen { background: color-mix(in srgb, var(--oa-accent) 24%, var(--oa-panel)); font-weight: 600; }
+.ribbon-btn.lint-keuze { min-width: 112px; }
+/* De groepsnamen op één lijn, ook naast een stapel van drie. */
+.ribbon-group-content { flex: 0 0 72px; height: 72px; }

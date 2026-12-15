@@ -1,6 +1,9 @@
+import { useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import RibbonGroup from "./RibbonGroup";
 import RibbonButton from "./RibbonButton";
 import RibbonButtonStack from "./RibbonButtonStack";
+import { Uitklap } from "./RekentaalTab";
 import { b2 } from "./calcIcons";
 import { useTranslation } from "react-i18next";
 import { useModuleLint, type LintGroep, type LintKnop } from "../../store/moduleLint";
@@ -19,7 +22,39 @@ function inStapels(knoppen: LintKnop[]): (LintKnop | LintKnop[])[] {
   return uit;
 }
 
+/** Een knop met keuzes: hij toont de keuze die geldt, en klapt de andere eronder uit. */
+function KeuzeKnop({ k }: { k: LintKnop }) {
+  const [open, setOpen] = useState(false);
+  const anker = useRef<HTMLSpanElement>(null);
+  const keuzes = k.keuzes ?? [];
+  const nu = keuzes.find((x) => x.actief) ?? k;
+  return (
+    <span ref={anker} className="rekentaal-menu-anker">
+      <button type="button" className={`ribbon-btn lint-keuze${k.klein ? " small" : ""}`} title={k.titel ?? k.label} disabled={k.uitgeschakeld}
+        aria-haspopup="menu" aria-expanded={open} onClick={() => setOpen((o) => !o)}>
+        <div className="ribbon-btn-icon" dangerouslySetInnerHTML={{ __html: b2(nu.icoon, nu.sprite ?? "calculations") }} />
+        <span className="ribbon-btn-label">{nu.label}</span>
+      </button>
+      {open && anker.current && createPortal(
+        <Uitklap anker={anker.current} onSluit={() => setOpen(false)} className="rekentaal-menu">
+          <div className="rekentaal-menu-sectie" role="menu">
+            {keuzes.map((x) => (
+              <button key={x.id} type="button" role="menuitemradio" aria-checked={!!x.actief} disabled={x.uitgeschakeld} className={`rekentaal-menu-rij lint-keuze-rij${x.actief ? " gekozen" : ""}`}
+                onClick={() => { x.doe(); setOpen(false); }}>
+                <span className="ribbon-btn-icon" dangerouslySetInnerHTML={{ __html: b2(x.icoon, x.sprite ?? "calculations") }} />
+                <span>{x.label}</span>
+              </button>
+            ))}
+          </div>
+        </Uitklap>,
+        document.body,
+      )}
+    </span>
+  );
+}
+
 function Knop({ k }: { k: LintKnop }) {
+  if (k.keuzes) return <KeuzeKnop k={k} />;
   return (
     <RibbonButton
       icon={b2(k.icoon, k.sprite ?? "calculations")}

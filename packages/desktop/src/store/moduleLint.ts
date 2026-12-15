@@ -21,6 +21,8 @@ export interface LintKnop {
   actief?: boolean;
   uitgeschakeld?: boolean;
   klein?: boolean;
+  /** Keuzes onder deze knop: hij klapt uit, en toont zelf de keuze die geldt. */
+  keuzes?: LintKnop[];
   doe: () => void;
 }
 
@@ -60,13 +62,15 @@ export const useModuleLint = create<ModuleLint>((set, get) => ({
 export function useModuleLintVoor(eigenaar: string, titel: string, groepen: LintGroep[]) {
   const laatste = useRef(groepen);
   laatste.current = groepen;
-  const sleutel = JSON.stringify([titel, groepen.map((g) => [g.label, g.knoppen.map((k) => [k.id, k.label, k.icoon, k.titel, k.actief, k.uitgeschakeld, k.klein])])]);
+  const beeld = (k: LintKnop): unknown[] => [k.id, k.label, k.icoon, k.titel, k.actief, k.uitgeschakeld, k.klein, k.keuzes?.map(beeld)];
+  const sleutel = JSON.stringify([titel, groepen.map((g) => [g.label, g.knoppen.map(beeld)])]);
   useEffect(() => {
-    const doe = (id: string) => () => laatste.current.flatMap((g) => g.knoppen).find((k) => k.id === id)?.doe();
+    const doe = (id: string) => () => laatste.current.flatMap((g) => g.knoppen).flatMap((k) => [k, ...(k.keuzes ?? [])]).find((k) => k.id === id)?.doe();
+    const metDoe = (k: LintKnop): LintKnop => ({ ...k, doe: doe(k.id), keuzes: k.keuzes?.map(metDoe) });
     useModuleLint.getState().zet(
       eigenaar,
       titel,
-      laatste.current.map((g) => ({ ...g, knoppen: g.knoppen.map((k) => ({ ...k, doe: doe(k.id) })) })),
+      laatste.current.map((g) => ({ ...g, knoppen: g.knoppen.map(metDoe) })),
     );
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [eigenaar, sleutel]);

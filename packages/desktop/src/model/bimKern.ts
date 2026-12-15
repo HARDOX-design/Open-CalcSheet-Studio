@@ -1,7 +1,8 @@
 /**
  * De 3D-kern van Open BIM Suite in het scherm Model: de webversie van die kern in een iframe
  * (src-tauri: `bimviewer`), zonder zijn eigen vensterrand. Het lint van CalcSheet stuurt hem aan
- * met berichten: `{open, bytes}`, `{command}`, `{language}` en `{dark}`.
+ * met berichten: `{open, bytes}`, `{command}`, `{language}` en `{dark}`. De kern meldt zelf welke
+ * opdrachten aan staan en welke nu niet kunnen: `{state: {on, off}}`.
  *
  * Er is één iframe voor de hele app, en hij blijft bestaan als het scherm dichtgaat: een groot
  * model hoeft zo maar één keer gelezen te worden. Hij hangt aan de body en ligt precies over de
@@ -12,8 +13,9 @@ import i18next from "i18next";
 import { MODEL_ID, useProjectStore } from "../store/projectStore";
 import { bronBytes, isTauri } from "./modelLader";
 
+// `aan` en `kanNiet`: welke opdrachten van de kern aan staan of nu niet kunnen, voor de knoppen in het lint.
 export type KernStand = "uit" | "laden" | "klaar" | "fout";
-export const useBimKern = create<{ stand: KernStand; melding: string; aanwezig: boolean | null }>(() => ({ stand: "uit", melding: "", aanwezig: null }));
+export const useBimKern = create<{ stand: KernStand; melding: string; aanwezig: boolean | null; aan: string[]; kanNiet: string[] }>(() => ({ stand: "uit", melding: "", aanwezig: null, aan: [], kanNiet: [] }));
 
 let frame: HTMLIFrameElement | null = null;
 let open = "";
@@ -91,6 +93,8 @@ function maak(): void {
       stuur({ language: i18next.language });
       stuur({ dark: donker() });
       void bimOpenModel();
+    } else if (e.data.state) {
+      useBimKern.setState({ aan: e.data.state.on ?? [], kanNiet: e.data.state.off ?? [] });
     } else if (e.data.viewer === "fout" && useBimKern.getState().stand !== "klaar") {
       useBimKern.setState({ stand: "fout", melding: String(e.data.melding ?? "") });
     }

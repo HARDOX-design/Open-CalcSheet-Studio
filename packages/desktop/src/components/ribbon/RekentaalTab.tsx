@@ -171,7 +171,7 @@ export default function RekentaalTab() {
         <RibbonGroup label={w.groep("bibliotheek")}>
           <RibbonButton icon={b2("data.table", "standard")} label={t("lint.knop.formules")} title={t("formules.titel")}
             size="large" disabled={!open} onClick={() => setFormules(true)} />
-          <RibbonButton icon={b2("calculation.load", "calculations")} label={t("lint.knop.gewichten")} title={tg("sectieUitleg")}
+          <RibbonButton icon={b2("rapport.gewicht", "rapport")} label={t("lint.knop.gewichten")} title={tg("sectieUitleg")}
             size="large" onClick={() => setGewichten(true)} />
         </RibbonGroup>
         <RibbonGroup label={nl ? "Weergave" : "View"}>

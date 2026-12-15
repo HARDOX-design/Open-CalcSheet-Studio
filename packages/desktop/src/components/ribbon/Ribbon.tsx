@@ -132,9 +132,20 @@ export default function Ribbon({ onFileTabClick, onSettingsClick, onHelpClick, o
   // Een blad van Requirements open: meteen zijn lint; weg ervan: terug naar Start. Van het
   // ene blad naar het andere blijft het lint op het blad.
   const vorigeModule = useRef(moduleEigenaar);
+  // De IFC-tab legt zijn eigen beeld over het blad. Dat telt niet als weggaan: wie daarna een
+  // andere tab kiest, krijgt die tab, en niet opnieuw die van het blad.
+  const onderIfc = useRef<string | null>(null);
   useEffect(() => {
     if (vorigeModule.current === moduleEigenaar) return;
+    const vorige = vorigeModule.current;
     vorigeModule.current = moduleEigenaar;
+    if (!moduleEigenaar && activeTab === "ifc") {
+      onderIfc.current = vorige;
+      return;
+    }
+    const terug = moduleEigenaar !== null && moduleEigenaar === onderIfc.current;
+    onderIfc.current = null;
+    if (terug) return;
     if (moduleEigenaar) switchTab(isSchermLint(moduleEigenaar) ? "module" : "rapporten");
     else if (activeTab === "module" || activeTab === "rapporten") switchTab("calc");
   }, [moduleEigenaar, activeTab, switchTab]);
