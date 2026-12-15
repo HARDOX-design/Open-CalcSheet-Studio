@@ -40,3 +40,17 @@
 .node-aanvuller code { flex: none; font-size: 11.5px; }
 .node-aanvuller span { flex: 1; min-width: 0; overflow: hidden; text-overflow: ellipsis; color: var(--oa-text-secondary, #666); text-align: right; }
 .node-aanvuller li.is-open span { color: #b7791f; }
+
+/* Wat nog ingevuld moet worden valt op het scherm op; op papier staat het zoals de huisstijl het zet. */
+@media screen { .ifc-calc .calc-node.rb-open { background: #fdf0d5; color: #7a4a00; border-radius: 2px; padding: 0 2px; } .ifc-calc .calc-node.rb-open:hover { background: #f8dfa8; } }
+.gegevens-lijst tr.gegevens-groep th { position: static; padding: 12px 6px 4px; font-size: 12.5px; border-top: 0; background: none; }
+.gegevens-lijst tr.gegevens-groep code { margin-left: 8px; font-weight: 400; color: var(--oa-text-secondary); }
+.gegevens-lijst td small code { font-size: 11px; }
+
+/* Een invulplek in een rapporttekst: op het scherm aan te klikken, net als een gegeven. */
+@media screen { .ifc-calc .rb-open:not(.calc-node) { cursor: pointer; } .ifc-calc .rb-open:not(.calc-node):hover { outline: 1px solid #c08a2e; } }
+.invulplek-venster { display: grid; gap: 8px; padding: 14px; }
+.invulplek-venster label { font-size: 13px; line-height: 1.4; }
+.invulplek-venster textarea { font: inherit; font-size: 13px; padding: 6px 8px; border: 1px solid var(--oa-border); border-radius: 4px; background: var(--oa-raised); color: var(--oa-text); resize: vertical; }
+.invulplek-knoppen { display: flex; gap: 8px; align-items: center; }
+.invulplek-knoppen span { flex: 1; font-size: 11.5px; color: var(--oa-text-secondary); }

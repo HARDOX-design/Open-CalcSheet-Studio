@@ -23,8 +23,11 @@ export interface Tekstplek {
   y: number;
   pt: number;
   kleur: string;
-  /** Naam van een letter uit `letters`. */
+  /** Naam van een letter uit `letters`; leeg als het pakket het bestand niet heeft. */
   letter: string;
+  /** Zonder bestand: de terugvalletter vet of cursief, zoals de naam van de letter zegt (LetterBold). */
+  vet?: true;
+  cursief?: true;
 }
 
 export interface Huisstijlpakket {
@@ -144,6 +147,8 @@ export async function leesHuisstijlpakket(bron: Pakketbestanden, beeld: MaakBeel
   };
   const gewoon = gebruik(str(f.body));
   const vet = gebruik(str(f.heading)) || gewoon;
+  // De rol noemt een letter voor koppen, maar het bestand is er niet.
+  const vetMist = !!str(f.heading) && !gebruik(str(f.heading));
   const cursief = gebruik(str(f.italic)) || gewoon;
 
   const kleuren: Huisstijlpakket["kleuren"] = {
@@ -155,9 +160,18 @@ export async function leesHuisstijlpakket(bron: Pakketbestanden, beeld: MaakBeel
     tabelkoptekst: kleur(k.table_header_text, "#ffffff"),
     lijn: kleur(k.separator, "#d5d9dd"),
   };
-  const opPlek = (x: Yaml | undefined, letter: string): Tekstplek | undefined => {
+  const opPlek = (x: Yaml | undefined, letter: string, kop = false): Tekstplek | undefined => {
     const p = plek(x, letter, kleuren.hoofd, k);
-    return p ? { ...p, letter: gebruik(p.letter) || letter } : undefined;
+    if (!p) return undefined;
+    const eigen = gebruik(p.letter);
+    // De letter is genoemd maar zit niet in het pakket: de terugvalletter, in het gewicht dat de naam zegt.
+    const mist = !eigen && (!!p.letter || !letter);
+    return {
+      ...p,
+      letter: eigen || letter,
+      ...(mist && (/bold|black|heavy|medium|semi|vet/i.test(p.letter) || (!p.letter && kop && vetMist)) ? { vet: true as const } : {}),
+      ...(mist && /italic|oblique|cursief/i.test(p.letter) ? { cursief: true as const } : {}),
+    };
   };
   const papier = async (bestand: string): Promise<string> => {
     if (!bestand) return "";
@@ -198,14 +212,14 @@ export async function leesHuisstijlpakket(bron: Pakketbestanden, beeld: MaakBeel
         ...(num(foto.x) !== undefined && num(foto.width) !== undefined && num(foto.height) !== undefined
           ? { foto: { x: num(foto.x)!, y: num(foto.y_td) ?? A4_PT.h - (num(foto.y) ?? 0) - num(foto.height)!, b: num(foto.width)!, h: num(foto.height)! } }
           : {}),
-        titel: opPlek(cv.rapport_type, vet),
+        titel: opPlek(cv.rapport_type, vet, true),
         ondertitel: opPlek(cv.project_naam, gewoon),
       },
     } : {}),
     ...(colofonBeeld ? {
       colofon: {
         achtergrond: colofonBeeld,
-        titel: opPlek(cf.titel, vet),
+        titel: opPlek(cf.titel, vet, true),
         ondertitel: opPlek(cf.subtitel, gewoon),
         velden: rijen.flatMap((r) => {
           const y = num(r.y_td);
@@ -219,7 +233,7 @@ export async function leesHuisstijlpakket(bron: Pakketbestanden, beeld: MaakBeel
       marge: { links: num(m.left) ?? 57, rechts: num(m.right) ?? 45, boven: num(m.top) ?? 57, onder: num(m.bottom) ?? 57 },
       nummer: opPlek(gewone.page_number, gewoon),
     },
-    ...(bijlageBeeld ? { bijlage: { achtergrond: bijlageBeeld, nummer: opPlek(bf.nummer, vet), titel: opPlek(bf.titel, gewoon) } } : {}),
+    ...(bijlageBeeld ? { bijlage: { achtergrond: bijlageBeeld, nummer: opPlek(bf.nummer, vet, true), titel: opPlek(bf.titel, gewoon) } } : {}),
     achterblad: achter ? await beeld(achter, bestanden.get(achter)!) : "",
   };
 }

@@ -39,8 +39,12 @@
     "visueelUitwerking": "Visual + output"
   },
   "leeg": {
-    "titel": "No sheet open yet",
-    "uitleg": "Add a module with <b>Module</b> on the ribbon (Home tab). Each sheet you add has its own input — you can use the same module several times without the sheets affecting each other."
+    "titel": "Where do you want to start?",
+    "uitleg": "A project consists of reports and calculation sheets. Pick a report from the library, or start with a single sheet.",
+    "rapport": "Add report",
+    "rapportUitleg": "A specification, a plan, a quick scan or a calculation, with its chapters ready",
+    "blad": "Add sheet",
+    "bladUitleg": "A module from the catalogue, or a blank sheet to write in yourself"
   },
   "bestand": {
     "naamloos": "Untitled",

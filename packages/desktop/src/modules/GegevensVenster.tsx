@@ -3,7 +3,7 @@
  * gebruikt worden en wat nog open staat. Wie hier een waarde wijzigt, wijzigt de rekentekst van
  * het blad waar de node staat; elke tekst die ernaar verwijst, volgt.
  */
-import { useMemo, useState } from "react";
+import { Fragment, useMemo, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { gegevenTekst, nodeVerwijzingen } from "@ifc-calc/core";
 import Modal from "../components/Modal";
@@ -52,26 +52,32 @@ function Inhoud() {
     <Modal open onClose={sluit} title={nl ? "Gegevens" : "Data"} width={860} height="78vh">
       <div className="gegevens-venster">
         <div className="gegevens-balk">
-          <input autoFocus value={zoek} placeholder={nl ? "Zoek op naam of waarde" : "Search by name or value"} onChange={(e) => toon(e.target.value, alleenOpen)} />
+          <input autoFocus={rijen.length !== 1} value={zoek} placeholder={nl ? "Zoek op naam of waarde" : "Search by name or value"} onChange={(e) => toon(e.target.value, alleenOpen)} />
           <label><input type="checkbox" checked={alleenOpen} onChange={(e) => toon(zoek, e.target.checked)} /> {nl ? `Alleen nog open (${openAantal})` : `Only open (${openAantal})`}</label>
         </div>
         <div className="gegevens-lijst">
           <table>
-            <thead><tr><th>{nl ? "Verwijzing" : "Reference"}</th><th>{nl ? "Waarde" : "Value"}</th><th>{nl ? "Gebruikt" : "Used"}</th></tr></thead>
+            <thead><tr><th>{nl ? "Gegeven" : "Item"}</th><th>{nl ? "Waarde" : "Value"}</th><th>{nl ? "Gebruikt" : "Used"}</th></tr></thead>
             <tbody>
-              {rijen.map(({ n, v, sleutel, vol, u, eigen }) => (
-                <tr key={vol} className={u.open ? "is-open" : undefined}>
-                  <td><code>@{sleutel}</code>{n.titel && <small>{n.titel}</small>}</td>
-                  <td>
-                    {eigen ? (
-                      <input value={concept[vol] ?? (v.waarde.startsWith("?") ? "" : v.waarde)} placeholder={u.open ? u.tekst : ""}
-                        onChange={(e) => setConcept((c) => ({ ...c, [vol]: e.target.value }))}
-                        onBlur={() => bewaar(n.naam, v.naam, vol)}
-                        onKeyDown={(e) => { if (e.key === "Enter") bewaar(n.naam, v.naam, vol); }} />
-                    ) : u.tekst}
-                  </td>
-                  <td>{gebruik.get(vol) ?? 0}×</td>
-                </tr>
+              {rijen.map(({ n, v, sleutel, vol, u, eigen }, i) => (
+                <Fragment key={vol}>
+                  {/* Per gegeven een kop: de velden van de opdrachtgever staan bij elkaar. */}
+                  {rijen[i - 1]?.n !== n && (
+                    <tr className="gegevens-groep"><th colSpan={3}>{n.titel || n.naam}<code>@{n.naam}</code></th></tr>
+                  )}
+                  <tr className={u.open ? "is-open" : undefined}>
+                    <td>{v.naam.replace(/_/g, " ")}<small><code>@{sleutel}</code></small></td>
+                    <td>
+                      {eigen ? (
+                        <input autoFocus={rijen.length === 1} value={concept[vol] ?? (v.waarde.startsWith("?") ? "" : v.waarde)} placeholder={u.open ? u.tekst : ""}
+                          onChange={(e) => setConcept((c) => ({ ...c, [vol]: e.target.value }))}
+                          onBlur={() => bewaar(n.naam, v.naam, vol)}
+                          onKeyDown={(e) => { if (e.key === "Enter") { bewaar(n.naam, v.naam, vol); if (rijen.length === 1) sluit(); } }} />
+                      ) : u.tekst}
+                    </td>
+                    <td>{gebruik.get(vol) ?? 0}×</td>
+                  </tr>
+                </Fragment>
               ))}
             </tbody>
           </table>

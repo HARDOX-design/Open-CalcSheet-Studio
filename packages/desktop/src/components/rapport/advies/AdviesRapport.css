@@ -46,7 +46,7 @@
 .adv-bron .adv-blad .model-papier-beeld img, .adv-pagina .adv-blad .model-papier-beeld img, .adv-bron .adv-blad .qs-papier-kaart svg, .adv-pagina .adv-blad .qs-papier-kaart svg { border: 0; border-radius: 5pt; }
 /* Een kaart laat op hetzelfde vel ruimte voor tekst. */
 .adv-bron .adv-blad .qs-papier-kaart svg, .adv-pagina .adv-blad .qs-papier-kaart svg { aspect-ratio: 16 / 9; }
-.adv-bron .adv-blad li::marker, .adv-pagina .adv-blad li::marker { color: var(--adv-accent); font-family: var(--adv-vet); }
+.adv-bron .adv-blad li::marker, .adv-pagina .adv-blad li::marker { color: var(--adv-accent); font-family: var(--adv-vet); font-weight: var(--adv-vet-gewicht, 700); }
 
 /* Inhoud */
 .adv-bron .adv-toc-titel, .adv-pagina .adv-toc-titel { font: 400 20pt/24pt var(--adv-letter); letter-spacing: 0; color: var(--adv-hoofd); margin: 0 0 14pt; }
@@ -86,12 +86,12 @@
 .adv-bron .adv-blad.adv-tekst .ifc-calc .calc-tabel-kaal td:first-child, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-tabel-kaal td:first-child { font-family: var(--adv-vet); font-weight: 700; color: var(--adv-kop2); }
 .adv-bron .adv-blad.adv-tekst .ifc-calc .calc-tabel-kaal td:first-child, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-tabel-kaal td:first-child { width: 27%; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc :is(table, td, .rb-let, .rb-kern, .rb-merk), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(table, td, .rb-let, .rb-kern, .rb-merk) { font-family: var(--adv-letter); }
-.adv-bron .adv-blad.adv-tekst .ifc-calc :is(th, .rb-merk, table b, .rb-let b), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(th, .rb-merk, table b, .rb-let b) { font-family: var(--adv-vet); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc :is(th, .rb-merk, table b, .rb-let b), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(th, .rb-merk, table b, .rb-let b) { font-family: var(--adv-vet); font-weight: var(--adv-vet-gewicht, 700); }
 .adv-bron .adv-blad.adv-tekst .ifc-calc :is(p, li), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(p, li) { font-size: 9pt !important; line-height: 13pt !important; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc p.rb-groot, .adv-pagina .adv-blad.adv-tekst .ifc-calc p.rb-groot { font-size: 11.5pt !important; line-height: 17pt !important; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc p.rb-klein, .adv-pagina .adv-blad.adv-tekst .ifc-calc p.rb-klein { font-size: 7.6pt !important; line-height: 11pt !important; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc :is(.rb-cijfers, .rb-cijfers div), .adv-pagina .adv-blad.adv-tekst .ifc-calc :is(.rb-cijfers, .rb-cijfers div) { font-family: var(--adv-letter); }
-.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-cijfers b, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-cijfers b { font-family: var(--adv-vet); }
+.adv-bron .adv-blad.adv-tekst .ifc-calc .rb-cijfers b, .adv-pagina .adv-blad.adv-tekst .ifc-calc .rb-cijfers b { font-family: var(--adv-vet); font-weight: var(--adv-vet-gewicht, 700); }
 .adv-bron .adv-blad.adv-tekst .ifc-calc .calc-blad-beeld img, .adv-pagina .adv-blad.adv-tekst .ifc-calc .calc-blad-beeld img { border: 0; border-radius: 5pt; width: 100%; }
 .adv-bron .adv-blad.adv-tekst .ifc-calc figure figcaption, .adv-pagina .adv-blad.adv-tekst .ifc-calc figure figcaption { font: italic 7.3pt/10pt var(--adv-cursief); margin-top: 3pt; text-align: left; }
 

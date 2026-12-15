@@ -52,7 +52,13 @@ export function openProjectBlad(naam: string): void {
   const s = useProjectStore.getState();
   const blad = s.exemplaren.find((e) => /^[ \t]*@project[ \t]*$/im.test(e.source));
   if (blad) s.selecteer(blad.id);
-  else s.voegToe("leeg", naam, projectBlok(s.gegevens));
+  else {
+    // Eén blad met de projectgegevens: het heet Project, zonder nummer, en staat vooraan.
+    const id = s.voegToe("leeg", naam, projectBlok(s.gegevens));
+    const nu = useProjectStore.getState();
+    if (!nu.exemplaren.some((e) => e.id !== id && e.naam === naam)) nu.hernoem(id, naam);
+    for (let i = nu.exemplaren.length; i > 1; i--) useProjectStore.getState().verplaats(id, -1);
+  }
 }
 
 function werkBij(): void {

@@ -18,6 +18,7 @@ import { NbKeuzesTabel } from "./BladNormen";
 import { bladenUitSleutel, bladNamenSleutel, bronnenInvullen, bronTeksten, openBron } from "./bronnen";
 import { useProjectStore } from "../../store/projectStore";
 import { klikOpNode, useNodesInvullen } from "../../modules/nodes";
+import { klikOpInvulplek } from "../../modules/Invulplek";
 import { nummerKoppen, useRapportStijl } from "../rapport/advies/rapportStijl";
 import { klikOpArtikel } from "../../modules/ModuleLaag";
 import i18next from "i18next";
@@ -337,7 +338,7 @@ export default function Preview() {
       ) : (
         <div className={`calc-preview-content${stijl ? " adv-voorbeeld" : ""}`}>
           <div className={stijl ? "adv-papier adv-bron print-opmaak" : undefined} style={stijl ? { ...stijl.variabelen, width: `${stijl.breedteMm}mm`, zoom: zoom * pasIn } : undefined}>
-          <div ref={containerRef} className={stijl?.klasse} dangerouslySetInnerHTML={inhoud} onClick={(e) => { if (!klikOpNode(e.target) && !klikOpArtikel(e.target) && !klikOpBron(e.target) && !klikOpFemBeeldKnop(e.target, exemplaar?.id)) klikOpToetsKnop(e.target); }} />
+          <div ref={containerRef} className={stijl?.klasse} dangerouslySetInnerHTML={inhoud} onClick={(e) => { if (!klikOpNode(e.target) && !klikOpInvulplek(e.target) && !klikOpArtikel(e.target) && !klikOpBron(e.target) && !klikOpFemBeeldKnop(e.target, exemplaar?.id)) klikOpToetsKnop(e.target); }} />
           </div>
           <div ref={laagRef} className="calc-iframe-laag" />
           <NbKeuzesTabel source={source} nb={doorrekening?.uitkomst?.resultaat.nb} />

@@ -3,6 +3,7 @@
  * Zonder model, of zonder 3D op deze computer, staat er niets.
  */
 import { useEffect, useMemo, type ReactElement } from "react";
+import { IN_WERKPLEK } from "../../werkplek/werkplek";
 import type { BladBeeld } from "@ifc-calc/core";
 import { create } from "zustand";
 import { useProjectStore } from "../../store/projectStore";
@@ -54,6 +55,8 @@ async function maak(sleutel: string, haal: () => Promise<Gelezen | null>) {
 // Een groot model lezen en tekenen kost seconden; het afdrukvoorbeeld wachtte daar elke sessie op.
 const WINKEL = "beelden";
 function winkel(): Promise<IDBDatabase | null> {
+  // In de werkplek van de SuperCloud heeft het frame geen IndexedDB: daar wordt niets bewaard.
+  if (IN_WERKPLEK) return Promise.resolve(null);
   return new Promise((klaar) => {
     try {
       const v = indexedDB.open("ocs-modelbeelden", 1);

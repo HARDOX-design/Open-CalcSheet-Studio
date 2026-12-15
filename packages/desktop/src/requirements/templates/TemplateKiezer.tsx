@@ -181,7 +181,7 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
           {keus.uitModel && <span className="rt-merk rt-model" title={t("uitModelUitleg")}>{t("uitModel")}</span>}
           {inTaal(keus.uitleg, taal) && <p>{inTaal(keus.uitleg, taal)}</p>}
           {keus.uitModel && <p>{t("uitModelUitleg")}</p>}
-          <p className="rt-keus-bladen">{t("maaktBladen")} {keus.bladen.map((b) => bladOmschrijving(b, t, taal)).join(" · ")}</p>
+          <p className="rt-keus-bladen">{t("maaktBladen")} {keus.bladen.map((b) => bladOmschrijving(b, t, taal, keus.bladen.length === 1 ? inTaal(keus.naam, taal) : undefined)).join(" · ")}</p>
           {isEigen(keus) && <EigenBeheer tpl={keus} onMelding={setMelding} onWeg={() => onKies("", "")} />}
         </div>
       )}

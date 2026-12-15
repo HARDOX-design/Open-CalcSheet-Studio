@@ -45,6 +45,16 @@ try {
   await assert.rejects(leesHuisstijlpakket(new Map([["a/brand.yaml", enc("x: 1")], ["b/brand.yaml", enc("x: 1")]]), beeld), /meerBureaus/);
   ok("een bedrijfsmap wordt één pakket; kleuren, letters en maten kloppen");
 
+  // Een pakket dat zijn letters noemt maar de bestanden niet meelevert: de terugvalletter, in het gewicht dat de naam zegt.
+  const zonder = await leesHuisstijlpakket(new Map([...map].filter(([pad]) => !pad.includes("/fonts/"))), beeld);
+  assert.deepEqual(zonder.letters, {});
+  assert.equal(zonder.vet, "", "geen eigen vette letter");
+  assert.equal(zonder.omslag.titel.letter, "");
+  assert.equal(zonder.omslag.titel.vet, true, "de titel blijft vet in de terugvalletter");
+  assert.equal(zonder.pagina.nummer.vet, undefined, "het paginanummer niet");
+  assert.equal(p.omslag.titel.vet, undefined, "met de eigen letter geen kunstmatig gewicht");
+  ok("zonder letterbestanden: de terugvalletter, met vet waar de naam van de letter dat zegt");
+
   const h1 = {
     schema: "huisstijl/1", handelsnaam: { naam: "Bureau Wolk", telefoon: "010 1234567", adressen: { bezoek: { straat: "Kade 1", postcode: "1000 AA", plaats: "Stad" } } },
     merk: { slug: "wolk" }, kleuren: { primary: { hex: "#abcdef" } }, fonts: { rollen: { body: "Letter" }, bestanden: { Letter: { url: "/f/1", bestandsnaam: "l.otf" } } },

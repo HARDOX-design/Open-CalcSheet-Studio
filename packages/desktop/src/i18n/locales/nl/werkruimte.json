@@ -39,8 +39,12 @@
     "visueelUitwerking": "Visueel + Uitwerking"
   },
   "leeg": {
-    "titel": "Nog geen rekenblad geopend",
-    "uitleg": "Voeg een module toe met <b>Module</b> in het lint (tab Start). Elk blad dat je toevoegt heeft zijn eigen invoer — je kunt dezelfde module meerdere keren gebruiken zonder dat de bladen elkaar beïnvloeden."
+    "titel": "Waar wil je mee beginnen?",
+    "uitleg": "Een project bestaat uit rapporten en rekenbladen. Kies een rapport uit de bibliotheek, of begin met een los rekenblad.",
+    "rapport": "Rapport toevoegen",
+    "rapportUitleg": "Een bestek, een plan, een quickscan of een berekening, met de hoofdstukken al klaar",
+    "blad": "Rekenblad toevoegen",
+    "bladUitleg": "Een module uit de catalogus, of een leeg blad om zelf in te schrijven"
   },
   "bestand": {
     "naamloos": "Naamloos",

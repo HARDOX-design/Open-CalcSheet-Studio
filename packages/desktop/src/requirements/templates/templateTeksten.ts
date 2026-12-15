@@ -3,12 +3,12 @@ import type { Sprite } from "../../components/ribbon/calcIcons";
 import { INGEBOUWD, inTaal, type RapportTemplate, type TemplateBlad } from "./rapporttemplates";
 
 /** Hoe een blad van een template heet in de lijst "maakt deze bladen". */
-export function bladOmschrijving(b: TemplateBlad, t: TFunction<"rapporttemplates">, taal: string): string {
+export function bladOmschrijving(b: TemplateBlad, t: TFunction<"rapporttemplates">, taal: string, vanTemplate?: string): string {
   const soort =
     b.soort === "plan" ? t(`plan.${b.bibliotheek}`) : b.soort === "quickscan" ? t(`thema.${b.thema}`) : t(`soort.${b.soort}`);
   // Een rekenblad zonder eigen naam heet naar het template; dan volstaat de soort.
   const verwezen = b.template === undefined ? undefined : INGEBOUWD.find((x) => x.id === b.template)?.naam;
-  if (b.soort === "rekenblad" && b.naam === undefined && !verwezen) return soort;
+  if (b.soort === "rekenblad" && b.naam === undefined && !verwezen) return vanTemplate ?? soort;
   const eigen = b.naam ?? verwezen;
   const naam = eigen === undefined ? null : inTaal(eigen, taal);
   // Een samengesteld rapport noemt zijn rekenbladen bij hun naam.

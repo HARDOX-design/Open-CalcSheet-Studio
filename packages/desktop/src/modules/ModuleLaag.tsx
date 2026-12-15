@@ -19,6 +19,7 @@ import { voegIn } from "../components/ribbon/invoegen";
 import { MODULES, moduleVan } from "./modules";
 import { nodesNu, useGegevensVenster } from "./nodes";
 import GegevensVenster from "./GegevensVenster";
+import InvulplekVenster, { volgendeInvulplek } from "./Invulplek";
 
 export default function ModuleLaag() {
   const id = useProjectStore((s) => s.activeId);
@@ -31,6 +32,7 @@ export default function ModuleLaag() {
       {module && <ModuleLint id={id} module={module} />}
       <NodeAanvuller />
       <GegevensVenster />
+      <InvulplekVenster />
       <ObjectVenster />
     </>
   );
@@ -126,7 +128,7 @@ function ModuleLint({ id, module }: { id: string; module: string }) {
   const groepen: LintGroep[] = [
     { label: nl ? "Gegevens" : "Data", knoppen: [
       { id: "gegevens", label: nl ? "Gegevens" : "Data", icoon: "project.properties", sprite: "standard", doe: () => toon() },
-      { id: "open", label: nl ? "Nog invullen" : "To fill in", icoon: "status.warning", sprite: "standard", doe: () => toon("", true) },
+      { id: "open", label: nl ? "Nog invullen" : "To fill in", icoon: "status.warning", sprite: "standard", doe: () => { if (!volgendeInvulplek()) toon("", true); } },
       { id: "node", label: nl ? "Nieuw gegeven" : "New data node", icoon: "file.new", doe: () => invoegen('@node ⟨Naam⟩ "Omschrijving" : IfcLabel\n  waarde = ?\n@end') },
     ] },
     ...(module === "bestek" ? [{ label: nl ? "Artikel" : "Article", knoppen: [

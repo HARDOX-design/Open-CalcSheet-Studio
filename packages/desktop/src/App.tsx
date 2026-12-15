@@ -1,5 +1,7 @@
 import { useState, useEffect, useCallback, type ReactNode } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { useModuleKiezer } from "./store/moduleKiezer";
+import { moduleVan } from "./modules/modules";
 import i18next from "./i18n/config";
 import TitleBar from "./components/TitleBar";
 import Ribbon from "./components/ribbon/Ribbon";
@@ -325,7 +327,9 @@ export default function App() {
   const toontCanvas = canvasBlad ? !canvasCode : canvasGekozen;
   useEffect(() => {
     setCanvasCode(false);
-    setCanvasGekozen(false);
+    // Een rapporttekst (een bestek, een plan) is een document: die opent als vel, niet als code.
+    const blad = useProjectStore.getState().exemplaren.find((e) => e.id === activeId);
+    setCanvasGekozen(!!blad && typeof blad.source === "string" && moduleVan(blad.source) !== null);
     setVariantenOpen(false);
     setControleOpen(false);
   }, [activeId]);
@@ -566,9 +570,17 @@ export default function App() {
           ) : !actief ? (
             <div className="werkruimte-leeg">
               <h2>{t("leeg.titel")}</h2>
-              <p>
-                <Trans t={t} i18nKey="leeg.uitleg" components={{ b: <b /> }} />
-              </p>
+              <p>{t("leeg.uitleg")}</p>
+              <div className="werkruimte-leeg-keuzes">
+                <button type="button" className="primair" onClick={() => useModuleKiezer.getState().openen("rapporten")}>
+                  <b>{t("leeg.rapport")}</b>
+                  <span>{t("leeg.rapportUitleg")}</span>
+                </button>
+                <button type="button" onClick={() => useModuleKiezer.getState().openen("modules")}>
+                  <b>{t("leeg.blad")}</b>
+                  <span>{t("leeg.bladUitleg")}</span>
+                </button>
+              </div>
             </div>
           ) : toontControle && actief ? (
             <>

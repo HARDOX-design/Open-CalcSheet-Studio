@@ -47,6 +47,8 @@ export function adviesVariabelen(p: Huisstijlpakket): Record<string, string> {
     "--adv-letter": `${f(p.gewoon)}${val}`,
     "--adv-vet": `${f(p.vet)}${val}`,
     "--adv-cursief": `${f(p.cursief)}${val}`,
+    // Een eigen vette letter is zelf al vet; de terugvalletter (of dezelfde letter als de tekst) krijgt het gewicht.
+    "--adv-vet-gewicht": p.vet && p.vet !== p.gewoon ? "400" : "700",
   };
 }
 
@@ -69,7 +71,7 @@ const familie = (p: Huisstijlpakket, l: string): string => (l ? `"${letterFamili
 function Plek({ p, plek, children, breed }: { p: Huisstijlpakket; plek?: Tekstplek; children: ReactNode; breed?: number }) {
   if (!plek || !children) return null;
   return (
-    <div className="adv-plek" style={{ left: `${plek.x}pt`, top: `${plek.y}pt`, fontSize: `${plek.pt}pt`, color: plek.kleur, fontFamily: familie(p, plek.letter), maxWidth: `${breed ?? A4_PT.b - plek.x - 30}pt` }}>
+    <div className="adv-plek" style={{ left: `${plek.x}pt`, top: `${plek.y}pt`, fontSize: `${plek.pt}pt`, color: plek.kleur, fontFamily: familie(p, plek.letter), ...(plek.vet ? { fontWeight: 700 } : {}), ...(plek.cursief ? { fontStyle: "italic" } : {}), maxWidth: `${breed ?? A4_PT.b - plek.x - 30}pt` }}>
       {children}
     </div>
   );

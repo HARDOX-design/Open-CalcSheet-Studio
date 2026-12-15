@@ -330,12 +330,22 @@ export default function ProjectBrowser() {
     const paneel = e.currentTarget.parentElement;
     if (e.button !== 0 || !paneel) return;
     e.preventDefault();
-    const links = paneel.getBoundingClientRect().left;
-    const volg = (b: PointerEvent) => setBreedte(Math.round(Math.min(Math.max(b.clientX - links, 160), window.innerWidth * 0.6)));
+    const greep = e.currentTarget;
+    const vak = paneel.getBoundingClientRect();
+    // Tijdens het slepen beweegt alleen de lijn; de werkruimte krijgt haar nieuwe breedte bij het
+    // loslaten. Een groot blad hoeft zo maar één keer opnieuw te worden ingedeeld.
+    let doel = vak.width;
+    const volg = (b: PointerEvent) => {
+      doel = Math.round(Math.min(Math.max(b.clientX - vak.left, 160), window.innerWidth * 0.6));
+      greep.style.transform = `translateX(${doel - vak.width}px)`;
+    };
+    greep.classList.add("sleept");
     const klaar = () => {
       window.removeEventListener("pointermove", volg);
       window.removeEventListener("pointerup", klaar);
-      zetBreedte(Math.round(paneel.getBoundingClientRect().width));
+      greep.classList.remove("sleept");
+      greep.style.transform = "";
+      zetBreedte(doel);
     };
     window.addEventListener("pointermove", volg);
     window.addEventListener("pointerup", klaar);

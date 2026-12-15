@@ -1,4 +1,7 @@
 import { memo, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, type CSSProperties, type MouseEvent as ReactMouseEvent, type PointerEvent as ReactPointerEvent, type ReactNode } from "react";
+import { klikOpNode } from "../../modules/nodes";
+import { klikOpInvulplek } from "../../modules/Invulplek";
+import { moduleVan } from "../../modules/modules";
 import { useTranslation } from "react-i18next";
 import BlijvendVenster from "./BlijvendVenster";
 import { useProjectStore, type Exemplaar } from "../../store/projectStore";
@@ -78,7 +81,7 @@ interface Sleep {
   py: number;
   x: number;
   y: number;
-  bewogen: boolean;
+  bewogen: boolean; doel?: EventTarget | null;
 }
 
 /** Werkruimte: het vel met de eenheden van een canvas-blad. */
@@ -157,6 +160,8 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   // bewerkt; dan komen de merktekens met deze plekken erin. De doorrekening krijgt
   // steeds de tekst met merktekens, in de volgorde van de tekst.
   const delen = useMemo(() => eenhedenVan(source), [source]);
+  // Een rapporttekst (een bestek, een plan) is een document: geen ruitjes en geen lastblokken.
+  const document_ = useMemo(() => moduleVan(source) !== null, [source]);
   const bron = useMemo(() => schrijfEenheden(delen, true), [delen]);
   const { doorrekening, bezig } = useDoorrekening(bladId, bron, waarden, scope, naam);
   const htmlVan = useMemo(
@@ -364,7 +369,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   const beginSlepen = (e: ReactPointerEvent<HTMLDivElement>, eenheid: Eenheid) => {
     if (e.button !== 0 || (e.target as HTMLElement).closest("input, select, button, a")) return;
     e.currentTarget.setPointerCapture(e.pointerId);
-    sleep.current = { id: eenheid.id, px: e.clientX, py: e.clientY, x: eenheid.x, y: eenheid.y, bewogen: false };
+    sleep.current = { id: eenheid.id, px: e.clientX, py: e.clientY, x: eenheid.x, y: eenheid.y, bewogen: false, doel: e.target };
   };
 
   const volgSlepen = (e: ReactPointerEvent<HTMLDivElement>) => {
@@ -388,6 +393,8 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
       const y = vellen ? naastDeVouw(gesleept.y, maten[eenheid.id]?.h ?? 0) : gesleept.y;
       if (gesleept.x !== eenheid.x || y !== eenheid.y) zetBron(zetEenheid(huidigeBron(), eenheid.id, { x: gesleept.x, y }));
     } else if (!s.bewogen) {
+      // Een klik op een gegeven (@Naam): het venster met dat gegeven, zoals in de uitwerking.
+      if (klikOpNode(s.doel ?? null) || klikOpInvulplek(s.doel ?? null)) return;
       // 5.5 Blijvende belastingen (H5): een object met zijn eigen venster.
       if (eenheid.tekst.includes('data-inhoud="blijvend"') || /data-stuk="blijvend(?:-wanden)?"/.test(eenheid.tekst)) zetBlijvend(true);
       else {
@@ -428,7 +435,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
   return (
     <div className="canvas-weergave" ref={schuif}>
       {blijvend && bladId && <BlijvendVenster bladId={bladId} onSluit={() => zetBlijvend(false)} />}
-      {bronnen && (
+      {bronnen && !document_ && (
         <div className="canvas-balk">
           <button type="button" title={t("lastblok.nieuwUitleg")} onClick={nieuweLast}>+ {t("lastblok.nieuw")}</button>
           <span>{t("lastblok.balkUitleg")}</span>
@@ -444,7 +451,7 @@ export function CanvasVlak({ bladId, naam, source, waarden, scope, leesBron, zet
         {kop}
         <div
           ref={vlak}
-          className={`canvas-vlak print-blad${stijl ? ` ${stijl.klasse}` : ""}`}
+          className={`canvas-vlak print-blad${document_ ? " canvas-document" : ""}${stijl ? ` ${stijl.klasse}` : ""}`}
           style={{ width: `${VEL_BREEDTE}mm`, height: `${vlakHoogte}mm` }}
           onClick={opVlakKlik}
         >
