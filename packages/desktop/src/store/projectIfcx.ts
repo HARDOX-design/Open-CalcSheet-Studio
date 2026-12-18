@@ -42,7 +42,7 @@ import type { MarimoNotebook } from "./marimoBlad.ts";
 import type { Varianten } from "./varianten.ts";
 import { controleVoorBestand, type Controle } from "./controle.ts";
 import type { IncludeKopie } from "./includes.ts";
-import { leesBron, rekenDoor } from "../mcp/rekenen.ts";
+import { leesBron, metPrijzen, prijzenVan, rekenDoor } from "../mcp/rekenen.ts";
 import { gebruikteToetsingen, toetsVersie } from "../rekenen/toetsCache.ts";
 import { variantToetsHashes } from "../rekenen/varianten.ts";
 import { scopeMetVerwijzingen, verwezenBladen } from "../rekenen/verwijzingen.ts";
@@ -155,8 +155,9 @@ function bladVoorIfc(ex: BladVoorIfc, gegevens: Record<string, string>, alle: re
   if (!isLosBlad(ex)) {
     try {
       const basis = projectScope(gegevens);
-      const scope = verwezen.length ? scopeMetVerwijzingen(ex.source, ex.waarden, basis, verwezen, {}, {}) : basis;
-      const { nodes, resultaat } = rekenDoor(ex.source, ex.waarden, scope, ex.naam);
+      const prijzen = prijzenVan(gegevens);
+      const scope = verwezen.length ? scopeMetVerwijzingen(ex.source, ex.waarden, basis, verwezen, {}, metPrijzen(prijzen)) : basis;
+      const { nodes, resultaat } = rekenDoor(ex.source, ex.waarden, scope, ex.naam, "lezen", prijzen);
       blad.nodes = nodes;
       blad.resultaat = resultaat;
       // Een balklaagblad levert ook zijn balken en plaat als elementen met geometrie.
