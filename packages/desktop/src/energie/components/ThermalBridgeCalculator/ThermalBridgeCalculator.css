@@ -60,7 +60,7 @@
 .tb-calc-section h3 {
   font-size: 12px;
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.1em;
   font-family: 'JetBrains Mono', monospace;
   color: var(--theme-accent);
@@ -231,7 +231,7 @@
 .tb-result-label {
   font-size: 11px;
   color: var(--theme-text-muted);
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.3px;
   margin-bottom: 4px;
 }
@@ -290,7 +290,7 @@
 .tb-comparison-label {
   font-size: 10px;
   color: var(--theme-text-muted);
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.3px;
 }
 

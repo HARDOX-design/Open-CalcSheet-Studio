@@ -186,7 +186,7 @@
   padding: 2px 0;
   margin-top: auto;
   white-space: nowrap;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.3px;
   border-top: 1px solid var(--theme-border-subtle);
 }
@@ -416,7 +416,7 @@
   padding: 2px 8px 4px;
   font-size: var(--oa-size-label);
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--theme-text-secondary);
 }
 

@@ -48,7 +48,7 @@
 
 .mk-groep h3 {
   font-size: 11px;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.04em;
   color: var(--theme-accent);
 }

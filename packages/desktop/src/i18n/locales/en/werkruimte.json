@@ -33,14 +33,23 @@
     "afdrukvoorbeeld": "Print preview",
     "rapportvoorbeeld": "Report preview"
   },
+  "documentBlad": {
+    "tab": "Document",
+    "code": "Code",
+    "codeUitleg": "The calculation text behind this document"
+  },
   "weergave": {
     "codeVisueel": "Code + visual",
     "codeUitwerking": "Code + output",
     "visueelUitwerking": "Visual + output"
   },
   "leeg": {
-    "titel": "No sheet open yet",
-    "uitleg": "Add a module with <b>Module</b> on the ribbon (Home tab). Each sheet you add has its own input — you can use the same module several times without the sheets affecting each other."
+    "titel": "Where do you want to start?",
+    "uitleg": "A project consists of reports and calculation sheets. Pick a report from the library, or start with a single sheet.",
+    "rapport": "Add report",
+    "rapportUitleg": "A specification, a plan, a quick scan or a calculation, with its chapters ready",
+    "blad": "Add sheet",
+    "bladUitleg": "A module from the catalogue, or a blank sheet to write in yourself"
   },
   "bestand": {
     "naamloos": "Untitled",
@@ -200,6 +209,8 @@
       "femLater": "Coming later",
       "femUitleg": "Add a project from Open FEM Studio to this report. This is coming later; it is not available yet."
     },
+    "metWizard": "Add with wizard",
+    "metWizardUitleg": "Add the report and fill it in step by step",
     "titelRapport": "Add report",
     "land": "Country",
     "alleLanden": "All countries",
@@ -1366,7 +1377,7 @@
     },
     "geenWebgl": "This device cannot show a 3D view.",
     "tab": {
-      "model": "Model",
+      "model": "Elements",
       "modelUitleg": "The linked models in 3D: grid and levels, elements and their dimensions, linking calculation sheets and saving views",
       "bouwplaats": "Site",
       "bouwplaatsUitleg": "The model with the site layout, the programme of requirements in 3D and the check of the site"

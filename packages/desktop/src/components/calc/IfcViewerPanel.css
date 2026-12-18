@@ -53,7 +53,7 @@
 .ifc-viewer-label {
   font-size: var(--oa-size-label);
   font-weight: 600;
-  text-transform: uppercase;
+  text-transform: none;
   letter-spacing: 0.5px;
   color: var(--theme-accent-tint);
 }

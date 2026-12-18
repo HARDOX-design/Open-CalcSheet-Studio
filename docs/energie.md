@@ -1,7 +1,7 @@
 # Energie (BENG)
 
-Een energieblad is een blad in het project (templates **BENG** in de
-[bibliotheek met rapporten](rapporttemplates.md), per gebouwfunctie). Het berekent de energieprestatie van een gebouw volgens
+Een energieblad is een blad in het project (uit een eerder project of een eigen
+template; de [bibliotheek met rapporten](rapporttemplates.md) maakt hiervan een rekenblad). Het berekent de energieprestatie van een gebouw volgens
 **NTA 8800**, met de maandmethode: BENG 1, 2 en 3 met hun grenswaarden, de
 oververhittingsindicator TOjuli en het energielabel. De rekenkern is het werkruimtepakket
 `packages/energie` (`@openaec/energie`); hij was eerst een losse app, Open Energy Studio, en

@@ -1,7 +1,8 @@
 /**
- * Rapporttemplates van de extensie Requirements: een begin voor één of meer Requirements-bladen
- * in één keer, gekozen uit een bibliotheek in het projectpaneel of in Blad toevoegen
- * (docs/rapporttemplates.md).
+ * Rapporttemplates van de extensie Requirements: een begin voor één of meer bladen in één keer,
+ * gekozen uit de bibliotheek van Rapport toevoegen (docs/rapporttemplates.md). De ingebouwde
+ * templates maken alleen rekenbladen; de bladsoorten met een formulier komen nog uit eigen
+ * templates en oude projecten.
  *
  * Een template is data, geen code: id, naam en uitleg per taal, een groep, en de bladen die het
  * aanmaakt met hun beginwaarden. Eén blad is een enkel template, meer bladen een samengesteld
@@ -16,6 +17,7 @@
  * Puur: geen React of store. De app (inApp.ts) en de MCP-tools (mcp/tools/rapporttemplates.ts)
  * geven elk hun eigen doel mee; de controlescripts laden dit in Node.
  */
+import { metModule } from "../../modules/modules.ts";
 import { BUILDING_FUNCTIONS, type IProject } from "@openaec/energie";
 import type { kernApi } from "../kern.ts";
 import type { BblDocument, Context, OppervlakteDocument, OpleverDossier, PlanComponent, PlanDocument, PveDocument, QuickscanDocument, QuickscanThema } from "../typen.ts";
@@ -71,6 +73,11 @@ export interface TemplateBlad {
   document?: Record<string, unknown>;
   /** Rekenblad: de rekentekst, als tekst of per taal. */
   bron?: string | Tekst;
+  /**
+   * Rekenblad, in plaats van `bron`: het id van een ingebouwd template van één rekenblad. Zo
+   * staat de tekst van een rapport op één plek, en noemt een samengesteld template hem alleen.
+   */
+  template?: string;
 }
 
 export interface RapportTemplate {
@@ -102,7 +109,7 @@ const MAX_BLADEN = 20;
 /** Een template met documenten mag groot zijn (een bestek), maar niet onbegrensd. */
 export const MAX_TEKENS = 4 * 1024 * 1024;
 
-const BLADVELDEN = new Set(["soort", "naam", "bibliotheek", "thema", "sjabloon", "gebouwfunctie", "document", "bron"]);
+const BLADVELDEN = new Set(["soort", "naam", "bibliotheek", "thema", "sjabloon", "gebouwfunctie", "document", "bron", "template"]);
 const TEMPLATEVELDEN = new Set(["formaat", "id", "groep", "naam", "uitleg", "bladen", "land", "status", "uitModel"]);
 
 const isObject = (x: unknown): x is Record<string, unknown> => typeof x === "object" && x !== null && !Array.isArray(x);
@@ -157,10 +164,17 @@ function leesBlad(x: unknown, nr: number): TemplateBlad | string {
     blad.gebouwfunctie = x.gebouwfunctie as string;
   }
   if (x.bron !== undefined && soort !== "rekenblad") return `${waar}: "bron" hoort niet bij ${soort}`;
+  if (x.template !== undefined && soort !== "rekenblad") return `${waar}: "template" hoort niet bij ${soort}`;
   if (soort === "rekenblad") {
+    if (x.document !== undefined) return `${waar}: "document" hoort niet bij rekenblad`;
+    if (x.template !== undefined) {
+      if (x.bron !== undefined) return `${waar}: een rekenblad heeft "bron" of "template", niet allebei`;
+      if (typeof x.template !== "string" || !ID.test(x.template) || x.template.length > MAX_ID) return `${waar}: ongeldig template`;
+      blad.template = x.template;
+      return blad;
+    }
     const bron = typeof x.bron === "string" ? (x.bron.trim() && x.bron.length <= MAX_BRON ? x.bron : null) : leesTekst(x.bron, MAX_BRON, false);
     if (!bron) return `${waar}: een rekenblad vraagt de rekentekst in "bron"`;
-    if (x.document !== undefined) return `${waar}: "document" hoort niet bij rekenblad`;
     blad.bron = bron;
   }
   if (x.document !== undefined) {
@@ -207,7 +221,7 @@ export function leesTemplate(x: unknown): Gelezen {
   if (x.land !== undefined && (typeof x.land !== "string" || !LAND.test(x.land))) return weg("ongeldig land (twee hoofdletters, zoals NL)");
   if (x.status !== undefined && x.status !== "concept") return weg(`onbekende status "${String(x.status)}"`);
   if (x.uitModel !== undefined && x.uitModel !== true) return weg("uitModel is true of ontbreekt");
-  if (x.uitModel && !bladen.some((b) => b.soort === "bbl")) return weg("uitModel vraagt een Bbl-toets: alleen die wordt uit het model gegenereerd");
+  if (x.uitModel && !bladen.some((b) => b.soort === "rekenblad" || b.soort === "bbl")) return weg("uitModel vraagt een rekenblad of een Bbl-toets: alleen die worden uit het model gegenereerd");
   return {
     template: {
       formaat: FORMAAT, id: x.id, groep: x.groep as TemplateGroep, naam, uitleg, bladen,
@@ -249,6 +263,19 @@ function leesIngebouwd(): RapportTemplate[] {
 }
 
 export const INGEBOUWD: readonly RapportTemplate[] = leesIngebouwd();
+
+/**
+ * De rekentekst en de naam van een rekenblad in een template, ook als het blad naar een ander
+ * ingebouwd template wijst (`template`). Zonder eigen naam: null, dan heet het blad naar het
+ * template waar het in staat. Gooit als het genoemde template er niet is.
+ */
+export function rekenbladVan(b: TemplateBlad): { bron: string | Tekst; naam: string | Tekst | null } {
+  if (b.template === undefined) return { bron: b.bron as string | Tekst, naam: b.naam ?? null };
+  const t = INGEBOUWD.find((x) => x.id === b.template);
+  const blad = t?.bladen.length === 1 ? t.bladen[0] : undefined;
+  if (!t || blad?.bron === undefined) throw new Error(`het template "${b.template}" is er niet, of is niet één rekenblad`);
+  return { bron: blad.bron, naam: b.naam ?? blad.naam ?? t.naam };
+}
 
 // ── Eigen templates ────────────────────────────────────────────────────────
 
@@ -498,8 +525,10 @@ function bereidVoor(t: RapportTemplate, doel: TemplateDoel, ctx: Context, taal: 
           return { soort: "oplevering", naam, doc: b.document ? alsConcept(leesOpleverDossier(b.document)) : leegDossier() };
         case "quickscan":
           return { soort: "quickscan", naam, thema: b.thema as QuickscanThema, doc: quickscanVoor(b, doel.kern, ctx) };
-        case "rekenblad":
-          return { soort: "rekenblad", naam, bron: inTaal(b.bron as string | Tekst, taal) };
+        case "rekenblad": {
+          const r = rekenbladVan(b);
+          return { soort: "rekenblad", naam: r.naam === null ? undefined : inTaal(r.naam, taal), bron: metModule(inTaal(r.bron, taal), b.template ?? t.id) };
+        }
       }
     } catch (err) {
       throw new Error(`blad ${i + 1} (${b.soort}): ${(err as Error)?.message ?? String(err)}`);

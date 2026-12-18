@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useMemo, useRef } from "react";
+import { useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useInhoudsopgave } from "./useInhoudsopgave";
 import { defaultStyles, invoerNaarBron, isVerwijzingInvoer, toonInvoer } from "@ifc-calc/core";
@@ -17,6 +17,10 @@ import HelpPanel from "./HelpPanel";
 import { NbKeuzesTabel } from "./BladNormen";
 import { bladenUitSleutel, bladNamenSleutel, bronnenInvullen, bronTeksten, openBron } from "./bronnen";
 import { useProjectStore } from "../../store/projectStore";
+import { klikOpNode, useNodesInvullen } from "../../modules/nodes";
+import { klikOpInvulplek } from "../../modules/Invulplek";
+import { nummerKoppen, useRapportStijl } from "../rapport/advies/rapportStijl";
+import { klikOpArtikel } from "../../modules/ModuleLaag";
 import i18next from "i18next";
 
 /** Een klik op een verwijzing met `@bron`: de PDF op die pagina (bronnen.ts). */
@@ -100,8 +104,10 @@ export default function Preview() {
     () => bronnenInvullen(schoonUitwerking(metOpgave), bronTeksten(tb), bladenUitSleutel(bladNamen)),
     [metOpgave, tb, bladNamen],
   );
+  // De gegevens waar de tekst naar verwijst (`@Adviseur`, modules/nodes.ts).
+  const metNodes = useNodesInvullen(opgeschoond, i18nTaal.language);
   // De beelden van het blad in `beeld(…)` en `@fembeeld` (rekenen/femBeelden.ts), in de taal van de uitvoer.
-  const metBeelden = useBladBeeldenInvullen(opgeschoond, exemplaar?.id, i18nTaal.language);
+  const metBeelden = useBladBeeldenInvullen(metNodes, exemplaar?.id, i18nTaal.language);
   const inhoud = useMemo(() => ({ __html: metBeelden }), [metBeelden]);
 
   // Een `@3d`-blok krijgt een draaibaar beeld (drieDBlok.ts). De beelden
@@ -302,6 +308,24 @@ export default function Preview() {
   }, [html, selectValues, setSelectValue]);
 
   const { ref: zoomRef, zoom } = useZoom();
+  const stijl = useRapportStijl(exemplaar?.id);
+  // Het papier is breder dan een smal paneel: dan wordt het kleiner, zodat de tekst te lezen blijft.
+  const [pasIn, setPasIn] = useState(1);
+  useEffect(() => {
+    const paneel = zoomRef.current;
+    if (!paneel || !stijl) return;
+    const meet = () => {
+      const papier = (stijl.breedteMm * 96) / 25.4 + 64;
+      setPasIn(Math.min(1, Math.max(0.35, paneel.clientWidth / papier)));
+    };
+    meet();
+    const ro = new ResizeObserver(meet);
+    ro.observe(paneel);
+    return () => ro.disconnect();
+  }, [stijl, zoomRef]);
+  useLayoutEffect(() => {
+    if (stijl && containerRef.current) nummerKoppen(containerRef.current);
+  }, [stijl, inhoud]);
 
   return (
     <div
@@ -312,8 +336,10 @@ export default function Preview() {
       {isEmpty ? (
         <HelpPanel />
       ) : (
-        <div className="calc-preview-content">
-          <div ref={containerRef} dangerouslySetInnerHTML={inhoud} onClick={(e) => { if (!klikOpBron(e.target) && !klikOpFemBeeldKnop(e.target, exemplaar?.id)) klikOpToetsKnop(e.target); }} />
+        <div className={`calc-preview-content${stijl ? " adv-voorbeeld" : ""}`}>
+          <div className={stijl ? "adv-papier adv-bron print-opmaak" : undefined} style={stijl ? { ...stijl.variabelen, width: `${stijl.breedteMm}mm`, zoom: zoom * pasIn } : undefined}>
+          <div ref={containerRef} className={stijl?.klasse} dangerouslySetInnerHTML={inhoud} onClick={(e) => { if (!klikOpNode(e.target) && !klikOpInvulplek(e.target) && !klikOpArtikel(e.target) && !klikOpBron(e.target) && !klikOpFemBeeldKnop(e.target, exemplaar?.id)) klikOpToetsKnop(e.target); }} />
+          </div>
           <div ref={laagRef} className="calc-iframe-laag" />
           <NbKeuzesTabel source={source} nb={doorrekening?.uitkomst?.resultaat.nb} />
         </div>

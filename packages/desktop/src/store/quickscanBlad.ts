@@ -115,7 +115,10 @@ function leesGebied(x: unknown): N2000Gebied | null {
 
 function leesStikstof(x: unknown): Stikstof {
   const s = obj(x) ?? {};
-  return { inzet: leesInzet(s.inzet), gebieden: lijst(s.gebieden).map(leesGebied).filter((g): g is N2000Gebied => g !== null), gebiedenOpgehaald: s.gebiedenOpgehaald === true };
+  const o = obj(s.officieel);
+  return {
+    ...(o ? { officieel: { datum: tekst(o.datum), versie: tekst(o.versie), regels: lijst(o.regels).map(obj).filter((r): r is Record<string, unknown> => !!r).map((r) => ({ naam: tekst(r.naam), noxKg: getal(r.noxKg), nh3Kg: getal(r.nh3Kg), depositie: getal(r.depositie) })) } } : {}),
+    inzet: leesInzet(s.inzet), gebieden: lijst(s.gebieden).map(leesGebied).filter((g): g is N2000Gebied => g !== null), gebiedenOpgehaald: s.gebiedenOpgehaald === true };
 }
 
 function leesRegel(x: unknown): ArcheoRegel | undefined {
@@ -246,6 +249,7 @@ function leesEcologie(x: unknown): Ecologie {
     natura2000: rij(e.natura2000, (g) => (typeof g.naam === "string" ? { naam: g.naam, afstandM: getal(g.afstandM), omtrek: ringen(g.omtrek) } : null)),
     nnn: { raakt: n.raakt === true, ...optioneel(typeof n.afstandM === "number" ? n.afstandM : undefined, "afstandM"), natuurM2: getal(n.natuurM2), omtrek: ringen(n.omtrek) } as Ecologie["nnn"],
     ganzen: e.ganzen === true,
+    ...(Array.isArray(e.nietBevraagd) && e.nietBevraagd.length ? { nietBevraagd: e.nietBevraagd.map((x) => tekst(x)) } : {}),
     terrein: {
       groenM2: getal(t.groenM2), bosM2: getal(t.bosM2), ruigteM2: getal(t.ruigteM2), schraalM2: getal(t.schraalM2), graslandAgrarischM2: getal(t.graslandAgrarischM2), braakM2: getal(t.braakM2), bosNabij: t.bosNabij === true,
       waterM2: getal(t.waterM2), oeverM2: getal(t.oeverM2), waterNabij: t.waterNabij === true, bruggen: getal(t.bruggen), bomen: ringen([t.bomen])[0] ?? [], panden: getal(t.panden), pandenOud: getal(t.pandenOud),

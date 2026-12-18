@@ -482,3 +482,10 @@
   line-height: 1.5;
   color: var(--theme-text-secondary);
 }
+
+/* De greep aan de rechterrand: slepen verandert de breedte, dubbelklikken zet hem terug. */
+.project-browser { position: relative; flex-shrink: 0; }
+.pb-greep { position: absolute; top: 0; right: -3px; bottom: 0; width: 7px; z-index: 6; cursor: col-resize; touch-action: none; }
+.pb-greep:hover, .pb-greep:active, .pb-greep.sleept { background: color-mix(in srgb, var(--oa-accent) 45%, transparent); }
+
+.pb-greep.sleept { width: 3px; right: -1px; background: var(--oa-accent); }

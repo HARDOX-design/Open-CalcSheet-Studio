@@ -3,21 +3,44 @@
   "id": "omgevingstoets-graafwerk",
   "groep": "rapporten",
   "land": "NL",
+  "status": "concept",
   "naam": {
     "nl": "Omgevingstoets graafwerk",
     "en": "Surroundings check for excavation work",
     "lt": "Aplinkos patikra kasimo darbams"
   },
   "uitleg": {
-    "nl": "De vijf quickscans van de omgeving in één keer: stikstof, archeologie, ontplofbare oorlogsresten, bodem en ecologie. Het stikstofsjabloon volgt uit de projectgegevens; het werkgebied begint als cirkel om het projectadres.",
-    "en": "The five quick scans of the surroundings at once: nitrogen, archaeology, unexploded ordnance, soil and ecology. The nitrogen template follows from the project data; the work area starts as a circle around the project address.",
-    "lt": "Penkios aplinkos greitosios patikros iš karto: azotas, archeologija, nesprogę karo sprogmenys, dirvožemis ir ekologija. Azoto šablonas parenkamas pagal projekto duomenis; darbų zona pradedama kaip apskritimas aplink projekto adresą."
+    "nl": "Zeven rekenbladen in één keer: stikstof, archeologie, ontplofbare oorlogsresten, bodem, ecologie, water en klimaat, en veiligheid, geluid en lucht.",
+    "en": "Seven calculation sheets at once: nitrogen, archaeology, unexploded ordnance, soil, ecology, water and climate, and safety, noise and air."
   },
   "bladen": [
-    { "soort": "quickscan", "thema": "stikstof" },
-    { "soort": "quickscan", "thema": "archeologie" },
-    { "soort": "quickscan", "thema": "oo" },
-    { "soort": "quickscan", "thema": "bodem" },
-    { "soort": "quickscan", "thema": "ecologie" }
+    {
+      "soort": "rekenblad",
+      "template": "stikstof-verbouw"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "archeologie"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "oo"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "bodem"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "ecologie"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "water-klimaat"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "veiligheid-geluid-lucht"
+    }
   ]
 }

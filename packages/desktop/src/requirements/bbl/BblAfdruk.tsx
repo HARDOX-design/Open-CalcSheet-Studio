@@ -5,11 +5,13 @@
 import type { ReactElement } from "react";
 import type { Exemplaar } from "../../store/projectStore";
 import type { Maten } from "../../components/calc/paginering";
-import { PLANSTATUS_TEKST } from "../plan/PlanEditor";
+import { PLANSTATUS_TEKST, usePlanContext } from "../plan/PlanEditor";
 import { OORDEEL_TEKST, OordeelLabel } from "../pve/PveEditor";
 import { datumKort, deelNaam, useBblToets } from "./BblEditor";
 import "../oppervlakte/OppervlakteEditor.css";
 import "../pve/PveEditor.css";
+import { inleidingBlokken } from "../rapport/InleidingBlokken";
+import { useModelBlokken } from "../model/ModelBeelden";
 import "../plan/PlanAfdruk.css";
 
 const fmt = (x: number | null | undefined, d = 2) => (x === null || x === undefined ? "—" : x.toLocaleString("nl-NL", { maximumFractionDigits: d }));
@@ -17,6 +19,8 @@ const fmt = (x: number | null | undefined, d = 2) => (x === null || x === undefi
 export function BblPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
   const doc = ex.bbl;
   const u = useBblToets(doc);
+  const ctx = usePlanContext();
+  const modelBlokken = useModelBlokken(["voor", "plattegrond"]);
   if (!doc) return <p className="print-pdf-melding">Dit blad bevat geen Bbl-toets.</p>;
   if (!u) return <p className="print-pdf-melding" data-afdruk-laadt="">De Bbl-toets wordt opgebouwd…</p>;
   const vast = doc.status === "definitief" || doc.status === "ingediend";
@@ -36,6 +40,8 @@ export function BblPapier({ ex }: { ex: Exemplaar; maten: Maten }) {
       </div>,
     );
   }
+
+  blokken.push(...inleidingBlokken("bbl", ctx.gegevens), ...modelBlokken);
 
   if (u.ontwerp) {
     for (const f of u.functies) {

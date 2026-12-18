@@ -137,11 +137,13 @@ try {
   // ── 6. Het template ──────────────────────────────────────────────────
   const tpl = rt.INGEBOUWD.find((t) => t.id === "bbl-woonfunctie");
   assert.equal(tpl.uitModel, true);
+  assert.deepEqual(tpl.bladen.map((b) => b.soort), ["rekenblad"], "het rapport maakt alleen rekenbladen");
   const kaal = { formaat: 1, id: "proef", groep: "gebouw", naam: { nl: "Proef", en: "Test" }, uitleg: { nl: "x", en: "x" } };
   assert.equal(rt.leesTemplate({ ...kaal, uitModel: true, bladen: [{ soort: "bbl" }] }).fout, null);
+  assert.equal(rt.leesTemplate({ ...kaal, uitModel: true, bladen: [{ soort: "rekenblad", bron: "a = 1" }] }).fout, null);
   assert.match(rt.leesTemplate({ ...kaal, uitModel: true, bladen: [{ soort: "oppervlakte" }] }).fout, /Bbl-toets/);
   assert.match(rt.leesTemplate({ ...kaal, uitModel: "ja", bladen: [{ soort: "bbl" }] }).fout, /uitModel/);
-  ok("template: bbl-woonfunctie is gemerkt uit model; uitModel zonder Bbl-toets of met een andere waarde wordt geweigerd");
+  ok("template: bbl-woonfunctie is gemerkt uit model; uitModel zonder rekenblad of Bbl-toets, of met een andere waarde wordt geweigerd");
 
   console.log(`Genereren uit het model: ${stappen} controles geslaagd.`);
 } finally {

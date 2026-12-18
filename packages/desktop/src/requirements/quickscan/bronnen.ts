@@ -53,6 +53,36 @@ export function vandaag(): string {
   return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 }
 
+/** Een kaart ophalen. De browser zegt bij een dienst die plat ligt alleen "Failed to fetch". */
+async function kaartFetch(url: string, init: RequestInit): Promise<Response> {
+  try {
+    return await fetch(url, init);
+  } catch (e) {
+    if ((e as Error)?.name === "AbortError") throw e;
+    throw new Error("de kaartdienst is niet bereikbaar");
+  }
+}
+
+/** Alleen de vlakken waar het punt echt in ligt; een dienst zoekt soms op de omhullende. */
+function rondPunt(fc: unknown, [x, y]: Punt): unknown {
+  const f = fc as { features?: { geometry?: { type?: string; coordinates?: unknown } }[] } | null;
+  if (!f || !Array.isArray(f.features) || f.features.length < 2) return fc;
+  const inRing = (ring: number[][]) => {
+    let binnen = false;
+    for (let i = 0, j = ring.length - 1; i < ring.length; j = i++) {
+      const [a, b] = [ring[i], ring[j]];
+      if (a[1] > y !== b[1] > y && x < ((b[0] - a[0]) * (y - a[1])) / (b[1] - a[1]) + a[0]) binnen = !binnen;
+    }
+    return binnen;
+  };
+  const raak = f.features.filter((v) => {
+    const g = v.geometry;
+    const vlakken = g?.type === "Polygon" ? [g.coordinates as number[][][]] : g?.type === "MultiPolygon" ? (g.coordinates as number[][][][]) : [];
+    return vlakken.some((ringen) => ringen.length > 0 && inRing(ringen[0]) && !ringen.slice(1).some(inRing));
+  });
+  return raak.length ? { ...f, features: raak } : fc;
+}
+
 /** JSON ophalen met een tijdslimiet en een paar herhalingen bij een tijdelijke fout. */
 export async function haalJson(url: string, tijd = 90_000, pogingen = 2): Promise<unknown> {
   let laatste: unknown = null;
@@ -60,7 +90,7 @@ export async function haalJson(url: string, tijd = 90_000, pogingen = 2): Promis
     const stop = new AbortController();
     const klok = setTimeout(() => stop.abort(), tijd);
     try {
-      const r = await fetch(url, { signal: stop.signal });
+      const r = await kaartFetch(url, { signal: stop.signal });
       if (!r.ok) throw new Error(`HTTP ${r.status}`);
       return await r.json();
     } catch (e) {
@@ -166,7 +196,7 @@ export async function haalTekst(url: string, tijd = 60_000): Promise<string> {
   const stop = new AbortController();
   const klok = setTimeout(() => stop.abort(), tijd);
   try {
-    const r = await fetch(url, { signal: stop.signal });
+    const r = await kaartFetch(url, { signal: stop.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     const bytes = await r.arrayBuffer();
     try {
@@ -271,7 +301,7 @@ export async function haalArcheologie(start: QuickscanDocument, voortgang: Voort
   }
   for (const [naam, laag] of [["informatie", "gemeentelijke_archeologische_informatie"], ["kaarten", "gemeentelijke_archeologische_kaarten"]] as const) {
     try {
-      wegwijzer[naam] = await haalJson(wfs(DIENST.wegwijzer, `waardekaartveelvoud:${laag}`, [midden[0] - 1, midden[1] - 1, midden[0] + 1, midden[1] + 1]), 45_000);
+      wegwijzer[naam] = rondPunt(await haalJson(wfs(DIENST.wegwijzer, `waardekaartveelvoud:${laag}`, [midden[0] - 1, midden[1] - 1, midden[0] + 1, midden[1] + 1]), 45_000), midden);
     } catch (e) {
       overigFouten.push(`wegwijzer: ${(e as Error).message}`);
     }
@@ -352,7 +382,7 @@ async function haalAntwoord(v: OoVraag): Promise<unknown> {
   const stop = new AbortController();
   const klok = setTimeout(() => stop.abort(), 90_000);
   try {
-    const r = await fetch(v.url, v.body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: v.body, signal: stop.signal } : { signal: stop.signal });
+    const r = await kaartFetch(v.url, v.body ? { method: "POST", headers: { "Content-Type": "application/json" }, body: v.body, signal: stop.signal } : { signal: stop.signal });
     if (!r.ok) throw new Error(`HTTP ${r.status}`);
     return v.tekst ? await r.text() : await r.json();
   } catch (e) {

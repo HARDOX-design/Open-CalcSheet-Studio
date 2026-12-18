@@ -349,7 +349,7 @@
   font-size: var(--oa-size-label);
   font-weight: var(--oa-weight-semibold);
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--oa-text-muted);
 }
 /* De eenheid van de maten blijft zoals hij is: (m) is geen (M). */

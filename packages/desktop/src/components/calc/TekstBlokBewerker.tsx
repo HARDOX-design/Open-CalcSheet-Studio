@@ -1,3 +1,4 @@
+import { zetCaretOpKlik } from "./caretOpKlik";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState, type KeyboardEvent, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { blokHtml, nieuweTabelHtml, regelsUitHtml, UITDRUKKING } from "../../store/tekstBlok";
@@ -85,6 +86,9 @@ export default function TekstBlokBewerker({ tekst, onWijzig, onKlaar, onAlsTekst
     const nu = regelsUitHtml(el);
     onWijzig(nu === begin.current ? oorspronkelijk.current : nu);
   }, [onWijzig]);
+
+  // Bij het openen staat de cursor waar je klikte.
+  useEffect(() => zetCaretOpKlik(omhulsel.current), []);
 
   useEffect(() => {
     const kijk = () => zetInTabel(celVan(wortel.current) !== null);

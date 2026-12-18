@@ -33,14 +33,23 @@
     "afdrukvoorbeeld": "Afdrukvoorbeeld",
     "rapportvoorbeeld": "Rapportvoorbeeld"
   },
+  "documentBlad": {
+    "tab": "Document",
+    "code": "Code",
+    "codeUitleg": "De rekentekst achter dit document"
+  },
   "weergave": {
     "codeVisueel": "Code + Visueel",
     "codeUitwerking": "Code + Uitwerking",
     "visueelUitwerking": "Visueel + Uitwerking"
   },
   "leeg": {
-    "titel": "Nog geen rekenblad geopend",
-    "uitleg": "Voeg een module toe met <b>Module</b> in het lint (tab Start). Elk blad dat je toevoegt heeft zijn eigen invoer — je kunt dezelfde module meerdere keren gebruiken zonder dat de bladen elkaar beïnvloeden."
+    "titel": "Waar wil je mee beginnen?",
+    "uitleg": "Een project bestaat uit rapporten en rekenbladen. Kies een rapport uit de bibliotheek, of begin met een los rekenblad.",
+    "rapport": "Rapport toevoegen",
+    "rapportUitleg": "Een bestek, een plan, een quickscan of een berekening, met de hoofdstukken al klaar",
+    "blad": "Rekenblad toevoegen",
+    "bladUitleg": "Een module uit de catalogus, of een leeg blad om zelf in te schrijven"
   },
   "bestand": {
     "naamloos": "Naamloos",
@@ -200,6 +209,8 @@
       "femLater": "Komt later",
       "femUitleg": "Een project uit Open FEM Studio aan dit rapport toevoegen. Dit komt later; nu kan het nog niet."
     },
+    "metWizard": "Toevoegen met wizard",
+    "metWizardUitleg": "Voeg het rapport toe en vul het stap voor stap in",
     "titelRapport": "Rapport toevoegen",
     "land": "Land",
     "alleLanden": "Alle landen",
@@ -1366,7 +1377,7 @@
     },
     "geenWebgl": "Dit apparaat kan geen 3D-beeld tonen.",
     "tab": {
-      "model": "Model",
+      "model": "Elementen",
       "modelUitleg": "De gekoppelde modellen in 3D: stramien en peilen, elementen en hun maten, rekenbladen koppelen en aanzichten bewaren",
       "bouwplaats": "Bouwplaats",
       "bouwplaatsUitleg": "Het model met de inrichting van de bouwplaats, het programma van eisen in 3D en de toetsing van de bouwplaats"

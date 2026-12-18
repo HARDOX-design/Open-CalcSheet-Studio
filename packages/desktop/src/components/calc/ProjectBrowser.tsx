@@ -1,4 +1,6 @@
-import { useState, type ReactNode } from "react";
+import { useState, type ReactNode, type PointerEvent as ReactPointerEvent } from "react";
+import { icoonVanBlad } from "../../modules/rapportIcoon";
+import { browserVoorkeur } from "../../werkplek/werkplek";
 import { Trans, useTranslation } from "react-i18next";
 import { modulesPerTemplate } from "./projectTree";
 import { useProjectStore, MODEL_ID, type Exemplaar } from "../../store/projectStore";
@@ -20,8 +22,6 @@ import { isJupyterBlad } from "../../store/jupyterBlad";
 import { isMarimoBlad } from "../../store/marimoBlad";
 import Icoon from "../Icoon";
 import BladToevoegen from "./BladToevoegen";
-import LibrarySectie from "./LibrarySectie";
-import GewichtenSectie from "../rapport/gewichten/GewichtenSectie";
 import RapportAlsBladen from "./RapportAlsBladen";
 import "./ProjectBrowser.css";
 import "./BladVersie.css";
@@ -125,6 +125,7 @@ function ExemplaarRij({
   const jupyter = isJupyterBlad(ex);
   const marimo = isMarimoBlad(ex);
   const requirements = isRequirementsBlad(ex);
+  const rapportIcoon = icoonVanBlad(ex.source);
   const stip = requirements
     ? <Icoon id="report.validate" uit="calculations" />
     : pdf
@@ -145,6 +146,8 @@ function ExemplaarRij({
     ? <Icoon id="file.structure" uit="calculations" />
     : marimo
     ? <Icoon id="data.chart" />
+    : rapportIcoon
+    ? <Icoon id={rapportIcoon.id} uit={rapportIcoon.uit} />
     : <span className={`pb-stip${status ? ` pb-status-${status}` : ""}`} aria-hidden="true" />;
   const uitleg = requirements
     ? `${ex.naam}\n${tw(requirementsTabSleutel(ex))}\n${tw("browser.dubbelklik")}`
@@ -317,8 +320,40 @@ function RapportRij({
  * dan staan de rapporten onder elkaar en de bladen onder het open rapport. Opbouw en opmaak volgen het linkerpaneel van de
  * Blueprint-schil (left-panel en panel-section in App.css).
  */
+const BREEDTE_SLEUTEL = "ocs.projectpaneel.breedte";
+
 export default function ProjectBrowser() {
   const [collapsed, setCollapsed] = useState(false);
+  // De breedte van het paneel, te verslepen aan de rechterrand; 0 = de standaardbreedte.
+  const [breedte, setBreedte] = useState(() => Number(browserVoorkeur.lees(BREEDTE_SLEUTEL)) || 0);
+  const zetBreedte = (px: number) => {
+    setBreedte(px);
+    browserVoorkeur.bewaar(BREEDTE_SLEUTEL, String(px));
+  };
+  const sleep = (e: ReactPointerEvent<HTMLDivElement>) => {
+    const paneel = e.currentTarget.parentElement;
+    if (e.button !== 0 || !paneel) return;
+    e.preventDefault();
+    const greep = e.currentTarget;
+    const vak = paneel.getBoundingClientRect();
+    // Tijdens het slepen beweegt alleen de lijn; de werkruimte krijgt haar nieuwe breedte bij het
+    // loslaten. Een groot blad hoeft zo maar één keer opnieuw te worden ingedeeld.
+    let doel = vak.width;
+    const volg = (b: PointerEvent) => {
+      doel = Math.round(Math.min(Math.max(b.clientX - vak.left, 160), window.innerWidth * 0.6));
+      greep.style.transform = `translateX(${doel - vak.width}px)`;
+    };
+    greep.classList.add("sleept");
+    const klaar = () => {
+      window.removeEventListener("pointermove", volg);
+      window.removeEventListener("pointerup", klaar);
+      greep.classList.remove("sleept");
+      greep.style.transform = "";
+      zetBreedte(doel);
+    };
+    window.addEventListener("pointermove", volg);
+    window.addEventListener("pointerup", klaar);
+  };
   // Een vers ingevoegd blad opent meteen met de naam in bewerkstand; zie
   // store/moduleKiezer.ts.
   const nieuwId = useModuleKiezer((s) => s.nieuwId);
@@ -334,7 +369,6 @@ export default function ProjectBrowser() {
   const rapportId = useProjectStore((s) => s.rapportId);
   const titel = useProjectStore((s) => s.rapport.titel);
   const kiesRapport = useProjectStore((s) => s.kiesRapport);
-  const voegRapportToe = useProjectStore((s) => s.voegRapportToe);
   const hernoemRapport = useProjectStore((s) => s.hernoemRapport);
   const verwijderRapport = useProjectStore((s) => s.verwijderRapport);
   const meerdere = rapporten.length > 1;
@@ -385,6 +419,7 @@ export default function ProjectBrowser() {
         <Icoon id="report.cover" />
         <span className="pb-naam">{tw("project.rapportToevoegen")}</span>
       </button>
+      {/* De knop staat bij Rapport toevoegen (TemplateKiezer.tsx); hier alleen het werk zelf. */}
       <RapportAlsBladen />
 
       {/* Alleen als er iets bij te werken is; bijwerken gaat altijd via de vergelijking. */}
@@ -401,7 +436,9 @@ export default function ProjectBrowser() {
   );
 
   return (
-    <aside className="left-panel project-browser">
+    <aside className="left-panel project-browser" style={breedte ? { width: breedte } : undefined}>
+      <div className="pb-greep" role="separator" aria-orientation="vertical" title={tw("browser.breedte", { defaultValue: "" }) || undefined}
+        onPointerDown={sleep} onDoubleClick={() => zetBreedte(0)} />
       <div className="left-panel-toolbar">
         <span className="left-panel-title">{tw("algemeen.project")}</span>
         <button className="left-panel-close-btn" onClick={() => setCollapsed(true)} title={tw("browser.inklappen")}>
@@ -452,23 +489,9 @@ export default function ProjectBrowser() {
               </div>
             );
           })}
-
-          <button className="pb-rij pb-toevoegen pb-rapport-toevoegen" title={tw("rapporten.toevoegenUitleg")}
-            onClick={() => {
-              setIngeklapt(false);
-              // Met een titel die je meteen kunt overtypen, zoals bij een nieuw blad.
-              setTitelVan(voegRapportToe(tw("rapporten.naamloos", { nr: rapporten.length + 1 })));
-            }}>
-            <Icoon id="report.cover" />
-            <span className="pb-naam">{tw("rapporten.toevoegen")}</span>
-          </button>
         </Sectie>
 
       </div>
-
-      <GewichtenSectie />
-      {/* Onder de bladen, met een eigen schuifbalk: de lijst drukt ze niet weg. */}
-      <LibrarySectie />
     </aside>
   );
 }

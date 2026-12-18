@@ -274,6 +274,7 @@ export default function ModelPanel() {
                   <dt>Hoogte</dt><dd>{fmt(f.hoogte_m, 2)} m</dd>
                   <dt>Bouwlagen</dt><dd>{f.bouwlagen}{f.kelder ? " + kelder" : ""}</dd>
                   <dt>Footprint</dt><dd>{fmt(f.footprint_m2, 0)} m² ({fmt(f.lengte_m)} × {fmt(f.breedte_m)} m)</dd>
+                  {f.footprint_nieuw_m2 ? <><dt>Waarvan nieuw</dt><dd>{fmt(f.footprint_nieuw_m2, 0)} m² (omhullend)</dd></> : null}
                   <dt>Grootste element</dt><dd>{fmt(f.max_element_lengte_m)} m</dd>
                   <dt>Dakranden / vloersparingen</dt><dd>{f.dakranden} / {f.vloersparingen}</dd>
                 </dl>

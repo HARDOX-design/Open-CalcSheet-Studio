@@ -456,6 +456,75 @@ export const QUICKSCANTOOLS: McpToolDef[] = [
     },
   },
   {
+    name: "nitrogen_examples",
+    kind: "read",
+    description: "Realistic assumptions for a nitrogen quick scan: published construction-phase calculations per kind of project, with NOx, NH3, machine hours and source. With kind and size (dwellings, m2, km, as given per kind) it also returns what is usual for that size; with id it compares the emissions of that sheet.",
+    inputSchema: objectSchema({ kind: { type: "string" }, size: { type: "number", minimum: 0 }, id: { type: "string" } }),
+    annotations: LEZEN,
+    rest: [{ method: "GET", path: "/requirements/quickscan/nitrogen/examples" }],
+    handler: async (args, ctx) => {
+      const r = await req(ctx);
+      if (isFout(r)) return r;
+      const bib = r.kern.stikstofVoorbeelden();
+      if (typeof args.kind !== "string" || !args.kind) return ok({ ...bib });
+      const examples = bib.voorbeelden.filter((v) => v.soort === args.kind);
+      const size = getal(args.size);
+      if (size === undefined) return ok({ kinds: bib.soorten, examples });
+      let nox: number | undefined;
+      if (typeof args.id === "string" && args.id) {
+        const b = blad(ctx, args.id);
+        if (isFout(b)) return b;
+        nox = r.kern.quickscanToets(b.doc, context(r, ctx.omgeving.stand())).stikstof?.emissie.noxKg;
+      }
+      try {
+        return ok({ expected: r.kern.stikstofVerwachting(args.kind, size, nox), examples });
+      } catch (e) {
+        return fout("VALIDATION", melding(e));
+      }
+    },
+  },
+  {
+    name: "nitrogen_example_apply",
+    kind: "mutate",
+    description: "Replace the library equipment and transport of a nitrogen quick scan by those of a published example (see nitrogen_examples), scaled to size when given. Own and edited rows stay.",
+    inputSchema: objectSchema({ id: { type: "string", minLength: 1 }, example: { type: "string", minLength: 1 }, size: { type: "number", minimum: 0 } }, ["id", "example"]),
+    annotations: WIJZIGEN,
+    rest: [{ method: "POST", path: "/requirements/quickscan/{id}/nitrogen-example" }],
+    handler: async (args, ctx) => {
+      const r = await req(ctx);
+      if (isFout(r)) return r;
+      const b = blad(ctx, args.id);
+      if (isFout(b)) return b;
+      try {
+        const doc = r.kern.stikstofUitVoorbeeld(b.doc, String(args.example), getal(args.size));
+        r.zetQuickscan(b.id, doc);
+        return ok({ inputs: doc.stikstof ? kortInzet(doc.stikstof.inzet) : null, ...samenvatting(r, ctx.omgeving.stand(), doc) });
+      } catch (e) {
+        return fout("VALIDATION", melding(e));
+      }
+    },
+  },
+  {
+    name: "nitrogen_ifc_export",
+    kind: "read",
+    description: "The nitrogen quick scan as IFC4 (STEP text) in RD New (EPSG:28992): the work area, every machine and transport as an object whose height is its NOx emission, and the direction of each Natura 2000 area, with all assumptions as properties.",
+    inputSchema: objectSchema({ id: { type: "string", minLength: 1 } }, ["id"]),
+    annotations: LEZEN,
+    rest: [{ method: "GET", path: "/requirements/quickscan/{id}/nitrogen-ifc" }],
+    handler: async (args, ctx) => {
+      const r = await req(ctx);
+      if (isFout(r)) return r;
+      const b = blad(ctx, args.id);
+      if (isFout(b)) return b;
+      const stand = ctx.omgeving.stand();
+      try {
+        return ok({ ifc: r.kern.stikstofIfc(b.doc, stand.exemplaren.find((e) => e.id === b.id)?.naam ?? "", context(r, stand)) });
+      } catch (e) {
+        return fout("VALIDATION", melding(e));
+      }
+    },
+  },
+  {
     name: "archaeology_disturbance_set",
     kind: "mutate",
     description:

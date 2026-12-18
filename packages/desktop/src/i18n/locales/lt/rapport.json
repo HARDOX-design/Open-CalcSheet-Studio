@@ -1,4 +1,8 @@
 {
+  "advies": {
+    "inhoud": "Turinys",
+    "samenvatting": "Santrauka"
+  },
   "paneel": {
     "titel": "Ataskaita",
     "intro": "Konstrukcijų ataskaitos dokumento duomenys, tekstai, projektavimo prielaidos ir apkrovos. Visa tai priklauso projektui ir įtraukiama išsaugant bei anuliuojant veiksmus. Pilkos reikšmės paimtos iš projekto duomenų arba standarto.",

@@ -454,3 +454,10 @@
   box-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
   background: #fff;
 }
+
+/* Een tekstblad in de opmaak van het rapport (rapportStijl.ts): wit papier, de breedte van de bladspiegel. */
+.calc-preview-content.adv-voorbeeld { background: #fff; color-scheme: light; overflow-x: auto; word-break: normal; overflow-wrap: break-word; }
+.adv-voorbeeld .adv-papier { margin: 0 auto; max-width: none; }
+.adv-voorbeeld .ifc-calc { max-width: none; }
+.adv-voorbeeld h1:first-child { padding-top: 0; }
+.adv-voorbeeld .calc-kopcode { cursor: pointer; }

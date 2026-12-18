@@ -3,19 +3,32 @@
   "id": "bouwaanvraag-woning",
   "groep": "rapporten",
   "land": "NL",
+  "status": "concept",
   "naam": {
     "nl": "Bouwaanvraag woning",
     "en": "Building permit application, dwelling",
     "lt": "Statybos leidimo paraiška, gyvenamasis namas"
   },
   "uitleg": {
-    "nl": "Drie bladen in één keer: een oppervlakteberekening, een Bbl-toets op die ruimten en BENG voor een grondgebonden woning.",
-    "en": "Three sheets at once: a floor area calculation, a Bbl check of those spaces and BENG for a single-family house.",
-    "lt": "Trys lapai iš karto: plotų skaičiavimas, tų patalpų Bbl patikra ir BENG individualiam namui."
+    "nl": "Vier rekenbladen in één keer: technische omschrijving, oppervlakteberekening, Bbl-toets en BENG voor een grondgebonden woning.",
+    "en": "Four calculation sheets at once: technical description, floor area calculation, Bbl check and BENG for a single-family house."
   },
   "bladen": [
-    { "soort": "oppervlakte" },
-    { "soort": "bbl" },
-    { "soort": "energie", "gebouwfunctie": "residential_detached" }
+    {
+      "soort": "rekenblad",
+      "template": "technische-omschrijving"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "oppervlakte"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "bbl-woonfunctie"
+    },
+    {
+      "soort": "rekenblad",
+      "template": "beng-woning"
+    }
   ]
 }

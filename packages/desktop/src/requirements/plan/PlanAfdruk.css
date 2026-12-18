@@ -17,3 +17,9 @@
 .bestek-papier-paragraaf { margin: 0 0 3mm; break-inside: avoid; }
 .bestek-papier-paragraaf h4 { margin: 2mm 0 1mm; font-size: 10pt; }
 .bestek-papier-paragraaf p { margin: 0 0 1mm; line-height: 1.4; }
+
+.model-papier-beeld { margin: 0 0 4mm; break-inside: avoid; }
+.model-papier-beeld img { width: 100%; aspect-ratio: 12 / 7; object-fit: contain; display: block; border: 0.2mm solid #d5d9dd; }
+.model-papier-beeld figcaption { font-size: 8pt; color: #555; margin-top: 1mm; }
+.inleiding-papier-vragen { margin: 1mm 0 3mm; padding-left: 6mm; }
+.inleiding-papier-vragen li { margin: 0.8mm 0; }

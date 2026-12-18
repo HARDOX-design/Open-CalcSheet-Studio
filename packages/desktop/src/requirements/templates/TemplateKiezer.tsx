@@ -1,5 +1,7 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
+import { useHoofdstukMaken } from "../../store/hoofdstukMaken";
+import { useModuleKiezer } from "../../store/moduleKiezer";
 import i18next from "../../i18n/config";
 import Icoon from "../../components/Icoon";
 import { useProjectStore } from "../../store/projectStore";
@@ -36,14 +38,16 @@ export function templateVanKeuze(keuze: string): RapportTemplate | undefined {
 /**
  * Past de gekozen template toe; een fout komt als melding, het project blijft dan zoals het was.
  * `alsRapport`: de bladen komen in een nieuw rapport in het project, met de naam van het template.
+ * Geeft de bladen terug die erbij kwamen.
  */
-export async function voegKeuzeToe(keuze: string, alsRapport = false): Promise<void> {
+export async function voegKeuzeToe(keuze: string, alsRapport = false): Promise<string[]> {
   const tpl = templateVanKeuze(keuze);
-  if (!tpl) return;
+  if (!tpl) return [];
   try {
-    await voegTemplateToe(tpl, alsRapport ? inTaal(tpl.naam, i18next.language) : undefined);
+    return (await voegTemplateToe(tpl, alsRapport ? inTaal(tpl.naam, i18next.language) : undefined)).map((b) => b.id);
   } catch (err) {
     alert(i18next.t("rapporttemplates:fout", { fout: (err as Error)?.message ?? String(err) }));
+    return [];
   }
 }
 
@@ -151,6 +155,9 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
   onVoegToe: (keuze: string, naam: string) => void;
 }) {
   const { t, i18n } = useTranslation("rapporttemplates");
+  const { t: tw } = useTranslation("werkruimte");
+  const { t: tr } = useTranslation("rapport");
+  const sluit = useModuleKiezer((s) => s.sluiten);
   const taal = i18n.language;
   const groepen = useGevonden(zoek, land);
   const [melding, setMelding] = useState<Melding>(null);
@@ -162,6 +169,11 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
     <section className="mk-groep mk-niveau-0">
       <h3>{t("kiezer.kop")} <span className="mk-aantal">{aantal}</span></h3>
       <p className="mk-norm-uitleg">{t("kiezer.uitleg")}</p>
+      {/* Een rapport zonder template: leeg, of de hoofdstukken van het open rapport als bladen. */}
+      <p className="rt-zonder">
+        <button type="button" title={tw("rapporten.toevoegenUitleg")} onClick={() => { const s = useProjectStore.getState(); s.voegRapportToe(tw("rapporten.naamloos", { nr: s.rapporten.length + 1 })); sluit(); }}>{tw("rapporten.toevoegen")}</button>
+        <button type="button" title={tr("alsBladen.uitleg")} onClick={() => { useHoofdstukMaken.getState().maak([]); sluit(); }}>{tr("alsBladen.knop")}</button>
+      </p>
       {/* Het gekozen rapport: wat het is en welke bladen het in het project zet. */}
       {keus && (
         <div className="rt-keus" role="status">
@@ -171,7 +183,7 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
           {keus.uitModel && <span className="rt-merk rt-model" title={t("uitModelUitleg")}>{t("uitModel")}</span>}
           {inTaal(keus.uitleg, taal) && <p>{inTaal(keus.uitleg, taal)}</p>}
           {keus.uitModel && <p>{t("uitModelUitleg")}</p>}
-          <p className="rt-keus-bladen">{t("maaktBladen")} {keus.bladen.map((b) => bladOmschrijving(b, t, taal)).join(" · ")}</p>
+          <p className="rt-keus-bladen">{t("maaktBladen")} {keus.bladen.map((b) => bladOmschrijving(b, t, taal, keus.bladen.length === 1 ? inTaal(keus.naam, taal) : undefined)).join(" · ")}</p>
           {isEigen(keus) && <EigenBeheer tpl={keus} onMelding={setMelding} onWeg={() => onKies("", "")} />}
         </div>
       )}
@@ -197,14 +209,13 @@ export default function TemplateKiezer({ zoek, land = null, gekozen, onKies, onV
                     }
                   }}>
                   <span className="mk-kop">
-                    <Icoon id={icoon.id} uit={icoon.uit} />
+                    <span className="rt-icoon"><Icoon id={icoon.id} uit={icoon.uit} maat={24} /></span>
                     <span className="mk-naam">{naam}</span>
                   </span>
                   <span className="mk-onder zonder-stip">
                     <span className="mk-status">{t("aantalBladen", { count: x.bladen.length })}</span>
                     {x.land && <span className="rt-merk">{x.land}</span>}
                     {x.uitModel && <span className="rt-merk rt-model" title={t("uitModelUitleg")}>{t("uitModel")}</span>}
-                    {x.status === "concept" && <span className="rt-merk rt-concept" title={t("conceptUitleg")}>{t("concept")}</span>}
                   </span>
                 </button>
               );

@@ -33,14 +33,23 @@
     "afdrukvoorbeeld": "Spaudinio peržiūra",
     "rapportvoorbeeld": "Ataskaitos peržiūra"
   },
+  "documentBlad": {
+    "tab": "Dokumentas",
+    "code": "Kodas",
+    "codeUitleg": "Šio dokumento skaičiavimo tekstas"
+  },
   "weergave": {
     "codeVisueel": "Kodas + vaizdas",
     "codeUitwerking": "Kodas + išvestis",
     "visueelUitwerking": "Vaizdas + išvestis"
   },
   "leeg": {
-    "titel": "Dar neatidarytas nė vienas lapas",
-    "uitleg": "Pridėkite modulį mygtuku <b>Modulis</b> juostoje (skirtukas „Pagrindinis“). Kiekvienas pridėtas lapas turi savo įvestį – tą patį modulį galite naudoti kelis kartus, ir lapai vienas kito neveiks."
+    "titel": "Nuo ko norite pradėti?",
+    "uitleg": "Projektą sudaro ataskaitos ir skaičiavimo lapai. Pasirinkite ataskaitą iš bibliotekos arba pradėkite nuo atskiro lapo.",
+    "rapport": "Pridėti ataskaitą",
+    "rapportUitleg": "Specifikacija, planas, greita apžvalga arba skaičiavimas su paruoštais skyriais",
+    "blad": "Pridėti lapą",
+    "bladUitleg": "Modulis iš katalogo arba tuščias lapas"
   },
   "bestand": {
     "naamloos": "Be pavadinimo",
@@ -200,6 +209,8 @@
       "femLater": "Bus vėliau",
       "femUitleg": "Pridėti į šią ataskaitą projektą iš Open FEM Studio. Ši galimybė bus vėliau; kol kas ji neprieinama."
     },
+    "metWizard": "Pridėti su vedliu",
+    "metWizardUitleg": "Pridėkite ataskaitą ir užpildykite ją žingsnis po žingsnio",
     "titelRapport": "Pridėti ataskaitą",
     "land": "Šalis",
     "alleLanden": "Visos šalys",
@@ -1390,7 +1401,7 @@
     },
     "geenWebgl": "Šis įrenginys negali rodyti 3D vaizdo.",
     "tab": {
-      "model": "Modelis",
+      "model": "Elementai",
       "modelUitleg": "Susieti modeliai 3D: ašys ir lygiai, elementai ir jų matmenys, skaičiavimo lapų susiejimas ir vaizdų išsaugojimas",
       "bouwplaats": "Statybvietė",
       "bouwplaatsUitleg": "Modelis su statybvietės išdėstymu, reikalavimų programa 3D ir statybvietės patikra"

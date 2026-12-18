@@ -122,7 +122,7 @@
   font-size: 11px;
   font-weight: 600;
   letter-spacing: 0.04em;
-  text-transform: uppercase;
+  text-transform: none;
   color: var(--theme-accent-tint);
 }
 
@@ -176,7 +176,7 @@
 .var-teller { color: var(--theme-text-muted); }
 .var-velden { columns: 2 320px; column-gap: 28px; margin: 6px 0 12px; }
 .var-groep { break-inside: avoid-column; margin-bottom: 8px; }
-.var-groep-kop { font-size: 11px; font-weight: 600; text-transform: uppercase; letter-spacing: 0.04em; color: var(--theme-accent-tint); margin: 6px 0 2px; }
+.var-groep-kop { font-size: 11px; font-weight: 600; text-transform: none; letter-spacing: 0.04em; color: var(--theme-accent-tint); margin: 6px 0 2px; }
 .var-veld { display: flex; align-items: center; gap: 7px; padding: 2px 0; cursor: pointer; min-width: 0; }
 .var-veld.aan .var-naam { font-weight: 700; }
 .var-veld .var-naam { flex: none; }

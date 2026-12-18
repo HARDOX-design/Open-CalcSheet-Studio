@@ -11,8 +11,11 @@ import { useProjectStore } from "../../store/projectStore";
 import type { Maten } from "../../components/calc/paginering";
 import { kernApi, useKern } from "../kern";
 import { usePlanContext, PLANSTATUS_TEKST } from "./PlanEditor";
+import { vulGegevens } from "../bestek/BestekEditor";
 import { useBouwplaatsAnalyse } from "../model/ModelPanel";
 import Bovenaanzicht from "../model/Bovenaanzicht";
+import { inleidingBlokken } from "../rapport/InleidingBlokken";
+import { useModelBlokken } from "../model/ModelBeelden";
 import "./PlanAfdruk.css";
 
 export function PlanPapier({ ex, maten }: { ex: Exemplaar; maten: Maten }) {
@@ -21,6 +24,7 @@ export function PlanPapier({ ex, maten }: { ex: Exemplaar; maten: Maten }) {
   const model = useProjectStore((s) => s.bouwmodel);
   const analyse = useBouwplaatsAnalyse(model);
   const plan = ex.plan;
+  const modelBlokken = useModelBlokken(["voor", "achter", "boven"]);
   const gegevens = useMemo(() => {
     if (!klaar || !plan) return null;
     return {
@@ -54,11 +58,14 @@ export function PlanPapier({ ex, maten }: { ex: Exemplaar; maten: Maten }) {
     );
   }
 
+  if (plan.bibliotheek === "vg" || plan.bibliotheek === "blvc") blokken.push(...inleidingBlokken(plan.bibliotheek, ctx.gegevens));
+  blokken.push(...modelBlokken);
+
   for (const s of plan.secties) {
     const comps = ja.filter((c) => c.sectie === s.id);
     if (comps.length === 0) continue;
     blokken.push(<h3 key={`k-${s.id}`} className="plan-papier-kop">{s.titel}</h3>);
-    if (s.inleiding) blokken.push(<p key={`i-${s.id}`} className="plan-papier-inleiding">{s.inleiding}</p>);
+    if (s.inleiding) blokken.push(<p key={`i-${s.id}`} className="plan-papier-inleiding">{vulGegevens(s.inleiding, ctx.gegevens)}</p>);
     if (s.tabel === "risico") {
       blokken.push(
         <table key={`t-${s.id}`} className="plan-papier-risico">

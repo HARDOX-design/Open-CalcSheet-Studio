@@ -1,4 +1,8 @@
 {
+  "advies": {
+    "inhoud": "Inhoud",
+    "samenvatting": "Samenvatting"
+  },
   "paneel": {
     "titel": "Rapport",
     "intro": "Documentgegevens, teksten, uitgangspunten en belastingen van het constructierapport. Alles hier hoort bij het project en gaat mee in opslaan en ongedaan maken. Grijze waarden komen uit de projectgegevens of de norm.",

@@ -1,14 +1,19 @@
 import type { TFunction } from "i18next";
 import type { Sprite } from "../../components/ribbon/calcIcons";
-import { inTaal, type RapportTemplate, type TemplateBlad } from "./rapporttemplates";
+import { icoonVanTemplate } from "../../modules/rapportIcoon";
+import { INGEBOUWD, inTaal, type RapportTemplate, type TemplateBlad } from "./rapporttemplates";
 
 /** Hoe een blad van een template heet in de lijst "maakt deze bladen". */
-export function bladOmschrijving(b: TemplateBlad, t: TFunction<"rapporttemplates">, taal: string): string {
+export function bladOmschrijving(b: TemplateBlad, t: TFunction<"rapporttemplates">, taal: string, vanTemplate?: string): string {
   const soort =
     b.soort === "plan" ? t(`plan.${b.bibliotheek}`) : b.soort === "quickscan" ? t(`thema.${b.thema}`) : t(`soort.${b.soort}`);
   // Een rekenblad zonder eigen naam heet naar het template; dan volstaat de soort.
-  if (b.soort === "rekenblad" && b.naam === undefined) return soort;
-  const naam = b.naam === undefined ? null : inTaal(b.naam, taal);
+  const verwezen = b.template === undefined ? undefined : INGEBOUWD.find((x) => x.id === b.template)?.naam;
+  if (b.soort === "rekenblad" && b.naam === undefined && !verwezen) return vanTemplate ?? soort;
+  const eigen = b.naam ?? verwezen;
+  const naam = eigen === undefined ? null : inTaal(eigen, taal);
+  // Een samengesteld rapport noemt zijn rekenbladen bij hun naam.
+  if (verwezen && naam) return naam;
   const extra = [b.sjabloon ? t("metSjabloon", { sjabloon: b.sjabloon }) : null, b.document ? t("eigenInhoud") : null].filter(Boolean).join(", ");
   const kop = naam && naam !== soort ? `${naam} (${soort})` : soort;
   return extra ? `${kop}, ${extra}` : kop;
@@ -16,6 +21,8 @@ export function bladOmschrijving(b: TemplateBlad, t: TFunction<"rapporttemplates
 
 /** Het icoon van een template: dat van zijn bladsoort, of van een rapport bij meer bladen. */
 export function templateIcoon(tpl: RapportTemplate): { id: string; uit: Sprite } {
+  const eigen = icoonVanTemplate(tpl.id);
+  if (eigen) return eigen;
   if (tpl.bladen.length > 1) return { id: "report.cover", uit: "standard" };
   const b = tpl.bladen[0];
   switch (b.soort) {

@@ -179,3 +179,6 @@
   padding-top: 10px;
   border-top: 1px solid var(--theme-border);
 }
+
+.rt-zonder { display: flex; gap: 8px; margin: 4px 0 10px; }
+.rt-zonder button { font: inherit; font-size: 12px; padding: 4px 12px; border: 1px solid var(--oa-border); border-radius: 4px; background: var(--oa-raised); color: var(--oa-text); cursor: pointer; }

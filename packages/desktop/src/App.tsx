@@ -1,5 +1,8 @@
 import { useState, useEffect, useCallback, type ReactNode } from "react";
-import { Trans, useTranslation } from "react-i18next";
+import { useTranslation } from "react-i18next";
+import { useModuleKiezer } from "./store/moduleKiezer";
+import { moduleVan } from "./modules/modules";
+import InhoudPaneel from "./modules/InhoudPaneel";
 import i18next from "./i18n/config";
 import TitleBar from "./components/TitleBar";
 import Ribbon from "./components/ribbon/Ribbon";
@@ -17,7 +20,7 @@ import ProjectBrowser from "./components/calc/ProjectBrowser";
 import { designerVoor } from "./components/calc/designerKeuze";
 import { useHoofdstukOpwaardering } from "./components/calc/HoofdstukBlad";
 import { invoerSchermVoor } from "./components/calc/invoer/invoerScherm";
-import ProjectGegevensPanel from "./components/calc/ProjectGegevensPanel";
+import { volgProjectCode } from "./store/projectUitCode";
 import RapportPanel from "./components/rapport/RapportPanel";
 import RapportPlek from "./components/calc/RapportPlek";
 import { klaargezetteKoppen, vellenNaarPdf, wachtOpDrukbeelden, wachtOpVellen, zetDrukvellenKlaar } from "./components/rapport/afdruk/drukvellen";
@@ -58,6 +61,7 @@ import { isJupyterBlad } from "./store/jupyterBlad";
 import { isMarimoBlad } from "./store/marimoBlad";
 // De extensie Requirements (docs/requirements.md): de editors per blad en het bouwmodel.
 import { isRequirementsBlad } from "./store/spreadsheetBlad";
+import ModuleLaag from "./modules/ModuleLaag";
 import RequirementsBlad, { requirementsTabSleutel } from "./requirements/RequirementsBlad";
 import { BOUWMODEL_ID } from "./store/bouwmodel";
 import NormpakkettenVenster from "./requirements/normen/NormpakkettenVenster";
@@ -125,6 +129,7 @@ export default function App() {
   const { t } = useTranslation("werkruimte");
   // Een hoofdstukblad van vóór de plek wordt stil een blad met een plek (HoofdstukBlad.tsx).
   useHoofdstukOpwaardering();
+  useEffect(() => volgProjectCode(), []);
   const [settingsOpen, setSettingsOpen] = useState(false);
   const [feedbackOpen, setFeedbackOpen] = useState(false);
   const [settingsTab, setSettingsTab] = useState("general");
@@ -296,9 +301,13 @@ export default function App() {
   const invoerScherm = eigenBeeld || !actief ? null : invoerSchermVoor(actief);
   const designerPane = eigenBeeld ?? invoerScherm?.scherm ?? null;
   const opentMetScherm = eigenBeeld !== null || !!invoerScherm?.opent;
-  // Het projectgegevens-formulier is geen rekenblad: geen editor, geen
-  // uitwerking, geen splitsing — alleen het formulier.
+  // Geen blad gekozen. De projectgegevens zelf staan in de code (store/projectUitCode.ts);
+  // een project met bladen opent op zijn eerste blad.
   const toontProjectGegevens = activeId === PROJECT_ID;
+  const eersteBlad = useProjectStore((s) => s.exemplaren[0]?.id);
+  useEffect(() => {
+    if (activeId === PROJECT_ID && eersteBlad) useProjectStore.getState().selecteer(eersteBlad);
+  }, [activeId, eersteBlad]);
   // Het rapport is evenmin een rekenblad: een eigen paneel, met het hele
   // rapport als afdrukvoorbeeld in de tweede tab. Net als bij de bladen wint
   // een open voorbeeld van de IFC-weergave, het invulpaneel niet.
@@ -319,7 +328,9 @@ export default function App() {
   const toontCanvas = canvasBlad ? !canvasCode : canvasGekozen;
   useEffect(() => {
     setCanvasCode(false);
-    setCanvasGekozen(false);
+    // Een rapporttekst (een bestek, een plan) is een document: die opent als vel, niet als code.
+    const blad = useProjectStore.getState().exemplaren.find((e) => e.id === activeId);
+    setCanvasGekozen(!!blad && typeof blad.source === "string" && moduleVan(blad.source) !== null);
     setVariantenOpen(false);
     setControleOpen(false);
   }, [activeId]);
@@ -394,7 +405,16 @@ export default function App() {
     setVariantenOpen(false);
     setControleOpen(false);
   }, [codeVerzoek, sluitVoorbeeld]);
-  const tabBalk = actief && !toontProjectGegevens && (pdfBlad || spreadsheetBlad || markdownBlad || graafBlad || tekenBlad || jupyterBlad || marimoBlad || eisenBlad || requirementsBlad) ? (
+  // Een rapporttekst is een document: alleen het vel, de tekst erachter en het voorbeeld.
+  const documentBlad = !!actief && typeof actief.source === "string" && moduleVan(actief.source) !== null;
+  const tabBalk = actief && !toontProjectGegevens && documentBlad ? (
+    <div className="split-tabs">
+      <button className={`split-tab${!printVoorbeeld && toontCanvas ? " active" : ""}`} onClick={() => { sluitVoorbeeld(); setCanvasGekozen(true); setVariantenOpen(false); setControleOpen(false); }}>{t("documentBlad.tab")}</button>
+      <button className={`split-tab${printVoorbeeld && printSelectie !== null ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
+      {exemplaren.length > 1 && <button className={`split-tab${printVoorbeeld && printSelectie === null ? " active" : ""}`} onClick={() => toonVoorbeeld(null, "bladen")}>{t("algemeen.rapportvoorbeeld")}</button>}
+      <button className={`split-tab split-tab-rechts${!printVoorbeeld && !toontCanvas && !toontVarianten && !toontControle ? " active" : ""}`} title={t("documentBlad.codeUitleg")} onClick={() => kiesWeergave("cu")}>{t("documentBlad.code")}</button>
+    </div>
+  ) : actief && !toontProjectGegevens && (pdfBlad || spreadsheetBlad || markdownBlad || graafBlad || tekenBlad || jupyterBlad || marimoBlad || eisenBlad || requirementsBlad) ? (
     <div className="split-tabs">
       <button className={`split-tab${printVoorbeeld ? "" : " active"}`} onClick={() => sluitVoorbeeld()}>{t(requirementsBlad ? requirementsTabSleutel(actief) : pdfBlad ? "pdf.tab" : eisenBlad ? "eisen.tab" : jupyterBlad ? "jupyter.tab" : marimoBlad ? "marimo.tab" : tekenBlad ? "tekenblad.tab" : graafBlad ? "graaf.tab" : spreadsheetBlad ? "spreadsheet.tab" : "markdown.tab")}</button>
       <button className={`split-tab${printVoorbeeld && printSelectie !== null ? " active" : ""}`} onClick={() => toonVoorbeeld([actief.id], "bladen")}>{t("algemeen.afdrukvoorbeeld")}</button>
@@ -535,6 +555,7 @@ export default function App() {
       <DocumentBar />
       <main className="main-view" style={{ flex: 1, minHeight: 0, display: "flex" }}>
         <ProjectBrowser />
+        <InhoudPaneel />
         <div style={{ flex: 1, minWidth: 0, display: "flex", flexDirection: "column" }}>
           {rapportWerkruimte ? (
             <>
@@ -557,14 +578,20 @@ export default function App() {
             <IfcViewerPanel />
           ) : toontBouwmodel || toontModel ? (
             <ModelScherm deel={toontBouwmodel ? "bouwplaats" : "model"} />
-          ) : toontProjectGegevens ? (
-            <ProjectGegevensPanel />
           ) : !actief ? (
             <div className="werkruimte-leeg">
               <h2>{t("leeg.titel")}</h2>
-              <p>
-                <Trans t={t} i18nKey="leeg.uitleg" components={{ b: <b /> }} />
-              </p>
+              <p>{t("leeg.uitleg")}</p>
+              <div className="werkruimte-leeg-keuzes">
+                <button type="button" className="primair" onClick={() => useModuleKiezer.getState().openen("rapporten")}>
+                  <b>{t("leeg.rapport")}</b>
+                  <span>{t("leeg.rapportUitleg")}</span>
+                </button>
+                <button type="button" onClick={() => useModuleKiezer.getState().openen("modules")}>
+                  <b>{t("leeg.blad")}</b>
+                  <span>{t("leeg.bladUitleg")}</span>
+                </button>
+              </div>
             </div>
           ) : toontControle && actief ? (
             <>
@@ -601,9 +628,11 @@ export default function App() {
             <>
               {tabBalk}
               <div style={{ flex: 1, minHeight: 0 }}>
-                <WerkPaneel titel={t("canvas.paneel")} info={<><RapportPlek blad={actief.id} /><EisenBijBlad blad={actief.id} /><UcInfo blad={actief.id} /></>}>
-                  <CanvasBladWeergave key={actief.id} ex={actief} />
-                </WerkPaneel>
+                {documentBlad ? <CanvasBladWeergave key={actief.id} ex={actief} /> : (
+                  <WerkPaneel titel={t("canvas.paneel")} info={<><RapportPlek blad={actief.id} /><EisenBijBlad blad={actief.id} /><UcInfo blad={actief.id} /></>}>
+                    <CanvasBladWeergave key={actief.id} ex={actief} />
+                  </WerkPaneel>
+                )}
               </div>
             </>
           ) : graafBlad ? (
@@ -681,6 +710,7 @@ export default function App() {
         </div>
       </main>
       {welkomOpen && <Welkom onSluit={() => setWelkomOpen(false)} />}
+      <ModuleLaag />
       <StatusBar />
       <SpreadsheetHouder />
       <GekoppeldeBestanden />

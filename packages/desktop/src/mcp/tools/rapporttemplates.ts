@@ -24,6 +24,12 @@ function alleTemplates(ctx: McpContext): RapportTemplate[] {
 
 const taalUit = (x: unknown) => (typeof x === "string" && TALEN.includes(x) ? x : "en");
 
+/** De naam van een rekenblad dat naar een ander ingebouwd template wijst. */
+function verwezenNaam(id: string | undefined, taal: string): { name?: string } {
+  const t = id === undefined ? undefined : INGEBOUWD.find((x) => x.id === id);
+  return t ? { name: inTaal(t.naam, taal) } : {};
+}
+
 function samenvatting(t: RapportTemplate, taal: string) {
   return {
     id: t.id,
@@ -34,7 +40,8 @@ function samenvatting(t: RapportTemplate, taal: string) {
     description: inTaal(t.uitleg, taal),
     sheets: t.bladen.map((b) => ({
       kind: b.soort,
-      ...(b.naam !== undefined ? { name: inTaal(b.naam, taal) } : {}),
+      ...(b.naam !== undefined ? { name: inTaal(b.naam, taal) } : verwezenNaam(b.template, taal)),
+      ...(b.template ? { reportTemplate: b.template } : {}),
       ...(b.bibliotheek ? { library: b.bibliotheek } : {}),
       ...(b.thema ? { theme: b.thema } : {}),
       ...(b.sjabloon ? { template: b.sjabloon } : {}),
@@ -49,7 +56,7 @@ export const RAPPORTTEMPLATETOOLS: McpToolDef[] = [
     name: "requirements_templates_list",
     kind: "read",
     description:
-      "The report templates of the Requirements extension: ready-made starts for one Requirements sheet with presets (kind single, e.g. a design brief from the apartment template, a nitrogen quick scan for a renovation, BENG for an office) or several sheets at once (kind composite, e.g. a housing feasibility study, a building permit application, the five quick scans for excavation work, the BLVC and health and safety plans). Built-in templates plus the user's own (group eigen). Names and descriptions in the language asked (nl, en or lt; default en). Apply one with requirements_template_apply.",
+      "The report templates of the Requirements extension: ready-made starts for one sheet (kind single, e.g. a design brief, a nitrogen calculation, a health and safety plan, BENG for an office) or several sheets at once (kind composite, e.g. a housing feasibility study, a building permit application, the quick scans for excavation work, the BLVC and health and safety plans). The built-in templates all make calculation sheets (kind rekenblad): text, input fields, formulas and checks in the calculation language, with marked places to fill in. The user's own templates (group eigen) may hold other sheet kinds. Names and descriptions in the language asked (nl, en or lt; default en). Apply one with requirements_template_apply.",
     inputSchema: objectSchema({
       group: { type: "string", enum: [...GROEPEN, "eigen"] },
       language: { type: "string", enum: TALEN },
@@ -68,7 +75,7 @@ export const RAPPORTTEMPLATETOOLS: McpToolDef[] = [
     name: "requirements_template_apply",
     kind: "mutate",
     description:
-      "Apply a report template (see requirements_templates_list): its sheets are added at the end of the project, in the template's order, as one undo step, and the first one opens. Plans are composed from their library, a design brief from its template, quick scans get their work area around the project address (rd_x, rd_y) and the standard input of their theme; a design brief and a Bbl check in the same template are linked to the floor area calculation of that template. Nothing is added if any sheet cannot be made. Returns the new sheet ids; continue with the tools of each sheet kind (plan_read, program_read, quickscan_fetch and so on).",
+      "Apply a report template (see requirements_templates_list): its sheets are added at the end of the project, in the template's order, as one undo step, and the first one opens. A built-in template makes calculation sheets: read and edit them with sheet_get, sheet_set_source and sheet_set_input. A user's own template may also make form sheets (plans, design briefs, quick scans and so on), each with its own tools. Nothing is added if any sheet cannot be made. Returns the new sheet ids.",
     inputSchema: objectSchema({
       id: { type: "string", minLength: 1 },
       language: { type: "string", enum: TALEN },

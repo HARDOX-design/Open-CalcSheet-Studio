@@ -7,7 +7,7 @@ import { designerVoor } from "./designerKeuze";
 import { ucTekst, type Resultaat } from "./bladResultaat";
 import { rekenversie } from "./bladVersie";
 import { bladSoortVan, LosBladAfdruk } from "./bladSoorten";
-import { heeftEenheden, isCanvasBlad, legOpVellen, maxBreedte } from "../../store/canvasBlad";
+import { heeftEenheden, isCanvasBlad, legOpVellen, maxBreedte, metPlekken } from "../../store/canvasBlad";
 import { useEenheidMaten } from "./canvasMaten";
 import type { CanvasUitwerking } from "./canvasRekenen";
 import "./CanvasBladWeergave.css";
@@ -51,7 +51,9 @@ export function CanvasVellen({ eenheden, bladId }: { eenheden: CanvasUitwerking[
   const wortel = useRef<HTMLDivElement>(null);
   const maten = useEenheidMaten(wortel);
   const maatVan = (id: string) => maten[id] ?? { b: 0, h: 0 };
-  const plekken = legOpVellen(eenheden.map((e) => ({ x: e.x, y: e.y, ...maatVan(e.id) })));
+  // Vergrendelde eenheden hebben geen eigen plek: die komen onder elkaar.
+  const gestapeld = metPlekken(eenheden.map((e) => ({ id: e.id, x: e.x, y: e.y, tekst: "", vast: e.vast })), (e) => maatVan(e.id).h);
+  const plekken = legOpVellen(gestapeld.map((e) => ({ x: e.x, y: e.y, ...maatVan(e.id) })));
   const vellen: { eenheid: CanvasUitwerking; x: number; y: number }[][] = [];
   eenheden.forEach((eenheid, i) => {
     const { vel, x, y } = plekken[i];

@@ -13,7 +13,7 @@ import { bblRapportBladen } from "../genereren/bblRapport";
 import { koppelIngeslotenModel } from "../../model/modelEnBouwplaats";
 import { ingebouwdeNormen, normpakketNu } from "../normen/normenBibliotheek";
 import { useEigenTemplates } from "./eigenTemplates";
-import { eigenTemplateUit, pasTemplateToe, type AangemaaktBlad, type RapportTemplate, type TemplateDoel } from "./rapporttemplates";
+import { eigenTemplateUit, inTaal, pasTemplateToe, type AangemaaktBlad, type RapportTemplate, type TemplateDoel } from "./rapporttemplates";
 
 /** De grens voor de vrije hoogte uit het normpakket voor de Bbl-toets op ruimten, met zijn bron; null zonder. */
 function hoogteEisUitPakket(): { waarde: number; bron: string } | null {
@@ -79,18 +79,28 @@ function projectContext(): Context {
  *
  * Een template met `uitModel` wordt in dezelfde stap uit het IFC-model van het project
  * gegenereerd: vóór de bladen van het template komen rekenbladen met de uitgangspunten, een
- * plattegrond per bouwlaag en een doorsnede (genereren/bblRapport.ts), en de Bbl-toets vult zich
- * uit het model. Is er geen model (of geen ruimten erin), dan komen alleen de bladen van het
- * template, leeg, en biedt de Bbl-toets zelf het genereren aan.
+ * plattegrond per bouwlaag, een doorsnede en de vrije hoogte (genereren/bblRapport.ts). Is er
+ * geen model (of geen ruimten erin), dan komen alleen de bladen van het template. Een eigen
+ * template met een Bbl-toets als formulier vult die toets ook uit het model.
  */
 export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): Promise<AangemaaktBlad[]> {
   await laadKern();
   const model = t.uitModel ? (await bereidGenererenVoor()).model : null;
   let nieuw: AangemaaktBlad[];
+  let hernoemd = false;
   try {
     nieuw = inEenStap(() => {
-      if (alsRapport) useProjectStore.getState().voegRapportToe(alsRapport);
       const taal = i18next.language;
+      if (alsRapport) useProjectStore.getState().voegRapportToe(alsRapport);
+      else {
+        // Het eerste rapport in een leeg project: het open rapport krijgt de naam van wat erin komt.
+        const s = useProjectStore.getState();
+        const naam = inTaal(t.naam, taal);
+        if (s.exemplaren.length === 0 && s.rapporten.length <= 1 && naam && s.rapport.titel !== naam) {
+          s.hernoemRapport(s.rapportId, naam);
+          hernoemd = true;
+        }
+      }
       // De rekenbladen van het rapport: tekst, plattegronden en tabellen die het model volgen.
       const vooraf: AangemaaktBlad[] = !model ? [] : bblRapportBladen({
         bestandsnaam: model.bestandsnaam, datum: new Date().toLocaleDateString(taal), taal, ...rapportInvoer(model),
@@ -102,7 +112,7 @@ export async function voegTemplateToe(t: RapportTemplate, alsRapport?: string): 
     });
   } catch (err) {
     // Het nieuwe rapport stond er al; zonder bladen heeft het geen zin.
-    if (alsRapport) useProjectStore.getState().ongedaan();
+    if (alsRapport || hernoemd) useProjectStore.getState().ongedaan();
     throw err;
   }
   if (nieuw.length > 1) useProjectStore.getState().selecteer(nieuw[0].id);

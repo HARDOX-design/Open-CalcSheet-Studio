@@ -91,6 +91,21 @@
     "placeholder": "Čia bus rodomas papildinių valdymas."
   },
   "bureau": {
+    "pakket": "Ataskaitų įmonės stilius",
+    "pakketHint": "Planai, patikros ir greitosios apžvalgos gauna pasirinktos įmonės viršelį, leidinio duomenis ir firminį blanką. Įmonės stilius yra aplankas su brand.yaml, šriftais, blankais ir šablonais.",
+    "pakketKeuze": "Įmonės stilius",
+    "pakketGeen": "Nėra, įprastas išdėstymas",
+    "pakketMap": "Pasirinkti aplanką…",
+    "pakketBezig": "Skaitoma…",
+    "pakketVerwijderen": "Pašalinti",
+    "pakketGelezen": "Įmonės stilius „{{naam}}“ nuskaitytas ir dabar taikomas ataskaitoms.",
+    "pakketFout": "Įmonės stilius nenuskaitytas. {{reden}}",
+    "pakketReden": {
+      "geenBrand": "Šiame aplanke nėra brand.yaml, todėl tai ne įmonės stilius.",
+      "meerBureaus": "Šiame aplanke yra keli įmonės stiliai. Pasirinkite vienos įmonės aplanką.",
+      "geenNaam": "Faile brand.yaml nėra pavadinimo (brand: name).",
+      "geenHuisstijl": "Tai nėra kliento aplinkos įmonės stilius."
+    },
     "intro": "Šie duomenys ir firminis stilius rodomi visame, kas spausdinama: ataskaitoje, atskiruose lapuose ir brėžinių pagrindinių įrašų lentelėje. Ataskaita naudoja šį profilį, kol jį išsaugote ataskaitoje komanda „Atnaujinti iš biuro profilio“; po to čia atlikti pakeitimai tos ataskaitos nebekeičia.",
     "alleenSessie": "Ne darbalaukio programoje profilis neišsaugomas: jis galioja, kol programa bus įkelta iš naujo.",
     "gegevens": "Biuro duomenys",

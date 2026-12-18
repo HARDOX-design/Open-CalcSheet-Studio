@@ -9,8 +9,7 @@
  *   • een doorsnede met de peilen;
  *   • de toets van de vrije hoogte: een tabel die elke ruimte toetst aan een grens die als
  *     invoerveld op het blad staat. De tabel geeft het blad zijn UC en zijn oordeel;
- * en daarna de bladen van de toets zelf (de oppervlakteberekening en de Bbl-toets op ruimten),
- * die het template al maakte.
+ * en daarna het rekenblad met de Bbl-toets, dat uit het template komt.
  *
  * De plattegronden en tabellen zijn `@aanzicht` en `@tabel` (docs/rekentaal.md): ze worden bij
  * het tonen uit het model gelezen en volgen het model dus vanzelf. De tekst eromheen is van de
@@ -102,7 +101,7 @@ const NL: Woorden = {
   getal: (n) => (Math.round(n * 100) / 100).toString().replace(".", ","),
   uitgangspunten: "Uitgangspunten",
   herkomst: (bestand, datum) => `Dit rapport is op ${datum} gegenereerd uit het model ${bestand}. De ruimten met hun oppervlakte en hoogte komen uit dat model. De plattegronden en de tabellen worden bij het openen opnieuw uit het model gelezen en volgen het dus als het verandert.`,
-  toets: "De toetsing aan het Bbl staat in het blad Bbl-toets op ruimten, met de grenswaarden uit het normpakket van het project. De maten in de tabellen komen uit de vorm van de ruimten in het model.",
+  toets: "De toetsing aan het Bbl staat in het blad Bbl-toets, met bij elke eis het artikel. De maten in de tabellen komen uit de vorm van de ruimten in het model.",
   bouwlagen: "Bouwlagen",
   ruimten: "Ruimten",
   ruimte: "Ruimte",
@@ -113,7 +112,7 @@ const NL: Woorden = {
   doorsnede: "Doorsnede",
   doorsnedeTekst: "Een doorsnede door het gebouw, met de peilen van de bouwlagen.",
   toetsHoogte: "Toets vrije hoogte",
-  toetsHoogteTekst: "De vrije hoogte van elke ruimte uit het model, getoetst aan de grens hieronder. De grens geldt voor het verblijfsgebied: een ruimte die geen verblijfsgebied is, zoals een berging, hoeft er niet aan te voldoen. Welke ruimten verblijfsgebied zijn, staat in het blad Bbl-toets op ruimten.",
+  toetsHoogteTekst: "De vrije hoogte van elke ruimte uit het model, getoetst aan de grens hieronder. De grens geldt voor het verblijfsgebied: een ruimte die geen verblijfsgebied is, zoals een berging, hoeft er niet aan te voldoen. Laat zulke ruimten met een regel waar uit de tabel weg.",
   grensUitPakket: (bron) => `De grens komt uit het normpakket van het project (${bron}).`,
   grensInvullen: "Het project heeft geen normpakket met deze grens: vul hem in. Met 0 is er niet getoetst.",
   hoogtePerRuimte: "Vrije hoogte per ruimte",
@@ -143,7 +142,7 @@ const EN: Woorden = {
   getal: (n) => (Math.round(n * 100) / 100).toString(),
   uitgangspunten: "Basis",
   herkomst: (bestand, datum) => `This report was generated on ${datum} from the model ${bestand}. The spaces with their area and height come from that model. The floor plans and the tables are read from the model again each time the sheet opens, so they follow the model when it changes.`,
-  toets: "The check against the Dutch building regulations (Bbl) is in the sheet Bbl-toets op ruimten, with the limit values from the norm package of the project. The dimensions in the tables come from the shape of the spaces in the model.",
+  toets: "The check against the Dutch building regulations (Bbl) is in the sheet Bbl check, with the article at each requirement. The dimensions in the tables come from the shape of the spaces in the model.",
   bouwlagen: "Storeys",
   ruimten: "Spaces",
   ruimte: "Space",
@@ -154,7 +153,7 @@ const EN: Woorden = {
   doorsnede: "Section",
   doorsnedeTekst: "A section through the building, with the levels of the storeys.",
   toetsHoogte: "Check clear height",
-  toetsHoogteTekst: "The clear height of each space in the model, checked against the limit below. The limit applies to the habitable area: a space that is not habitable area, such as a storage room, does not have to meet it. Which spaces are habitable area is in the sheet Bbl-toets op ruimten.",
+  toetsHoogteTekst: "The clear height of each space in the model, checked against the limit below. The limit applies to the habitable area: a space that is not habitable area, such as a storage room, does not have to meet it. Leave such spaces out of the table with a where line.",
   grensUitPakket: (bron) => `The limit comes from the norm package of the project (${bron}).`,
   grensInvullen: "The project has no norm package with this limit: enter it. With 0 nothing is checked.",
   hoogtePerRuimte: "Clear height per space",

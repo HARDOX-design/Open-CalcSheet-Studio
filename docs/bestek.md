@@ -1,7 +1,7 @@
 # Bestekstool
 
-Een bestek is een planblad met de bibliotheek `bestek` (template **Bestek** in de
-[bibliotheek met rapporten](rapporttemplates.md)). Het wordt samengesteld zoals elk plan (zie
+Een bestek is een planblad met de bibliotheek `bestek` (uit een eerder project of een eigen
+template; de [bibliotheek met rapporten](rapporttemplates.md) maakt hiervan een rekenblad). Het wordt samengesteld zoals elk plan (zie
 [plannen.md](plannen.md)):
 - paragrafen uit `crates/ors-core/bibliotheek/bestek.toml`, in eigen woorden;
 - toepasselijkheid volgens het model en de projectgegevens;

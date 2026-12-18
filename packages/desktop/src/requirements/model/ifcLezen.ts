@@ -104,10 +104,22 @@ async function webIfc() {
   return { api, module };
 }
 
-/** De klassenaam in IFC-schrijfwijze (IfcWall), ook als web-ifc hoofdletters geeft. */
-function klasseNaam(lijn: { constructor?: { name?: string } } | undefined, code: string): string {
-  const naam = lijn?.constructor?.name;
-  if (naam && /^Ifc[A-Z]/.test(naam)) return naam;
+let klassenamen: Map<string, string> | null = null;
+
+/**
+ * De klassenaam in IFC-schrijfwijze (IfcCurtainWall); web-ifc geeft hoofdletters. Uit de
+ * sleutels van het schema, niet uit `constructor.name`: een gebouwde app kort die in.
+ */
+function klasseNaam(module: object, code: string): string {
+  if (!klassenamen) {
+    klassenamen = new Map();
+    for (const schema of ["IFC2X3", "IFC4", "IFC4X3"]) {
+      const ns = (module as Record<string, unknown>)[schema];
+      if (ns && typeof ns === "object") for (const k of Object.keys(ns)) if (/^Ifc[A-Z]/.test(k)) klassenamen.set(k.toUpperCase(), k);
+    }
+  }
+  const naam = klassenamen.get(code.toUpperCase());
+  if (naam) return naam;
   return code.length > 3 ? `Ifc${code.slice(3, 4)}${code.slice(4).toLowerCase()}` : code;
 }
 
@@ -216,6 +228,22 @@ export async function leesIfc(bytes: Uint8Array, bekendeOorsprong?: [number, num
           }
           if (Object.keys(gevonden).length) {
             for (const o of (r?.RelatedObjects ?? []) as unknown[]) eigenschappen.set(Number(waarde(o)), { ...eigenschappen.get(Number(waarde(o))), ...gevonden });
+          }
+        }
+        // De bouwfase: nieuw of bestaand (Pset_…Common.Status, of de fasering van het tekenpakket).
+        if (/^Pset_\w+Common$/i.test(psNaam) || /^(phasing|fasering)$/i.test(psNaam)) {
+          const fase: Record<string, string> = {};
+          for (const ref of (ps?.HasProperties ?? []) as unknown[]) {
+            const p = api.GetLine(model, Number(waarde(ref)));
+            const naam = String(waarde(p?.Name) ?? "");
+            const enkel = p?.NominalValue ?? (p?.EnumerationValues as unknown[] | undefined)?.[0];
+            const w = waarde(enkel);
+            if (typeof w !== "string" || !w || /^(none|geen|notknown|unset)$/i.test(w)) continue;
+            if (/^(Status|Phase Created|Fase gemaakt)$/i.test(naam)) fase.Fase = w;
+            if (/^(Phase Demolished|Fase gesloopt)$/i.test(naam)) fase.Sloop = w;
+          }
+          if (Object.keys(fase).length) {
+            for (const o of (r?.RelatedObjects ?? []) as unknown[]) eigenschappen.set(Number(waarde(o)), { ...eigenschappen.get(Number(waarde(o))), ...fase });
           }
         }
         if (!/^Pset_SpaceCommon$/i.test(psNaam)) continue;
@@ -349,7 +377,7 @@ export async function leesIfc(bytes: Uint8Array, bekendeOorsprong?: [number, num
       const code = api.GetNameFromTypeCode(api.GetLineType(model, id)) ?? "";
       return {
         globalId: String(waarde(l?.GlobalId) ?? `#${id}`),
-        klasse: klasseNaam(l, code),
+        klasse: klasseNaam(W, code),
         naam: String(waarde(l?.Name) ?? ""),
         typeEnum: (waarde(l?.PredefinedType) as string | undefined) ?? null,
       };

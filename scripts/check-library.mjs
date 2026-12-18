@@ -1,5 +1,5 @@
 /**
- * De Library in het projectpaneel (components/calc/LibrarySectie.tsx): de voorbeelden
+ * De Library in het formulevenster (components/ribbon/FormuleVenster.tsx): de voorbeelden
  * uit de map library/ van de repository, die de app bij het opstarten ophaalt
  * (store/library.ts, docs/library.md). Deze controle bewaakt:
  *

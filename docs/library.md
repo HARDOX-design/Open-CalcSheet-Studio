@@ -3,7 +3,7 @@
 De map `library/gewichten/` is iets anders: de gewichtenbibliotheek. Die gaat wel mee in de
 installer, want hij moet ook zonder verbinding werken; zie [onderaan](#gewichtenbibliotheek).
 
-De voorbeelden in de Library van het projectpaneel zitten niet in de installer. De app
+De voorbeelden in het formulevenster (lint Rekentaal, Formules) zitten niet in de installer. De app
 haalt ze bij elke start op uit de map [`library/`](../library) op `main` van deze
 repository. Zo is een fout in een voorbeeld voor iedereen hersteld zonder nieuwe release.
 
@@ -30,9 +30,9 @@ er toen is ingevoegd.
 | `formaat` | de versie van deze index; verhoog die alleen als oude apps hem niet meer kunnen lezen |
 | `groepen` | `id`, `naam` en `onder`, in `nl` en `en` |
 | `voorbeelden[].id` | uniek, kebab-case; ook het id in de API |
-| `voorbeelden[].library` | de groep in het paneel |
+| `voorbeelden[].library` | de groep |
 | `voorbeelden[].groep` | de groep in het formulevenster (`FORMULE_GROEPEN` in `formules.ts`) |
-| `voorbeelden[].naam`, `uitleg` | in `nl` en `en`; de naam past op een smal paneel |
+| `voorbeelden[].naam`, `uitleg` | in `nl` en `en`; een korte naam |
 | `voorbeelden[].bron` | herkomst, bijvoorbeeld `NEN-EN 1993-1-1 6.2.5` |
 | `voorbeelden[].soort` | `grafiek` of `tekening`, voor het icoon; anders weglaten |
 | `voorbeelden[].beeld` | de schets uit `formuleBeeld.ts` die erbij hoort; een onbekende naam geeft geen schets |
