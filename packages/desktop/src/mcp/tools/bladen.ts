@@ -17,7 +17,7 @@ import { isMarimoBlad } from "../../store/marimoBlad.ts";
 import { CANVAS_BLAD, klemOpVel, leesEenheden, opRaster, schrijfEenheden } from "../../store/canvasBlad.ts";
 import { codeVan } from "../../components/ribbon/formules.ts";
 import { alleFormules } from "../../store/library.ts";
-import { jsonGetal, regels, rekenDoor, ucWaarden, type Doorrekening } from "../rekenen.ts";
+import { jsonGetal, regels, prijzenVan, rekenDoor, ucWaarden, type Doorrekening } from "../rekenen.ts";
 import {
   LEEG_BLAD, LEEG_BLAD_NAAM, LEEG_BLAD_TEKST, LEZEN, NIEUW, WEG, WIJZIGEN,
   alsTekst, bekendeUitkomst, bladSoort, bladUit, fout, geenBlad, geenPdfBlad, idOptioneel, idVerplicht, invoerJson,
@@ -728,10 +728,11 @@ export const BLADTOOLS: McpToolDef[] = [
           if (t !== null) waarden[k] = t;
         }
       }
-      const scope = args.useProjectData === false ? {} : projectScope(ctx.omgeving.stand().gegevens);
+      const metProject = args.useProjectData !== false;
+      const scope = metProject ? projectScope(ctx.omgeving.stand().gegevens) : {};
       let d: Doorrekening;
       try {
-        d = rekenDoor(source, waarden, scope, "");
+        d = rekenDoor(source, waarden, scope, "", "lezen", metProject ? prijzenVan(ctx.omgeving.stand().gegevens) : []);
       } catch (e) {
         return fout("CALC_ERROR", `The text could not be computed: ${e instanceof Error ? e.message : String(e)}`);
       }

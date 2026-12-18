@@ -17,7 +17,7 @@ import { datumTekst } from "../rapport/revisies";
 import { standaardTeksten } from "../rapport/standaardteksten";
 import { documentToReport, projectToReport } from "../lib/documentToReport";
 import { projectScope } from "../store/projectGegevens";
-import { rekenDoor } from "./rekenen";
+import { prijzenVan, rekenDoor } from "./rekenen";
 import { kernApi, laadKern } from "../requirements/kern";
 import { useIfcGeheugen, zorgVoorIfc } from "../requirements/model/ifcGeheugen";
 import { bewaarEigenPakket, ingebouwdeNormen, laadEigenNormen, normpakketNu, useEigenNormen } from "../requirements/normen/normenBibliotheek";
@@ -328,7 +328,7 @@ export const liveOmgeving: McpOmgeving = {
       const scope = projectScope(gegevens);
       const bladen = ids.map((id) => {
         const ex = exemplaren.find((e) => e.id === id)!;
-        return { naam: ex.naam, nodes: rekenDoor(ex.source, ex.waarden, scope, ex.naam).nodes };
+        return { naam: ex.naam, nodes: rekenDoor(ex.source, ex.waarden, scope, ex.naam, "lezen", prijzenVan(gegevens)).nodes };
       });
       const report = bladen.length === 1 ? documentToReport(bladen[0].nodes, bladen[0].naam) : projectToReport(bladen, projectNaam, gegevens, { taal: i18next.language });
       const { invoke } = await import("@tauri-apps/api/core");

@@ -50,7 +50,7 @@ import {
 import { scopeMetVerwijzingen, verwezenBladen } from "./verwijzingen";
 import { useProjectStore } from "../store/projectStore";
 import { projectScope } from "../store/projectGegevens";
-import { rekenDoor } from "../mcp/rekenen";
+import { metPrijzen, prijzenVan, rekenDoor } from "../mcp/rekenen";
 import { rekentaalIncludes, rekentaalIncludeStaat, rekentaalImageUrls } from "../templates/rekentaal-includes";
 import { variantInvoer } from "../store/varianten";
 import { verzamelFemBeelden } from "./femBeeldenOphalen";
@@ -203,6 +203,7 @@ export async function werkToetsingenBij(ids: readonly string[] | null, maxMs = 1
   for (let ronde = 0; ronde < MAX_RONDES; ronde++) {
     const { exemplaren, gegevens } = useProjectStore.getState();
     const scope = projectScope(gegevens);
+    const prijzen = prijzenVan(gegevens);
     const verzoeken: ToetsVerzoek[] = [];
     // De beelden die een @fembeeld-blok mist, zodra zijn model gerekend is (femBeelden.ts).
     const beelden: Promise<void>[] = [];
@@ -217,9 +218,9 @@ export async function werkToetsingenBij(ids: readonly string[] | null, maxMs = 1
           // anders geeft een veld dat er een gebruikt een fout, en gaat er geen verzoek uit.
           const metRefs = scopeMetVerwijzingen(
             ex.source, waarden, scope, verwezenBladen(ex.source, waarden, exemplaren),
-            { includes: rekentaalIncludes, includeStaat: rekentaalIncludeStaat, imageUrls: rekentaalImageUrls }, metToetsingen({}, "lezen"),
+            { includes: rekentaalIncludes, includeStaat: rekentaalIncludeStaat, imageUrls: rekentaalImageUrls }, metToetsingen(metPrijzen(prijzen), "lezen"),
           );
-          const { nodes } = rekenDoor(ex.source, waarden, metRefs, ex.naam, "vragen");
+          const { nodes } = rekenDoor(ex.source, waarden, metRefs, ex.naam, "vragen", prijzen);
           legToetsingenVast(ex.id, toetsHashes(nodes));
           verzoeken.push(...verzamelVerzoeken(nodes));
           if (waarden === ex.waarden) beelden.push(vraagFemBeelden(ex.id, verzamelFemBeelden(nodes)));

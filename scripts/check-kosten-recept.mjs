@@ -15,6 +15,8 @@
  *     zonder prijs, een eenheid die niet past);
  *   • het recept van de vloer op palen via `#include`, en de prijs die in de lijst
  *     verandert en daarmee in het blad;
+ *   • de API (MCP en REST) en de IFCX-export: die rekenen met de prijslijst van het project,
+ *     net als het scherm, en een verwijzing naar een blad met een artikelregel ook;
  *   • de app: de lijst in de projectgegevens, in het projectbestand, bij de rekenkern en
  *     bij een variant, de vertalingen en de documentatie.
  *
@@ -42,6 +44,9 @@ import { evalOptiesVan } from "../packages/desktop/src/store/projectEenheden.ts"
 import { legeGegevens } from "../packages/desktop/src/store/projectGegevens.ts";
 import { bouwProjectBestand, leesProjectBestand, PROJECT_FORMAAT_VERSIE } from "../packages/desktop/src/store/projectBestand.ts";
 import { rekenVariant } from "../packages/desktop/src/rekenen/varianten.ts";
+import { rekenBlad } from "../packages/desktop/src/mcp/tools/hulp.ts";
+import { rekenDoor, prijzenVan } from "../packages/desktop/src/mcp/rekenen.ts";
+import { bladenVoorIfc } from "../packages/desktop/src/store/projectIfcx.ts";
 
 const { parse, evaluateMetScope, render, leesKostenBlok, schrijfKostenBlok, leesPrijsbibliotheek, leesPrijslijst, voegPrijzenSamen, zoekArtikel, eenheidUitBibliotheek } = kern;
 
@@ -212,6 +217,28 @@ deel("Het recept van de vloer op palen", () => {
   const k2 = kostenVan(reken(BLAD, duurder).nodes);
   meld(dichtbij(k2?.totaal?.waarde, 236.07) && k2.rijen[2].bedrag === 62.5, "een andere prijs in de lijst: de paal 62,50, het totaal 236,07, zonder het blad of het recept aan te raken", json(k2?.totaal));
   meld(kostenVan(reken(BLAD, undefined).nodes)?.status === "fout", "zonder prijslijst rekent het recept niet");
+});
+
+deel("De API en de export rekenen met de prijslijst van het project", () => {
+  const g = { ...legeGegevens(), [PRIJSLIJST_VELD]: prijslijstTekst(PRIJZEN) };
+  const blad = { id: "b1", ref: "1", naam: "Vloer", source: VOOR + BLOK, waarden: {} };
+  const uit = rekenBlad(blad, g, [blad]);
+  meld(uit.ok && dichtbij(uit.d.getallen.K, 231.9) && dichtbij(uit.d.getallen.K_3, 58.33), "sheet_evaluate: het blad rekent met de lijst, K = 231,90", uit.ok ? json(uit.d.getallen) : uit.fout);
+  const zonder = rekenBlad(blad, legeGegevens(), [blad]);
+  meld(!(zonder.ok && "K" in zonder.d.getallen), "zonder lijst in het project is er geen uitkomst K: een ontbrekende prijs wordt geen bedrag");
+  const recept = { id: "b2", naam: "Recept", source: `h = 0.25 m\nL_x = 3.6 m\nL_y = 3.6 m\nm_wap = 22.5 kg/m^2\nl_paal = 18 m\n#include recept/vloer-op-palen.cpd`, waarden: {} };
+  const viaRecept = rekenBlad(recept, g, [recept]);
+  meld(viaRecept.ok && dichtbij(viaRecept.d.getallen.K, 231.9), "het recept van de vloer op palen rekent ook langs de API", viaRecept.ok ? json(viaRecept.d.getallen.K) : viaRecept.fout);
+  const verwijst = { id: "b3", ref: "3", naam: "Som", source: "K_tot = #1.K * 100", waarden: {} };
+  const viaVerwijzing = rekenBlad(verwijst, g, [blad, verwijst]);
+  meld(viaVerwijzing.ok && dichtbij(viaVerwijzing.d.getallen.K_tot, 23190), "een blad dat naar het kostentotaal van een ander blad verwijst: 231,90 · 100 = 23190", viaVerwijzing.ok ? json(viaVerwijzing.d.getallen) : viaVerwijzing.fout);
+  const los = rekenDoor(VOOR + BLOK, {}, {}, "", "lezen", prijzenVan(g));
+  meld(dichtbij(los.getallen.K, 231.9), "calc_evaluate met de projectgegevens: dezelfde 231,90");
+  const andere = rekenBlad(blad, { ...g, [PRIJSLIJST_VELD]: prijslijstTekst(PRIJZEN.map((a) => (a.code === "NL.BOUW.B.010" ? { ...a, prijs: 45 } : a))) }, [blad]);
+  meld(andere.ok && dichtbij(andere.d.getallen.K, 236.07), "een andere prijs in de lijst geeft een andere uitkomst: 236,07", andere.ok ? json(andere.d.getallen.K) : andere.fout);
+  const ifc = bladenVoorIfc({ exemplaren: [blad], gegevens: g });
+  const kosten = ifc[0]?.nodes?.find((n) => n.type === "kosten");
+  meld(kosten?.status === "klaar" && dichtbij(kosten.totaal.waarde, 231.9), "de IFCX-export bevat het gerekende kostenblok", json(kosten?.melding ?? kosten?.status ?? "geen blok"));
 });
 
 deel("De app", () => {

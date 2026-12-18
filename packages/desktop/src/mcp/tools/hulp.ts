@@ -14,7 +14,7 @@ import { isEisenBlad } from "../../store/eisenBlad.ts";
 import { isTekenBlad } from "../../store/tekenBlad.ts";
 import { isJupyterBlad } from "../../store/jupyterBlad.ts";
 import { isMarimoBlad } from "../../store/marimoBlad.ts";
-import { jsonGetal, leesBron, rekenDoor, type Doorrekening } from "../rekenen.ts";
+import { jsonGetal, leesBron, metPrijzen, prijzenVan, rekenDoor, type Doorrekening } from "../rekenen.ts";
 import { scopeMetVerwijzingen, verwezenBladen, type VerwijsBlad } from "../../rekenen/verwijzingen.ts";
 import { metToetsingen } from "../../rekenen/toetsCache.ts";
 import { rekentaalIncludes, rekentaalImageUrls } from "../../templates/rekentaal-includes.ts";
@@ -162,8 +162,8 @@ export function kiesKeuze(v: Invoerveld, invoer: string): string | null {
  */
 const bekend = new Map<string, { sleutel: string; resultaat: Resultaat }>();
 
-function sleutelVan(b: McpBlad, scope: Record<string, unknown>, verwezen: readonly VerwijsBlad[]): string {
-  return JSON.stringify([b.naam, b.waarden, scope, b.source, verwezen]);
+function sleutelVan(b: McpBlad, scope: Record<string, unknown>, verwezen: readonly VerwijsBlad[], prijzen: readonly unknown[] = []): string {
+  return JSON.stringify([b.naam, b.waarden, scope, b.source, verwezen, prijzen]);
 }
 
 /**
@@ -178,13 +178,15 @@ export function rekenBlad(
   alle: readonly McpBlad[] = [],
 ): { ok: true; d: Doorrekening } | { ok: false; fout: string } {
   const basis = projectScope(gegevens);
+  // Met de prijslijst van het project: anders rekent een artikelregel in @kosten niet.
+  const prijzen = prijzenVan(gegevens);
   try {
     const verwezen = verwezenBladen(b.source, b.waarden, alle);
     const scope = verwezen.length
-      ? scopeMetVerwijzingen(b.source, b.waarden, basis, verwezen, { includes: rekentaalIncludes, imageUrls: rekentaalImageUrls }, metToetsingen({}, "lezen"))
+      ? scopeMetVerwijzingen(b.source, b.waarden, basis, verwezen, { includes: rekentaalIncludes, imageUrls: rekentaalImageUrls }, metToetsingen(metPrijzen(prijzen), "lezen"))
       : basis;
-    const d = rekenDoor(b.source, b.waarden, scope, b.naam);
-    bekend.set(b.id, { sleutel: sleutelVan(b, basis, verwezen), resultaat: d.resultaat });
+    const d = rekenDoor(b.source, b.waarden, scope, b.naam, "lezen", prijzen);
+    bekend.set(b.id, { sleutel: sleutelVan(b, basis, verwezen, prijzen), resultaat: d.resultaat });
     return { ok: true, d };
   } catch (e) {
     bekend.delete(b.id);
