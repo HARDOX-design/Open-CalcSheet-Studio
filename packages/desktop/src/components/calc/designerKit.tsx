@@ -184,6 +184,61 @@ export function Dim(props: {
   );
 }
 
+/**
+ * Sleepgreep op het eind van een maatlijn: met de muis versleep je de maat. Tijdens het
+ * slepen meldt `onSleep` de nieuwe waarde (afgerond op `step`), zodat de tekening meegaat;
+ * bij loslaten schrijft `onKlaar` hem één keer naar het blad. `mmPerPx` is de verandering
+ * van de waarde per pixel in de richting van `as`, met teken: negatief als de maat
+ * groter wordt naar links of naar boven. De schaal blijft die van het begin van het slepen,
+ * ook als de tekening intussen herschaalt.
+ */
+export function SleepGreep(props: {
+  x: number; y: number; as: "x" | "y"; waarde: number; mmPerPx: number;
+  step: number; min: number; max?: number; titel: string;
+  onSleep: (waarde: number | null) => void; onKlaar: (waarde: number) => void;
+}) {
+  const { x, y, as, waarde, mmPerPx, step, min, max, titel, onSleep, onKlaar } = props;
+  const begin = useRef<{ p: number; w: number; laatst: number } | null>(null);
+  const plek = (e: { clientX: number; clientY: number }) => (as === "x" ? e.clientX : e.clientY);
+  const stop = () => {
+    begin.current = null;
+    onSleep(null);
+  };
+  return (
+    <div
+      className={`vd-greep vd-greep-${as}`}
+      style={{ left: x, top: y }}
+      title={titel}
+      role="slider"
+      aria-valuenow={waarde}
+      onPointerDown={(e) => {
+        if (e.button !== 0) return;
+        e.preventDefault();
+        e.currentTarget.setPointerCapture(e.pointerId);
+        begin.current = { p: plek(e), w: waarde, laatst: waarde };
+        onSleep(waarde);
+      }}
+      onPointerMove={(e) => {
+        const b = begin.current;
+        if (!b) return;
+        let w = Math.round((b.w + (plek(e) - b.p) * mmPerPx) / step) * step;
+        w = Math.max(min, max !== undefined ? Math.min(max, w) : w);
+        if (w !== b.laatst) {
+          b.laatst = w;
+          onSleep(w);
+        }
+      }}
+      onPointerUp={() => {
+        const b = begin.current;
+        stop();
+        if (b && b.laatst !== b.w) onKlaar(b.laatst);
+      }}
+      onPointerCancel={stop}
+      onLostPointerCapture={() => { if (begin.current) stop(); }}
+    />
+  );
+}
+
 /** Klikbare belasting — rood chipje met eenheid. `unit` is de eenheid in het blad ("kN/m"); het stelsel rekent hem om. */
 export function Force(props: {
   ctx: DesignerCtx; name: string; value: number; x: number; y: number;

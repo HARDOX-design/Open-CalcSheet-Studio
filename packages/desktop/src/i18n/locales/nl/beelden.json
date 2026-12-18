@@ -1,6 +1,7 @@
 {
   "kit": {
     "klikWijzig": "{{naam}} — klik om te wijzigen",
+    "sleepWijzig": "{{naam}} — versleep om te wijzigen",
     "voldoet": "✓ voldoet",
     "voldoetNiet": "✗ voldoet niet",
     "nietGetoetst": "niet getoetst",
