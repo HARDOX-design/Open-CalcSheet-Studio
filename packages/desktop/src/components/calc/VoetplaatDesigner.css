@@ -443,6 +443,23 @@
   font-variant-numeric: tabular-nums;
 }
 .vd-dim-num:hover { background: var(--oa-info-tint); outline: 1px solid #93c5fd; }
+
+/* sleepgreep op het eind van een maatlijn */
+.vd-greep {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  z-index: 2;
+  border-radius: 50%;
+  border: 2px solid var(--oa-info);
+  background: var(--theme-bg-lighter);
+  touch-action: none;
+}
+.vd-greep-y { cursor: ns-resize; }
+.vd-greep-x { cursor: ew-resize; }
+.vd-greep:hover,
+.vd-greep:active { background: var(--oa-info); }
 .vd-dim-input {
   width: 58px;
   font-size: 12px;

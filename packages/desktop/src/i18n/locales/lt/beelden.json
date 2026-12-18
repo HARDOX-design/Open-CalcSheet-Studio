@@ -1,6 +1,7 @@
 {
   "kit": {
     "klikWijzig": "{{naam}} — spustelėkite, kad pakeistumėte",
+    "sleepWijzig": "{{naam}} — vilkite, kad pakeistumėte",
     "voldoet": "✓ tenkina",
     "voldoetNiet": "✗ netenkina",
     "nietGetoetst": "nepatikrinta",

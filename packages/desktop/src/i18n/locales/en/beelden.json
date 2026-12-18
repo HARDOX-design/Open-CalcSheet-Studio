@@ -1,6 +1,7 @@
 {
   "kit": {
     "klikWijzig": "{{naam}} — click to edit",
+    "sleepWijzig": "{{naam}} — drag to change",
     "voldoet": "✓ passes",
     "voldoetNiet": "✗ fails",
     "nietGetoetst": "not verified",
