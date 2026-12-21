@@ -2000,7 +2000,15 @@ function evaluateNodes(nodes: AstNode[], scope: Scope, selectValues: SelectValue
         // niet in de scope en rekent wat ervan afhangt niet. Zo staat er nooit een oordeel
         // op een waarde die niet uit de cel komt.
         const cel = ref ? null : leesCelVerwijzing(invoer);
-        let koppeling: { bron: string; waarde?: string; fout?: string } | undefined;
+        let koppeling: { bron: string; waarde?: string; fout?: string; melding?: string } | undefined;
+        // Een uitkomst van een ander blad: waar de waarde vandaan komt, voor het invoerscherm.
+        // Lukt het niet, dan een melding en geen fout: het veld rekent dan met zijn
+        // standaardwaarde (hierboven), en het blad houdt zijn oordeel, zoals altijd.
+        if (ref) {
+          koppeling = { bron: `#${ref.ref}.${ref.naam}` };
+          if (refFout) koppeling.melding = refFout;
+          else if (scope[node.name] !== undefined) koppeling.waarde = formatResult(scope[node.name]);
+        }
         if (cel) {
           const uit = celInvoer(cel, scope[celNaam(cel.ref, cel.blad, cel.cel)], node.unit);
           koppeling = { bron: celVerwijzingTekst({ ...cel, eenheid: '' }) };

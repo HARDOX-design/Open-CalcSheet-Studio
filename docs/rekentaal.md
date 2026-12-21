@@ -95,6 +95,17 @@ in de omschrijving de handberekening.
 - **In een invoerveld:** typ `#2.R_paal` in plaats van een getal. Het veld rekent de
   waarde om naar zijn eigen eenheid; past die niet, of bestaat blad 2 of de naam daarin
   niet, dan rekent het veld met zijn standaardwaarde en staat er een melding onder.
+- **Koppelen zonder typen:** in het invoerscherm staat naast elk getalveld een
+  koppelknopje. Kies *Uitkomst van een rekenblad*, dan het blad en een van zijn
+  uitkomsten. De kiezer toont alleen uitkomsten waarvan de eenheid bij het veld past (een
+  lengte in een veld in mm, geen oppervlak), met de waarde waarmee het veld dan rekent, en
+  zet bij *Koppelen* de verwijzing in het veld. Een blad dat zelf (via via) naar dit blad
+  verwijst, staat er niet bij: dat zou een kring geven. Onder een gekoppeld veld staat uit
+  welk blad de waarde komt en met welke waarde het rekent; *Koppeling verwijderen* laat het
+  veld de laatste waarde houden. De kiezer rekent het gekozen blad zelf door, zonder Open FEM
+  Studio: een uitkomst die daarop wacht, staat er nog niet in. Code:
+  `packages/desktop/src/rekenen/bladUitkomsten.ts` en de kiezer in
+  `components/calc/invoer/InvoerPaneel.tsx`; controle: `scripts/check-bladkoppeling.mjs`.
 - **Doorrekenen:** de app rekent het blad waarnaar verwezen wordt eerst door, met zijn
   eigen invoer, ook via via (blad 3 vraagt iets van 2, en 2 van 1). Verandert de invoer
   van blad 2, dan rekent het blad dat ernaar verwijst vanzelf opnieuw. Een kring (1 vraagt

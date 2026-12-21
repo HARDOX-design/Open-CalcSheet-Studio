@@ -420,3 +420,25 @@
   text-align: center;
   color: var(--oa-text-muted);
 }
+
+/* De keuze tussen een uitkomst van een rekenblad en een cel uit een spreadsheet. */
+.ip-kiezer-soort {
+  display: flex;
+  gap: 4px;
+  margin: 6px 0 0;
+}
+.ip-soort {
+  font: inherit;
+  font-size: 12px;
+  padding: 3px 8px;
+  border: 1px solid var(--oa-border);
+  border-radius: var(--oa-radius-small);
+  background: transparent;
+  color: var(--oa-text-secondary);
+  cursor: pointer;
+}
+.ip-soort-aan {
+  border-color: var(--oa-accent);
+  color: var(--oa-accent-text);
+}
+.ip-soort:focus-visible { outline: 2px solid var(--oa-accent); outline-offset: 1px; }
