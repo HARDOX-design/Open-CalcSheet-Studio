@@ -130,6 +130,11 @@ export interface Varianten {
   /** Op papier ook een samenvatting met grafiek: de kosten tegen de UC en hoe het optimum gevonden is. */
   samenvatting?: boolean;
   zoek?: Zoekopdracht;
+  /**
+   * Het optimalisatiemodel in zijn tekstvorm (rekenen/optimalisatie.ts `modelTekst`):
+   * doelen, ontwerpvariabelen, randvoorwaarden en zoekstrategieën.
+   */
+  optimalisatie?: string;
 }
 
 /** Zoveel varianten maakt een reeks hoogstens in één keer. */
@@ -405,8 +410,10 @@ export function leesVarianten(x: unknown): Varianten | undefined {
     if (zoektocht) v.zoektocht = zoektocht;
     lijst.push(v);
   }
-  if (velden.length === 0 && lijst.length === 0) return undefined;
+  const optimalisatie = isTekst(x.optimalisatie) && x.optimalisatie.trim() ? x.optimalisatie : undefined;
+  if (velden.length === 0 && lijst.length === 0 && !optimalisatie) return undefined;
   const uit: Varianten = { velden, uitkomsten, lijst };
+  if (optimalisatie) uit.optimalisatie = optimalisatie;
   if (x.opPapier === true) uit.opPapier = true;
   if (x.samenvatting === true) uit.samenvatting = true;
   const zoek = leesZoek(x.zoek);

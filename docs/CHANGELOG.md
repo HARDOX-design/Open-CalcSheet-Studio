@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Varianten: de weergave *Optimalisatie*. Links het model van het blad: doelen (de kosten als hoofddoel, andere uitkomsten zoals CO₂ voor het Pareto-front), ontwerpvariabelen uit de invoervelden, randvoorwaarden per UC en zoekstrategieën met zoekblokken (alles doorrekenen, verkennen, genetisch algoritme, patroonzoeken, of automatisch), visueel of als code. Rechts de beste combinatie met het beeld van het blad en elke UC als balk, vastgezette varianten naast elkaar, het zoekverloop per strategie, de zoekruimte en het Pareto-front. Elke combinatie rekent het blad echt door; een toets die ontbreekt telt nooit als voldoet. *Als variant* zet een combinatie in de tabel, *Overnemen in blad* zet de invoer na bevestiging. Zie docs/varianten.md
+
 ## v2026.51.0 — 2026-12-18
 
 - Voorgespannen prefab betonpaal: een begroting in een nieuwe sectie Kosten, per paal. De paal met een prijs per meter bij de schacht (220, 250 of 290), het heien per meter en het snellen van de paalkop. De prijzen zijn voorbeelden die je vervangt door die van het werk. Het totaal `K` is te kiezen als doel bij Varianten: de goedkoopste paal die voldoet.

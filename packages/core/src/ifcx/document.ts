@@ -225,6 +225,7 @@ function variantenAttribuut(v: VariantenGegevens) {
     ...(v.opPapier ? { opPapier: true } : {}),
     ...(v.samenvatting ? { samenvatting: true } : {}),
     ...(v.zoek !== undefined ? { zoek: v.zoek } : {}),
+    ...(v.optimalisatie ? { optimalisatie: v.optimalisatie } : {}),
     lijst: v.lijst.map(({ waarden, gezocht, ...r }) => ({ ...r, invoer: paren(waarden), ...(gezocht?.length ? { gezocht } : {}) })),
   };
 }
