@@ -16,6 +16,40 @@ rekent. Er wordt niets bewaard: na herladen staat het blad er weer zoals het was
 </iframe>
 ```
 
+## Als component: `<ocs-blad>`
+
+Korter dan een frame met de hand: laad het script van de webversie en zet het element in de
+pagina. Het maakt zelf het frame, met de breedte van de kolom.
+
+```html
+<script src="https://open-calculations-studio.open-aec.com/ocs-blad.js" defer></script>
+<ocs-blad voorbeeld="drijvende-woning" taal="nl" hoogte="760px"></ocs-blad>
+```
+
+De attributen zijn de delen van het adres hieronder (`voorbeeld`, `module`, `project`,
+`blad`, `taal`, `code`, `thema`), plus `hoogte` (standaard 760px), `titel` (de naam van het
+frame voor schermlezers) en `bron` (de map van de webversie, als die niet naast het script
+staat). Een attribuut wijzigen laadt het frame opnieuw. Code: `packages/desktop/public/ocs-blad.js`,
+zonder afhankelijkheden.
+
+## Zelf hosten uit de release
+
+Bij elke release staat `Open.CalcSheet.Studio_<versie>_web.zip`: de webversie met relatieve
+paden, het component en een `LEESMIJ.txt`. Pak hem uit in een eigen map op een webserver,
+bijvoorbeeld `/calcsheet/`, en sluit in met dat pad:
+
+```html
+<script src="/calcsheet/ocs-blad.js" defer></script>
+<ocs-blad voorbeeld="drijvende-woning" taal="nl"></ocs-blad>
+```
+
+Zo hangt de leerpagina niet af van de website van de webversie, blijft een les bij de versie
+waarmee hij gemaakt is, en speelt `frame-ancestors` van een andere server geen rol. Er is geen
+server-code nodig: het zijn alleen statische bestanden. Bouwen: `node scripts/bouw-web.mjs`
+(map `packages/desktop/dist-web/`); de release doet dat in de job `web` van
+`.github/workflows/desktop-ondertekend.yml`, en `scripts/release/assets-klaarzetten.sh` eist
+de zip. `SHA256SUMS.txt` dekt hem (docs/ondertekening.md).
+
 ## Wat het adres zegt
 
 | Deel | Betekenis |

@@ -153,5 +153,46 @@ waar("net ø8-150: 335 mm²/m", net8.tekst.includes("dat is 335 mm²/m"));
 const enMaat = doorreken(EN, { reinf_type: "2", ø_x: "16", s_x: "200", ø_y: "10", s_y: "150" });
 waar("Engels maatwerk: 1005 en 524 mm²/m", enMaat.tekst.includes("1005 mm²/m)") && enMaat.tekst.includes("524 mm²/m)"));
 
+
+// 9. Het component <ocs-blad> (public/ocs-blad.js) in een pagina, met jsdom: het frame en zijn
+//    adres, vanaf de map van het script of uit `bron`, en de attributen.
+console.log("9. Het component <ocs-blad>");
+{
+  const { JSDOM } = await import("jsdom");
+  const code = readFileSync(join(MAP, "../../../public/ocs-blad.js"), "utf8");
+  const dom = new JSDOM(`<!doctype html><body></body>`, { url: "https://academy.example/les/1.html", runScripts: "outside-only" });
+  const w = dom.window;
+  // Zoals <script src="/calcsheet/ocs-blad.js">: document.currentScript wijst naar die map.
+  Object.defineProperty(w.document, "currentScript", { configurable: true, get: () => ({ src: "https://academy.example/calcsheet/ocs-blad.js" }) });
+  w.eval(code);
+  const maak = (html) => {
+    w.document.body.innerHTML = html;
+    const el = w.document.body.firstElementChild;
+    return { el, frame: el.shadowRoot?.querySelector("iframe") };
+  };
+  const a = maak(`<ocs-blad voorbeeld="drijvende-woning" taal="nl"></ocs-blad>`);
+  waar("een frame in het element", !!a.frame);
+  waar("adres naast het script, in de stand insluiten", a.frame?.getAttribute("src") === "https://academy.example/calcsheet/index.html?insluiten&voorbeeld=drijvende-woning&taal=nl", a.frame?.getAttribute("src"));
+  waar("standaardhoogte 760px en de naam als titel", a.frame?.style.height === "760px" && a.frame?.title === "drijvende-woning");
+  a.el.setAttribute("taal", "en");
+  waar("een attribuut wijzigen laadt het frame opnieuw", a.frame?.getAttribute("src").endsWith("taal=en"), a.frame?.getAttribute("src"));
+  const b = maak(`<ocs-blad module="balklaag" code hoogte="80vh" titel="Balklaag" bron="https://open-calculations-studio.open-aec.com"></ocs-blad>`);
+  waar("bron, module en code", b.frame?.getAttribute("src") === "https://open-calculations-studio.open-aec.com/index.html?insluiten&module=balklaag&code=ja", b.frame?.getAttribute("src"));
+  waar("hoogte en titel", b.frame?.style.height === "80vh" && b.frame?.title === "Balklaag");
+  w.eval(code);
+  waar("het script twee keer laden geeft geen fout", true);
+}
+
+// 10. De webversie voor de release: relatieve paden en het component erin.
+console.log("10. De webversie voor de release");
+{
+  const pakket = JSON.parse(readFileSync(join(MAP, "../../../package.json"), "utf8"));
+  waar("build:web bouwt met --base ./ naar dist-web", /vite build --base \.\/ --outDir dist-web/.test(pakket.scripts["build:web"] ?? ""), pakket.scripts["build:web"]);
+  const klaar = readFileSync(join(MAP, "../../../../../scripts/release/assets-klaarzetten.sh"), "utf8");
+  waar("een release eist de zip van de webversie", klaar.includes('"_${VERSIE}_web.zip"'));
+  const wf = readFileSync(join(MAP, "../../../../../.github/workflows/desktop-ondertekend.yml"), "utf8");
+  waar("de bouw levert hem als artifact open-calcsheet-studio-web", wf.includes("name: open-calcsheet-studio-web") && wf.includes("node scripts/bouw-web.mjs"));
+}
+
 console.log(`\n${getest - fouten}/${getest} geslaagd`);
 process.exit(fouten ? 1 : 0);

@@ -372,6 +372,54 @@ jobs:
           path: ${{ runner.temp }}/linux-pakketten/*
           if-no-files-found: error
 
+  # De webversie om zelf te hosten en in te sluiten (scripts/bouw-web.mjs, docs/insluiten.md):
+  # met relatieve paden, het component <ocs-blad> erin, als <naam>_<versie>_web.zip. Een
+  # release zet hem naast de installers (scripts/release/assets-klaarzetten.sh eist hem).
+  web:
+    name: Webversie
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          ref: ${{ inputs.ref }}
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v6
+        with:
+          node-version: 20
+          cache: npm
+
+      - name: Controleer het versienummer
+        env:
+          VERSIE: ${{ inputs.versie }}
+        run: node scripts/versie.mjs controleer $VERSIE
+
+      - name: Install workspace dependencies
+        run: npm ci
+
+      - name: Build core package
+        run: npm run build --workspace=@ifc-calc/core && npm run build --workspace=@openaec/energie
+
+      - name: Bouw de webversie
+        run: node scripts/bouw-web.mjs
+
+      - name: Pak de webversie in
+        run: |
+          set -euo pipefail
+          VERSIE="$(node -p 'require("./packages/desktop/src-tauri/tauri.conf.json").version')"
+          NAAM="$(node -p 'require("./packages/desktop/src-tauri/tauri.conf.json").productName')"
+          mkdir -p "$RUNNER_TEMP/web"
+          (cd packages/desktop/dist-web && zip -qr -X "$RUNNER_TEMP/web/${NAAM}_${VERSIE}_web.zip" .)
+          unzip -l "$RUNNER_TEMP/web/${NAAM}_${VERSIE}_web.zip" | grep -E ' (index\.html|ocs-blad\.js|LEESMIJ\.txt)$'
+
+      - name: Upload de webversie
+        uses: actions/upload-artifact@v5
+        with:
+          name: open-calcsheet-studio-web
+          path: ${{ runner.temp }}/web/*_web.zip
+          if-no-files-found: error
+
   # Of de server van FEM Studio per platform is meegeleverd, voor de release-tekst en
   # de controles na het uploaden. Een opsomming zou de website als wijziging tellen;
   # daarom lopende tekst.
