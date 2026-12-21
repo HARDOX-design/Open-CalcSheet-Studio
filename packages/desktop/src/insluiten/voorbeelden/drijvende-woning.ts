@@ -272,18 +272,16 @@ invoer_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_v 
             'Wapening boven en onder: maatwerkstaven, in de lengte ø'ø_x/(1 mm)' – 'round(s_x/(1 mm))' mm ('round(a_sx)' mm²/m) en dwars ø'ø_y/(1 mm)' – 'round(s_y/(1 mm))' mm ('round(a_sy)' mm²/m).
         #end if
 
-        ## 7.1 De wapening in 3D
+        ## 7.1 De wapening van de bak in 3D
 
         #hide
-        // Onder (waterkant) blauw, boven (binnenkant) rood, zoals trek onder en boven in de momentenbeelden.
-        // Per laag de staven in x (afstand s_x dwars) en daarop die in y (afstand s_y in de lengte).
+        // Buitenkant (waterkant) blauw, binnenkant rood: in de bodem onder en boven, in de wanden buiten en binnen.
+        // Per laag de staven in x (afstand s_x) en daarop die in y (afstand s_y).
         z_o1 = c_nom + ø_x/2
         z_o2 = c_nom + ø_x + ø_y/2
         z_b1 = t_v - c_nom - ø_x/2
         z_b2 = t_v - c_nom - ø_x - ø_y/2
-        n_x = floor((B - 2*c_nom)/s_x)
-        n_y = floor((L - 2*c_nom)/s_y)
-        // Netten: elk net apart, l_net in x en b_net in y, verschoven met de lengte min de overlap.
+        // Netten in de bodem: elk net apart, l_net in x en b_net in y, verschoven met de lengte min de overlap.
         st_x = l_net - o_net
         st_y = b_net - o_net
         p_x = if(L - 2*c_nom > l_net; ceil((L - 2*c_nom - l_net)/st_x); 0)
@@ -292,24 +290,38 @@ invoer_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_v 
         x1(i) = min(c_nom + i*st_x + l_net; L - c_nom)
         y0(j) = c_nom + j*st_y
         y1(j) = min(c_nom + j*st_y + b_net; B - c_nom)
+        // De wanden: liggende staven op afstand s_x en staande op s_y, aan beide kanten op de dekking.
+        d_1 = c_nom + ø_x/2
+        d_2 = c_nom + ø_x + ø_y/2
+        n_h = floor((H - 2*c_nom)/s_x)
+        n_lx = floor((L - 2*c_nom)/s_y)
+        n_ly = floor((B - 2*c_nom)/s_y)
         #show
         @3d
         eenheid m
         camera iso
-        hoogte 360
+        hoogte 380
         raster uit
         assen uit
-        // de bodem als omtrek, zodat de wapening erin te zien is
+        // de bak als omtrek: buitenkant onder en boven, de hoeken en de binnenrand bovenop
         staaf 0 0 0 {{L}} 0 0
         staaf {{L}} 0 0 {{L}} {{B}} 0
         staaf {{L}} {{B}} 0 0 {{B}} 0
         staaf 0 {{B}} 0 0 0 0
-        staaf 0 0 {{t_v}} {{L}} 0 {{t_v}}
-        staaf {{L}} 0 {{t_v}} {{L}} {{B}} {{t_v}}
-        staaf {{L}} {{B}} {{t_v}} 0 {{B}} {{t_v}}
-        staaf 0 {{B}} {{t_v}} 0 0 {{t_v}}
+        staaf 0 0 {{H}} {{L}} 0 {{H}}
+        staaf {{L}} 0 {{H}} {{L}} {{B}} {{H}}
+        staaf {{L}} {{B}} {{H}} 0 {{B}} {{H}}
+        staaf 0 {{B}} {{H}} 0 0 {{H}}
+        staaf 0 0 0 0 0 {{H}}
+        staaf {{L}} 0 0 {{L}} 0 {{H}}
+        staaf {{L}} {{B}} 0 {{L}} {{B}} {{H}}
+        staaf 0 {{B}} 0 0 {{B}} {{H}}
+        staaf {{t_w}} {{t_w}} {{H}} {{L - t_w}} {{t_w}} {{H}}
+        staaf {{L - t_w}} {{t_w}} {{H}} {{L - t_w}} {{B - t_w}} {{H}}
+        staaf {{L - t_w}} {{B - t_w}} {{H}} {{t_w}} {{B - t_w}} {{H}}
+        staaf {{t_w}} {{B - t_w}} {{H}} {{t_w}} {{t_w}} {{H}}
+        // de bodem
         #if wap_soort ≡ 1
-        // elk net als lijnen: de staven in x en daarop die in y, onder en boven
         #for i = 0 : p_x
         #for j = 0 : p_y
         #for k = 0 : floor((y1(j) - y0(j))/s_x)
@@ -323,22 +335,40 @@ invoer_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_v 
         #loop
         #loop
         #else
-        // maatwerkstaven over de hele bodem, op ware dikte
-        #for i = 0 : n_x
-        buis {{c_nom}} {{c_nom + i*s_x}} {{z_o1}} {{L - c_nom}} {{c_nom + i*s_x}} {{z_o1}} {{ø_x}} blauw
-        buis {{c_nom}} {{c_nom + i*s_x}} {{z_b1}} {{L - c_nom}} {{c_nom + i*s_x}} {{z_b1}} {{ø_x}} rood
+        #for i = 0 : floor((B - 2*c_nom)/s_x)
+        staaf {{c_nom}} {{c_nom + i*s_x}} {{z_o1}} {{L - c_nom}} {{c_nom + i*s_x}} {{z_o1}} blauw
+        staaf {{c_nom}} {{c_nom + i*s_x}} {{z_b1}} {{L - c_nom}} {{c_nom + i*s_x}} {{z_b1}} rood
         #loop
-        #for j = 0 : n_y
-        buis {{c_nom + j*s_y}} {{c_nom}} {{z_o2}} {{c_nom + j*s_y}} {{B - c_nom}} {{z_o2}} {{ø_y}} blauw
-        buis {{c_nom + j*s_y}} {{c_nom}} {{z_b2}} {{c_nom + j*s_y}} {{B - c_nom}} {{z_b2}} {{ø_y}} rood
+        #for j = 0 : floor((L - 2*c_nom)/s_y)
+        staaf {{c_nom + j*s_y}} {{c_nom}} {{z_o2}} {{c_nom + j*s_y}} {{B - c_nom}} {{z_o2}} blauw
+        staaf {{c_nom + j*s_y}} {{c_nom}} {{z_b2}} {{c_nom + j*s_y}} {{B - c_nom}} {{z_b2}} rood
         #loop
         #end if
+        // de vier wanden: liggende staven rondom, dan de staande in de lange en de korte wanden
+        #for k = 0 : n_h
+        staaf {{c_nom}} {{d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{d_1}} {{c_nom + k*s_x}} blauw
+        staaf {{c_nom}} {{t_w - d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{t_w - d_1}} {{c_nom + k*s_x}} rood
+        staaf {{c_nom}} {{B - d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{B - d_1}} {{c_nom + k*s_x}} blauw
+        staaf {{c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_x}} rood
+        staaf {{d_1}} {{c_nom}} {{c_nom + k*s_x}} {{d_1}} {{B - c_nom}} {{c_nom + k*s_x}} blauw
+        staaf {{t_w - d_1}} {{c_nom}} {{c_nom + k*s_x}} {{t_w - d_1}} {{B - c_nom}} {{c_nom + k*s_x}} rood
+        staaf {{L - d_1}} {{c_nom}} {{c_nom + k*s_x}} {{L - d_1}} {{B - c_nom}} {{c_nom + k*s_x}} blauw
+        staaf {{L - t_w + d_1}} {{c_nom}} {{c_nom + k*s_x}} {{L - t_w + d_1}} {{B - c_nom}} {{c_nom + k*s_x}} rood
+        #loop
+        #for k = 0 : n_lx
+        staaf {{c_nom + k*s_y}} {{d_2}} {{c_nom}} {{c_nom + k*s_y}} {{d_2}} {{H - c_nom}} blauw
+        staaf {{c_nom + k*s_y}} {{t_w - d_2}} {{c_nom}} {{c_nom + k*s_y}} {{t_w - d_2}} {{H - c_nom}} rood
+        staaf {{c_nom + k*s_y}} {{B - d_2}} {{c_nom}} {{c_nom + k*s_y}} {{B - d_2}} {{H - c_nom}} blauw
+        staaf {{c_nom + k*s_y}} {{B - t_w + d_2}} {{c_nom}} {{c_nom + k*s_y}} {{B - t_w + d_2}} {{H - c_nom}} rood
+        #loop
+        #for k = 0 : n_ly
+        staaf {{d_2}} {{c_nom + k*s_y}} {{c_nom}} {{d_2}} {{c_nom + k*s_y}} {{H - c_nom}} blauw
+        staaf {{t_w - d_2}} {{c_nom + k*s_y}} {{c_nom}} {{t_w - d_2}} {{c_nom + k*s_y}} {{H - c_nom}} rood
+        staaf {{L - d_2}} {{c_nom + k*s_y}} {{c_nom}} {{L - d_2}} {{c_nom + k*s_y}} {{H - c_nom}} blauw
+        staaf {{L - t_w + d_2}} {{c_nom + k*s_y}} {{c_nom}} {{L - t_w + d_2}} {{c_nom + k*s_y}} {{H - c_nom}} rood
+        #loop
         @end
-        #if wap_soort ≡ 1
-            '<i>De netten in de bodem: blauw onder aan de waterkant, rood boven aan de binnenkant. Elk net is apart getekend, 'round(l_net/(1 mm))' × 'round(b_net/(1 mm))' mm, met 'round(o_net/(1 mm))' mm overlap; waar netten overlappen liggen de staven dubbel. Zoom in om de netten te zien.</i>
-        #else
-            '<i>De maatwerkstaven in de bodem: blauw onder aan de waterkant, rood boven aan de binnenkant, elk over de hele lengte of breedte. De staven zijn op ware dikte getekend; zoom in om de lagen te zien.</i>
-        #end if
+        '<i>De wapening van de hele bak: blauw aan de buitenkant, waar het water tegen de bak drukt, rood aan de binnenkant. In de bodem zijn de netten of staven getekend zoals gekozen; in de wanden staan liggende en staande staven met dezelfde diameter en afstand, doorgaand getekend. Alleen de wapening van de bodem is berekend (hieronder, door Open FEM Studio); die van de wanden is aangenomen gelijk aan die van de bodem en wordt in dit blad niet getoetst. Draai en zoom het beeld met de muis.</i>
 
         '<i>Het model: de bodem als plaat van L × B, aan de vier randen opgelegd op de wanden. Belastinggeval G is de waterdruk door alles wat blijvend is, met het eigen gewicht van de bodem omlaag; geval Q de waterdruk door de vloerlast en de extra last, gelijk verdeeld. De scheefstand en de vaste inklemming in de wanden zitten er niet in.</i>
 

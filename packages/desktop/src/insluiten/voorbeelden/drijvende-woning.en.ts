@@ -265,18 +265,16 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
             'Reinforcement top and bottom: custom bars, along the length ø'ø_x/(1 mm)' – 'round(s_x/(1 mm))' mm ('round(a_sx)' mm²/m) and across ø'ø_y/(1 mm)' – 'round(s_y/(1 mm))' mm ('round(a_sy)' mm²/m).
         #end if
 
-        ## 7.1 The reinforcement in 3D
+        ## 7.1 The reinforcement of the hull in 3D
 
         #hide
-        // Bottom (water side) blue, top (inside) red, like tension at the bottom and top in the moment plots.
-        // Per layer the bars in x (spacing s_x across) and on them those in y (spacing s_y along).
+        // Outside (water side) blue, inside red: in the bottom below and above, in the walls outside and inside.
+        // Per layer the bars in x (spacing s_x) and on them those in y (spacing s_y).
         z_o1 = c_nom + ø_x/2
         z_o2 = c_nom + ø_x + ø_y/2
         z_b1 = t_b - c_nom - ø_x/2
         z_b2 = t_b - c_nom - ø_x - ø_y/2
-        n_x = floor((B - 2*c_nom)/s_x)
-        n_y = floor((L - 2*c_nom)/s_y)
-        // Meshes: each sheet separately, l_mesh in x and b_mesh in y, shifted by the length minus the overlap.
+        // Meshes in the bottom: each sheet separately, l_mesh in x and b_mesh in y, shifted by the length minus the overlap.
         st_x = l_mesh - o_mesh
         st_y = b_mesh - o_mesh
         p_x = if(L - 2*c_nom > l_mesh; ceil((L - 2*c_nom - l_mesh)/st_x); 0)
@@ -285,24 +283,38 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
         x1(i) = min(c_nom + i*st_x + l_mesh; L - c_nom)
         y0(j) = c_nom + j*st_y
         y1(j) = min(c_nom + j*st_y + b_mesh; B - c_nom)
+        // The walls: horizontal bars at spacing s_x and vertical ones at s_y, on both faces at the cover.
+        d_1 = c_nom + ø_x/2
+        d_2 = c_nom + ø_x + ø_y/2
+        n_h = floor((H - 2*c_nom)/s_x)
+        n_lx = floor((L - 2*c_nom)/s_y)
+        n_ly = floor((B - 2*c_nom)/s_y)
         #show
         @3d
         eenheid m
         camera iso
-        hoogte 360
+        hoogte 380
         raster uit
         assen uit
-        // the bottom as an outline, so the reinforcement inside it can be seen
+        // the hull as an outline: outside at the bottom and top, the corners and the inner rim on top
         staaf 0 0 0 {{L}} 0 0
         staaf {{L}} 0 0 {{L}} {{B}} 0
         staaf {{L}} {{B}} 0 0 {{B}} 0
         staaf 0 {{B}} 0 0 0 0
-        staaf 0 0 {{t_b}} {{L}} 0 {{t_b}}
-        staaf {{L}} 0 {{t_b}} {{L}} {{B}} {{t_b}}
-        staaf {{L}} {{B}} {{t_b}} 0 {{B}} {{t_b}}
-        staaf 0 {{B}} {{t_b}} 0 0 {{t_b}}
+        staaf 0 0 {{H}} {{L}} 0 {{H}}
+        staaf {{L}} 0 {{H}} {{L}} {{B}} {{H}}
+        staaf {{L}} {{B}} {{H}} 0 {{B}} {{H}}
+        staaf 0 {{B}} {{H}} 0 0 {{H}}
+        staaf 0 0 0 0 0 {{H}}
+        staaf {{L}} 0 0 {{L}} 0 {{H}}
+        staaf {{L}} {{B}} 0 {{L}} {{B}} {{H}}
+        staaf 0 {{B}} 0 0 {{B}} {{H}}
+        staaf {{t_w}} {{t_w}} {{H}} {{L - t_w}} {{t_w}} {{H}}
+        staaf {{L - t_w}} {{t_w}} {{H}} {{L - t_w}} {{B - t_w}} {{H}}
+        staaf {{L - t_w}} {{B - t_w}} {{H}} {{t_w}} {{B - t_w}} {{H}}
+        staaf {{t_w}} {{B - t_w}} {{H}} {{t_w}} {{t_w}} {{H}}
+        // the bottom
         #if reinf_type ≡ 1
-        // each mesh as lines: the bars in x and on them those in y, bottom and top
         #for i = 0 : p_x
         #for j = 0 : p_y
         #for k = 0 : floor((y1(j) - y0(j))/s_x)
@@ -316,22 +328,40 @@ input_ok = bool(L > 0 m)*bool(B > 0 m)*bool(H > 0 m)*bool(t_w > 0 mm)*bool(t_b >
         #loop
         #loop
         #else
-        // custom bars over the whole bottom, at their true thickness
-        #for i = 0 : n_x
-        buis {{c_nom}} {{c_nom + i*s_x}} {{z_o1}} {{L - c_nom}} {{c_nom + i*s_x}} {{z_o1}} {{ø_x}} blauw
-        buis {{c_nom}} {{c_nom + i*s_x}} {{z_b1}} {{L - c_nom}} {{c_nom + i*s_x}} {{z_b1}} {{ø_x}} rood
+        #for i = 0 : floor((B - 2*c_nom)/s_x)
+        staaf {{c_nom}} {{c_nom + i*s_x}} {{z_o1}} {{L - c_nom}} {{c_nom + i*s_x}} {{z_o1}} blauw
+        staaf {{c_nom}} {{c_nom + i*s_x}} {{z_b1}} {{L - c_nom}} {{c_nom + i*s_x}} {{z_b1}} rood
         #loop
-        #for j = 0 : n_y
-        buis {{c_nom + j*s_y}} {{c_nom}} {{z_o2}} {{c_nom + j*s_y}} {{B - c_nom}} {{z_o2}} {{ø_y}} blauw
-        buis {{c_nom + j*s_y}} {{c_nom}} {{z_b2}} {{c_nom + j*s_y}} {{B - c_nom}} {{z_b2}} {{ø_y}} rood
+        #for j = 0 : floor((L - 2*c_nom)/s_y)
+        staaf {{c_nom + j*s_y}} {{c_nom}} {{z_o2}} {{c_nom + j*s_y}} {{B - c_nom}} {{z_o2}} blauw
+        staaf {{c_nom + j*s_y}} {{c_nom}} {{z_b2}} {{c_nom + j*s_y}} {{B - c_nom}} {{z_b2}} rood
         #loop
         #end if
+        // the four walls: horizontal bars all round, then the vertical ones in the long and the short walls
+        #for k = 0 : n_h
+        staaf {{c_nom}} {{d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{d_1}} {{c_nom + k*s_x}} blauw
+        staaf {{c_nom}} {{t_w - d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{t_w - d_1}} {{c_nom + k*s_x}} rood
+        staaf {{c_nom}} {{B - d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{B - d_1}} {{c_nom + k*s_x}} blauw
+        staaf {{c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_x}} {{L - c_nom}} {{B - t_w + d_1}} {{c_nom + k*s_x}} rood
+        staaf {{d_1}} {{c_nom}} {{c_nom + k*s_x}} {{d_1}} {{B - c_nom}} {{c_nom + k*s_x}} blauw
+        staaf {{t_w - d_1}} {{c_nom}} {{c_nom + k*s_x}} {{t_w - d_1}} {{B - c_nom}} {{c_nom + k*s_x}} rood
+        staaf {{L - d_1}} {{c_nom}} {{c_nom + k*s_x}} {{L - d_1}} {{B - c_nom}} {{c_nom + k*s_x}} blauw
+        staaf {{L - t_w + d_1}} {{c_nom}} {{c_nom + k*s_x}} {{L - t_w + d_1}} {{B - c_nom}} {{c_nom + k*s_x}} rood
+        #loop
+        #for k = 0 : n_lx
+        staaf {{c_nom + k*s_y}} {{d_2}} {{c_nom}} {{c_nom + k*s_y}} {{d_2}} {{H - c_nom}} blauw
+        staaf {{c_nom + k*s_y}} {{t_w - d_2}} {{c_nom}} {{c_nom + k*s_y}} {{t_w - d_2}} {{H - c_nom}} rood
+        staaf {{c_nom + k*s_y}} {{B - d_2}} {{c_nom}} {{c_nom + k*s_y}} {{B - d_2}} {{H - c_nom}} blauw
+        staaf {{c_nom + k*s_y}} {{B - t_w + d_2}} {{c_nom}} {{c_nom + k*s_y}} {{B - t_w + d_2}} {{H - c_nom}} rood
+        #loop
+        #for k = 0 : n_ly
+        staaf {{d_2}} {{c_nom + k*s_y}} {{c_nom}} {{d_2}} {{c_nom + k*s_y}} {{H - c_nom}} blauw
+        staaf {{t_w - d_2}} {{c_nom + k*s_y}} {{c_nom}} {{t_w - d_2}} {{c_nom + k*s_y}} {{H - c_nom}} rood
+        staaf {{L - d_2}} {{c_nom + k*s_y}} {{c_nom}} {{L - d_2}} {{c_nom + k*s_y}} {{H - c_nom}} blauw
+        staaf {{L - t_w + d_2}} {{c_nom + k*s_y}} {{c_nom}} {{L - t_w + d_2}} {{c_nom + k*s_y}} {{H - c_nom}} rood
+        #loop
         @end
-        #if reinf_type ≡ 1
-            '<i>The meshes in the bottom: blue at the bottom on the water side, red at the top on the inside. Each sheet is drawn separately, 'round(l_mesh/(1 mm))' × 'round(b_mesh/(1 mm))' mm, with 'round(o_mesh/(1 mm))' mm overlap; where sheets overlap the bars lie double. Zoom in to see the meshes.</i>
-        #else
-            '<i>The custom bars in the bottom: blue at the bottom on the water side, red at the top on the inside, each over the whole length or width. The bars are drawn at their true thickness; zoom in to see the layers.</i>
-        #end if
+        '<i>The reinforcement of the whole hull: blue on the outside, where the water presses against the hull, red on the inside. In the bottom the meshes or bars are drawn as chosen; in the walls there are horizontal and vertical bars with the same diameter and spacing, drawn continuous. Only the reinforcement of the bottom is calculated (below, by Open FEM Studio); that of the walls is assumed equal to the bottom and is not checked in this sheet. Turn and zoom the view with the mouse.</i>
 
         '<i>The model: the bottom as a slab of L × B, supported on the walls along its four edges. Load case G is the water pressure from everything permanent, with the self-weight of the bottom downwards; case Q the water pressure from the floor load and the extra load, uniformly distributed. The heel and the fixity in the walls are not included.</i>
 
