@@ -12,6 +12,7 @@ import VariantenTabel, { type VariantActie } from "./VariantenTabel";
 import ReeksDialoog from "./ReeksDialoog";
 import OptimaliseerDialoog from "./OptimaliseerDialoog";
 import VariantUitwerking from "./VariantUitwerking";
+import OptimalisatiePaneel from "./optimalisatie/OptimalisatiePaneel";
 import "./Varianten.css";
 
 type Dialoog = null | "velden" | "reeks" | "optimaliseren" | "uitkomst";
@@ -41,10 +42,27 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
   const [meldingen, setMeldingen] = useState<string[]>([]);
   const zet = (nieuw: Varianten | undefined, sleutel?: string) => zetVarianten(ex.id, nieuw, sleutel);
   const vs = ex.varianten;
+  const [weergave, setWeergave] = useState<"tabel" | "optimalisatie">("tabel");
+  const schakel = (
+    <div className="var-weergave" role="tablist">
+      <button role="tab" aria-selected={weergave === "tabel"} className={weergave === "tabel" ? "aan" : ""} onClick={() => setWeergave("tabel")}>{t("varianten.weergaveTabel")}</button>
+      <button role="tab" aria-selected={weergave === "optimalisatie"} className={weergave === "optimalisatie" ? "aan" : ""} onClick={() => setWeergave("optimalisatie")}>{t("varianten.weergaveOptimalisatie")}</button>
+    </div>
+  );
+
+  if (weergave === "optimalisatie") {
+    return (
+      <div className="var-paneel">
+        {schakel}
+        <OptimalisatiePaneel ex={ex} vs={vs} velden={alleVelden} uitkomsten={uitkomsten} toon={toon} zet={(n) => zet(n)} />
+      </div>
+    );
+  }
 
   if (!vs || vs.velden.length === 0) {
     return (
       <div className="var-paneel">
+        {schakel}
         <VeldKeuze
           eerste
           velden={alleVelden}
@@ -92,6 +110,7 @@ export default function VariantenPaneel({ ex }: { ex: Exemplaar }) {
   if (bekeken) return <div className="var-paneel"><VariantUitwerking ex={ex} variant={bekeken} onTerug={() => setBekijk(null)} /></div>;
   return (
     <div className="var-paneel">
+      {schakel}
       <div className="var-balk">
         <button className="var-knop" onClick={() => zet({ ...vs, lijst: [...vs.lijst, nieuweVariant(vs.lijst)] })}>{t("varianten.nieuw")}</button>
         <button className="var-knop" disabled={!gekozen || !vs.lijst[gekozen.kolom]} onClick={() => gekozen && actie("kopie", vs.lijst[gekozen.kolom])}>{t("varianten.kopie")}</button>

@@ -213,3 +213,8 @@
 .var-ga-instellingen .var-regel { grid-template-columns: 130px 1fr; }
 .var-ga-let-op { color: var(--oa-warning, #b45309); }
 .var-ga-voortgang progress { width: 100%; margin: 0 12px; max-width: calc(100% - 24px); }
+
+/* De weergave van de tab: de tabel met varianten of de optimalisatie. */
+.var-weergave { display: inline-flex; align-self: flex-start; margin: 10px 12px 0; border: 1px solid var(--theme-border); border-radius: 4px; overflow: hidden; flex: none; }
+.var-weergave button { border: 0; background: transparent; color: var(--theme-text-muted); padding: 4px 14px; font: inherit; cursor: pointer; }
+.var-weergave button.aan { background: var(--theme-accent); color: var(--theme-accent-text); font-weight: 600; }

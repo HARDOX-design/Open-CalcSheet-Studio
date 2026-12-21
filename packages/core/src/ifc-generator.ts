@@ -132,6 +132,8 @@ export interface VariantenGegevens {
   /** Op papier ook de samenvatting met grafiek. */
   samenvatting?: boolean;
   zoek?: unknown;
+  /** Het optimalisatiemodel in zijn tekstvorm (desktop: rekenen/optimalisatie.ts). */
+  optimalisatie?: string;
   /** `zoektocht`: hoe optimaliseren de variant vond, voor de grafiek op papier; de app leest hem na. */
   lijst: { id: string; naam: string; waarden: Record<string, string>; gezocht?: string[]; zoektocht?: unknown }[];
 }
