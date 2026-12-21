@@ -696,8 +696,12 @@ export interface EvaluatedInputPrompt {
    * verwijzing.ts): de verwijzing zoals getypt, en de waarde waarmee het veld rekent
    * (`12.5 kN`), of de melding waarom het niet rekent. Bij een melding staat het veld
    * niet in de scope: wat ervan afhangt, rekent niet.
+   *
+   * Of aan een uitkomst van een ander rekenblad (`#2.L`): de verwijzing en de waarde, of
+   * in `melding` waarom die er niet is. Dan rekent het veld met zijn standaardwaarde en
+   * houdt het blad zijn oordeel; `fout` is alleen voor een cel.
    */
-  koppeling?: { bron: string; waarde?: string; fout?: string };
+  koppeling?: { bron: string; waarde?: string; fout?: string; melding?: string };
   /** Alleen op het scherm, niet op papier (`#pre`). */
   scherm?: boolean;
 }

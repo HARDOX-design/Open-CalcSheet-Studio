@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Een invoerveld koppelen aan een uitkomst van een ander rekenblad, zonder de verwijzing te typen. Het koppelknopje naast een veld opent een kiezer: kies het blad en een uitkomst, zoals de lengte of breedte, en het veld rekent ermee, omgerekend naar zijn eigen eenheid. Alleen uitkomsten met een passende eenheid staan erin, en een blad dat naar dit blad verwijst niet (geen kring). Onder het veld staat uit welk blad de waarde komt; verandert dat blad, dan rekent dit blad vanzelf opnieuw. De kiezer voor een spreadsheetcel zit achter hetzelfde knopje. Zie docs/rekentaal.md
+
 ## v2026.51.0 — 2026-12-18
 
 - Voorgespannen prefab betonpaal: een begroting in een nieuwe sectie Kosten, per paal. De paal met een prijs per meter bij de schacht (220, 250 of 290), het heien per meter en het snellen van de paalkop. De prijzen zijn voorbeelden die je vervangt door die van het werk. Het totaal `K` is te kiezen als doel bij Varianten: de goedkoopste paal die voldoet.
