@@ -549,7 +549,7 @@
     "verbergBeeld": "Hide drawing",
     "toonBeeld": "Show drawing",
     "koppeling": {
-      "knop": "Link to a spreadsheet cell",
+      "knop": "Link to another sheet",
       "titel": "Value from a spreadsheet cell",
       "spreadsheet": "Spreadsheet sheet",
       "werkblad": "Worksheet",
@@ -575,7 +575,21 @@
         "tekst": "The cell does not hold a number: {{detail}}",
         "formulefout": "The formula gives {{detail}}.",
         "geen-waarde": "The formula has no result yet; open the spreadsheet sheet."
-      }
+      },
+      "titelBlad": "Value from another calculation sheet",
+      "blad": "Calculation sheet",
+      "uitkomst": "Result",
+      "invoerVeld": "input",
+      "geenUitkomst": "This sheet has no result in a unit that fits this field ({{eenheid}}).",
+      "geenUitkomstZonder": "This sheet has no result without a unit.",
+      "rekentMet": "The field calculates with {{waarde}}.",
+      "bladUitleg": "When that sheet changes, this sheet recalculates by itself. The field holds the reference, such as #2.L.",
+      "bronBlad": "From {{blad}}: {{naam}}",
+      "nietGevonden": "Not found; the field calculates with the default value {{standaard}}.",
+      "verwijderUitlegBlad": "The field keeps the last value from the other sheet.",
+      "soortBlad": "Result of a calculation sheet",
+      "soortCel": "Cell from a spreadsheet",
+      "geenBron": "This project has no other calculation sheet and no spreadsheet sheet yet."
     }
   },
   "vloerOpPalen": {

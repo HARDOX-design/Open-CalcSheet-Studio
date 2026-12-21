@@ -436,7 +436,7 @@
     "verbergBeeld": "Slėpti brėžinį",
     "toonBeeld": "Rodyti brėžinį",
     "koppeling": {
-      "knop": "Susieti su skaičiuoklės langeliu",
+      "knop": "Susieti su kitu lapu",
       "titel": "Reikšmė iš skaičiuoklės langelio",
       "spreadsheet": "Skaičiuoklės lapas",
       "werkblad": "Darbalapis",
@@ -462,7 +462,21 @@
         "tekst": "Langelyje nėra skaičiaus: {{detail}}",
         "formulefout": "Formulės rezultatas: {{detail}}.",
         "geen-waarde": "Formulė dar neturi rezultato; atidarykite skaičiuoklės lapą."
-      }
+      },
+      "titelBlad": "Reikšmė iš kito skaičiavimo lapo",
+      "blad": "Skaičiavimo lapas",
+      "uitkomst": "Rezultatas",
+      "invoerVeld": "įvestis",
+      "geenUitkomst": "Šiame lape nėra rezultato, kurio vienetas tiktų šiam laukui ({{eenheid}}).",
+      "geenUitkomstZonder": "Šiame lape nėra rezultato be vieneto.",
+      "rekentMet": "Laukas skaičiuoja su {{waarde}}.",
+      "bladUitleg": "Pasikeitus tam lapui, šis lapas persiskaičiuoja savaime. Lauke yra nuoroda, pavyzdžiui, #2.L.",
+      "bronBlad": "Iš {{blad}}: {{naam}}",
+      "nietGevonden": "Nerasta; laukas skaičiuoja su numatytąja reikšme {{standaard}}.",
+      "verwijderUitlegBlad": "Laukas išlaiko paskutinę reikšmę iš kito lapo.",
+      "soortBlad": "Skaičiavimo lapo rezultatas",
+      "soortCel": "Skaičiuoklės langelis",
+      "geenBron": "Šiame projekte dar nėra kito skaičiavimo lapo ir skaičiuoklės lapo."
     }
   },
   "vloerOpPalen": {

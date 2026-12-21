@@ -549,7 +549,7 @@
     "verbergBeeld": "Tekening verbergen",
     "toonBeeld": "Tekening tonen",
     "koppeling": {
-      "knop": "Koppel aan een spreadsheetcel",
+      "knop": "Koppelen aan een ander blad",
       "titel": "Waarde uit een spreadsheetcel",
       "spreadsheet": "Spreadsheet-blad",
       "werkblad": "Werkblad",
@@ -575,7 +575,21 @@
         "tekst": "De cel bevat geen getal: {{detail}}",
         "formulefout": "De formule geeft {{detail}}.",
         "geen-waarde": "De formule heeft nog geen uitkomst; open het spreadsheet-blad."
-      }
+      },
+      "titelBlad": "Waarde uit een ander rekenblad",
+      "blad": "Rekenblad",
+      "uitkomst": "Uitkomst",
+      "invoerVeld": "invoer",
+      "geenUitkomst": "Dit blad heeft geen uitkomst in een eenheid die bij dit veld past ({{eenheid}}).",
+      "geenUitkomstZonder": "Dit blad heeft geen uitkomst zonder eenheid.",
+      "rekentMet": "Het veld rekent met {{waarde}}.",
+      "bladUitleg": "Verandert dat blad, dan rekent dit blad vanzelf opnieuw. In het veld staat de verwijzing, zoals #2.L.",
+      "bronBlad": "Uit {{blad}}: {{naam}}",
+      "nietGevonden": "Niet gevonden; het veld rekent met de standaardwaarde {{standaard}}.",
+      "verwijderUitlegBlad": "Het veld houdt de laatste waarde uit het andere blad.",
+      "soortBlad": "Uitkomst van een rekenblad",
+      "soortCel": "Cel uit een spreadsheet",
+      "geenBron": "Dit project heeft nog geen ander rekenblad en geen spreadsheet-blad."
     }
   },
   "vloerOpPalen": {

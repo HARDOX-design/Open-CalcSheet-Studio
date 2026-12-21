@@ -46,7 +46,7 @@ function getal(tekst: string): number {
 }
 
 /** Loopt de uitgerekende knopen door, ook die binnen een voorwaardelijk blok. */
-function* knopen(lijst: EvaluatedNode[]): Generator<EvaluatedNode> {
+export function* knopen(lijst: EvaluatedNode[]): Generator<EvaluatedNode> {
   for (const n of lijst) {
     yield n;
     if (n.type === "conditional-branch") yield* knopen(n.children);

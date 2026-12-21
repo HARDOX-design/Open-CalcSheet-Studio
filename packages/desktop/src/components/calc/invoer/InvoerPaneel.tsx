@@ -1,12 +1,15 @@
 import { memo, useEffect, useId, useMemo, useRef, useState, type ComponentType } from "react";
 import { useTranslation } from "react-i18next";
-import { celVerwijzingTekst, eenheidInBeeld, invoerNaarBron, leesCelVerwijzing, type CelVerwijzing } from "@ifc-calc/core";
+import { celVerwijzingTekst, eenheidInBeeld, invoerNaarBron, leesCelVerwijzing, leesVerwijzing, type CelVerwijzing } from "@ifc-calc/core";
 import ThemedSelect from "../../ThemedSelect";
 import { Kop, UitkomstKop } from "../designerKit";
 import { useActiefExemplaar, useProjectScope } from "../../../store/actiefBlad";
 import { useProjectStore, type Exemplaar } from "../../../store/projectStore";
 import { bewaarOpenWerkmappen, isSpreadsheetBlad } from "../../../store/spreadsheetBlad";
 import { useDoorrekening } from "../../../rekenen/doorrekening";
+import { inVeldEenheid, isKoppelBron, uitkomstenVan, verwijstNaar } from "../../../rekenen/bladUitkomsten";
+import { evalOptiesVan } from "../../../store/projectEenheden";
+import { projectTekstVan } from "../../../store/projectBlad";
 import { leesCel, werkbladNamen } from "../../../rekenen/spreadsheetCellen";
 import { inBeeld, leesGetypt, naamDelen, pauzeVoor, platTekst, type BladInvoer, type PaneelVeld, type TekstDeel } from "./velden";
 import { useInvoerWachtrij } from "./useInvoerWachtrij";
@@ -220,17 +223,128 @@ function Koppeling({ veld, cel, bronnen, rij }: { veld: PaneelVeld; cel: CelVerw
   );
 }
 
+/** Een rekenblad van het project waarvan een veld een uitkomst kan nemen. */
+interface BladBron {
+  ref: string;
+  naam: string;
+}
+
+/**
+ * Kiest een uitkomst van een ander rekenblad voor een invoerveld: het blad, dan een van
+ * zijn uitkomsten waarvan de eenheid bij het veld past, met de waarde waarmee het veld dan
+ * rekent. `Koppelen` zet de verwijzing (`#2.L`) als waarde van het veld.
+ */
+function UitkomstKiezer({ veld, bladen, huidig, kies, sluit }: {
+  veld: PaneelVeld;
+  bladen: readonly BladBron[];
+  huidig: { ref: string; naam: string } | null;
+  kies: (tekst: string) => void;
+  sluit: () => void;
+}) {
+  const { t, i18n } = useTranslation("beelden");
+  const [ref, setRef] = useState(() => (huidig && bladen.some((b) => b.ref === huidig.ref) ? huidig.ref : bladen[0]?.ref ?? ""));
+  const gegevens = useProjectStore((s) => s.gegevens);
+  const belastingen = useProjectStore((s) => s.rapport.belastingen);
+  const rapportTaal = useProjectStore((s) => s.rapport.taal);
+  const exemplaren = useProjectStore((s) => s.exemplaren);
+  const scope = useProjectScope();
+  const blad = exemplaren.find((e) => e.ref === ref);
+  // De uitkomsten van het gekozen blad, alleen die waarvan de eenheid bij dit veld past.
+  const passend = useMemo(() => {
+    if (!blad) return [];
+    const project = projectTekstVan(gegevens, belastingen, rapportTaal, exemplaren);
+    const opties = { ...evalOptiesVan(gegevens), ...(project ? { project } : {}) };
+    return uitkomstenVan(blad, exemplaren, scope, opties)
+      .map((u) => ({ u, inVeld: inVeldEenheid(u, veld.eenheid) }))
+      .filter((x): x is { u: (typeof x)["u"]; inVeld: string } => x.inVeld !== null);
+  }, [blad, exemplaren, gegevens, belastingen, rapportTaal, scope, veld.eenheid]);
+  const [naam, setNaam] = useState(() => huidig?.naam ?? "");
+  const gekozen = passend.find((x) => x.u.naam === naam) ?? passend[0];
+  const label = (x: (typeof passend)[number]) => {
+    const w = getalTekst(x.u.waarde, eenheidInBeeld(x.u.eenheid), i18n.language);
+    return `${x.u.naam} = ${w}${x.u.invoer ? ` (${t("invoer.koppeling.invoerVeld")})` : ""}`;
+  };
+  return (
+    <div className="ip-kiezer" role="group" aria-label={t("invoer.koppeling.titelBlad")}>
+      <div className="ip-kiezer-kop">{t("invoer.koppeling.titelBlad")}</div>
+      <span className="ip-kiezer-naam">{t("invoer.koppeling.blad")}</span>
+      <ThemedSelect value={ref} options={bladen.map((b) => ({ value: b.ref, label: `${b.naam} (#${b.ref})` }))} onChange={(r) => { setRef(r); setNaam(""); }} />
+      <span className="ip-kiezer-naam">{t("invoer.koppeling.uitkomst")}</span>
+      {passend.length > 0 ? (
+        <ThemedSelect value={gekozen?.u.naam ?? ""} options={passend.map((x) => ({ value: x.u.naam, label: label(x) }))} onChange={setNaam} />
+      ) : (
+        <span className="ip-kiezer-waarde ip-koppeling-fout">
+          {veld.eenheid ? t("invoer.koppeling.geenUitkomst", { eenheid: eenheidInBeeld(veld.eenheid) }) : t("invoer.koppeling.geenUitkomstZonder")}
+        </span>
+      )}
+      {gekozen && (
+        <p className="ip-kiezer-waarde">
+          {t("invoer.koppeling.rekentMet", { waarde: getalTekst(parseFloat(gekozen.inVeld), eenheidInBeeld(veld.eenheid), i18n.language) })}
+        </p>
+      )}
+      <p className="ip-kiezer-uitleg">{t("invoer.koppeling.bladUitleg")}</p>
+      <div className="ip-kiezer-knoppen">
+        <button type="button" className="settings-btn" disabled={!gekozen} onClick={() => gekozen && kies(`#${ref}.${gekozen.u.naam}`)}>
+          {t("invoer.koppeling.koppel")}
+        </button>
+        <button type="button" className="settings-btn settings-btn-secondary" onClick={sluit}>
+          {t("invoer.koppeling.annuleer")}
+        </button>
+      </div>
+    </div>
+  );
+}
+
+/**
+ * Onder een veld dat een uitkomst van een ander blad neemt: welk blad en welke uitkomst, en
+ * de waarde waarmee het blad rekende, of waarom die er niet is (dan rekent het veld met zijn
+ * standaardwaarde). Met de knop om de koppeling los te maken: het veld houdt dan het getal.
+ */
+function BladKoppeling({ veld, verwijzing, rij }: { veld: PaneelVeld; verwijzing: { ref: string; naam: string }; rij: InvoerWachtrij }) {
+  const { t } = useTranslation("beelden");
+  const blad = useProjectStore((s) => s.exemplaren.find((e) => e.ref === verwijzing.ref));
+  const k = veld.koppeling;
+  const verwijder = () => {
+    let waarde = "";
+    if (k?.waarde !== undefined) {
+      const terug = veld.eenheid ? invoerNaarBron(k.waarde, veld.eenheid, veld.eenheid) : { waarde: k.waarde };
+      if ("waarde" in terug && !Number.isNaN(parseFloat(terug.waarde))) waarde = terug.waarde;
+    }
+    rij.zetNu(veld.naam, waarde);
+  };
+  return (
+    <div className="ip-koppeling">
+      <span className="ip-koppeling-bron" title={`#${verwijzing.ref}.${verwijzing.naam}`}>
+        {t("invoer.koppeling.bronBlad", { blad: blad?.naam ?? t("invoer.koppeling.onbekendBlad", { ref: verwijzing.ref }), naam: verwijzing.naam })}
+      </span>
+      {k?.melding !== undefined ? (
+        <span className="ip-koppeling-fout" role="alert">{t("invoer.koppeling.nietGevonden", { standaard: `${veld.standaard} ${eenheidInBeeld(veld.toonEenheid)}`.trim() })}</span>
+      ) : k?.waarde !== undefined ? (
+        <span className="ip-koppeling-waarde">= {k.waarde}</span>
+      ) : null}
+      <button type="button" className="ip-koppeling-los" onClick={verwijder} title={t("invoer.koppeling.verwijderUitlegBlad")}>
+        {t("invoer.koppeling.verwijder")}
+      </button>
+    </div>
+  );
+}
+
 /** Een `?`-veld: naam, toelichting, het getal en de eenheid. */
-const GetalVeld = memo(function GetalVeld({ veld, opgeslagen, rij, bronnen }: {
+const GetalVeld = memo(function GetalVeld({ veld, opgeslagen, rij, bronnen, bladen }: {
   veld: PaneelVeld;
   opgeslagen: string | undefined;
   rij: InvoerWachtrij;
   bronnen: readonly CelBron[];
+  bladen: readonly BladBron[];
 }) {
   const { t } = useTranslation("beelden");
   const id = useId();
   const [kiezen, setKiezen] = useState(false);
   const cel = opgeslagen !== undefined ? leesCelVerwijzing(opgeslagen) : null;
+  const verwijzing = opgeslagen !== undefined && !cel ? leesVerwijzing(opgeslagen.trim()) : null;
+  // Welke kiezer open gaat: een uitkomst van een rekenblad, of een cel uit een spreadsheet.
+  const [soort, setSoort] = useState<"blad" | "cel">(() => (cel || bladen.length === 0 ? "cel" : "blad"));
+  const kanKoppelen = bronnen.length > 0 || bladen.length > 0;
   // Wat er staat zolang niemand typt. Tijdens het typen blijft staan wat er getypt is:
   // teruggerekend en weer omgezet zou "12," halverwege "12" worden.
   const rust = inBeeld(veld, opgeslagen);
@@ -294,10 +408,10 @@ const GetalVeld = memo(function GetalVeld({ veld, opgeslagen, rij, bronnen }: {
         }}
       />
       <span className="ip-eenheid">{eenheidInBeeld(veld.toonEenheid)}</span>
-      {bronnen.length > 0 || cel ? (
+      {kanKoppelen || cel || verwijzing ? (
         <button
           type="button"
-          className={kiezen || cel ? "ip-koppel ip-koppel-aan" : "ip-koppel"}
+          className={kiezen || cel || verwijzing ? "ip-koppel ip-koppel-aan" : "ip-koppel"}
           title={t("invoer.koppeling.knop")}
           aria-label={t("invoer.koppeling.knop")}
           aria-expanded={kiezen}
@@ -316,23 +430,49 @@ const GetalVeld = memo(function GetalVeld({ veld, opgeslagen, rij, bronnen }: {
       )}
     </div>
     {cel && <Koppeling veld={veld} cel={cel} bronnen={bronnen} rij={rij} />}
+    {verwijzing && <BladKoppeling veld={veld} verwijzing={verwijzing} rij={rij} />}
     {kiezen && (
-      bronnen.length > 0 ? (
-        <CelKiezer
-          veld={veld}
-          bronnen={bronnen}
-          huidig={cel}
-          kies={(tekst) => {
-            setKiezen(false);
-            setTekst(null);
-            setFout(null);
-            rij.zetNu(veld.naam, tekst);
-          }}
-          sluit={() => setKiezen(false)}
-        />
-      ) : (
-        <p className="ip-kiezer-uitleg">{t("invoer.koppeling.geenSpreadsheet")}</p>
-      )
+      <>
+        {bladen.length > 0 && bronnen.length > 0 && (
+          <div className="ip-kiezer-soort" role="tablist" aria-label={t("invoer.koppeling.knop")}>
+            <button type="button" role="tab" aria-selected={soort === "blad"} className={soort === "blad" ? "ip-soort ip-soort-aan" : "ip-soort"} onClick={() => setSoort("blad")}>
+              {t("invoer.koppeling.soortBlad")}
+            </button>
+            <button type="button" role="tab" aria-selected={soort === "cel"} className={soort === "cel" ? "ip-soort ip-soort-aan" : "ip-soort"} onClick={() => setSoort("cel")}>
+              {t("invoer.koppeling.soortCel")}
+            </button>
+          </div>
+        )}
+        {soort === "blad" && bladen.length > 0 ? (
+          <UitkomstKiezer
+            veld={veld}
+            bladen={bladen}
+            huidig={verwijzing}
+            kies={(tekst) => {
+              setKiezen(false);
+              setTekst(null);
+              setFout(null);
+              rij.zetNu(veld.naam, tekst);
+            }}
+            sluit={() => setKiezen(false)}
+          />
+        ) : bronnen.length > 0 ? (
+          <CelKiezer
+            veld={veld}
+            bronnen={bronnen}
+            huidig={cel}
+            kies={(tekst) => {
+              setKiezen(false);
+              setTekst(null);
+              setFout(null);
+              rij.zetNu(veld.naam, tekst);
+            }}
+            sluit={() => setKiezen(false)}
+          />
+        ) : (
+          <p className="ip-kiezer-uitleg">{t("invoer.koppeling.geenBron")}</p>
+        )}
+      </>
     )}
     </>
   );
@@ -363,6 +503,15 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
   const bronnen = useMemo<CelBron[]>(
     () => exemplaren.filter((e) => isSpreadsheetBlad(e) && e.ref).map((e) => ({ ref: e.ref!, naam: e.naam, data: e.xlsx?.data })),
     [exemplaren],
+  );
+  // De andere rekenbladen: daaruit kan een veld een uitkomst nemen. Niet het blad zelf, en
+  // geen blad dat (via via) naar dit blad verwijst: dat zou een kring geven.
+  const bladen = useMemo<BladBron[]>(
+    () =>
+      exemplaren
+        .filter((e) => e.id !== exemplaar.id && isKoppelBron(e) && !(exemplaar.ref && verwijstNaar(e, exemplaar.ref, exemplaren)))
+        .map((e) => ({ ref: e.ref!, naam: e.naam })),
+    [exemplaren, exemplaar.id, exemplaar.ref],
   );
   const rij = useInvoerWachtrij(exemplaar.id, pauzeVoor(exemplaar.source));
   const [toonBeeld, setToonBeeld] = useState(true);
@@ -422,7 +571,7 @@ function Paneel({ exemplaar, Beeld }: { exemplaar: Exemplaar; Beeld?: ComponentT
                     veld.soort === "keuze" ? (
                       <KeuzeVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} />
                     ) : (
-                      <GetalVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} bronnen={bronnen} />
+                      <GetalVeld key={veld.naam} veld={veld} opgeslagen={exemplaar.waarden[veld.naam]} rij={rij} bronnen={bronnen} bladen={bladen} />
                     ),
                   )}
                 </section>

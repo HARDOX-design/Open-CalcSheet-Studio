@@ -41,7 +41,7 @@ export interface PaneelVeld {
   /** Alleen bij een keuzelijst. */
   keuzes: { tekst: string; waarde: string }[];
   /** Gekoppeld aan een spreadsheetcel: de waarde waarmee het blad rekende, of de melding (rekenkern). */
-  koppeling?: { bron: string; waarde?: string; fout?: string };
+  koppeling?: { bron: string; waarde?: string; fout?: string; melding?: string };
 }
 
 /** De velden onder één kop van het blad. */
