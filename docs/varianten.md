@@ -277,6 +277,75 @@ Ze rekent elke combinatie door zoals Optimaliseren dat doet, toont de posten naa
 en controleert dat de zoeker dezelfde combinatie kiest als de tabel. Het is geen controle
 voor CI: zonder Open FEM Studio stopt ze.
 
+## Optimalisatie
+
+Bovenaan de tab staat *Tabel* of *Optimalisatie*. De weergave Optimalisatie zoekt met de
+invoer en de toetsen van het blad naar de beste combinatie, zonder het blad te wijzigen.
+
+**Links staat het model**, in vier blokken die je in- en uitklapt:
+
+- *Optimalisatiedoelen*: uitkomsten van het blad die een getal zijn, elk te minimaliseren
+  of te maximaliseren. Het eerste is het hoofddoel: daarop zoeken de zoekblokken. De andere
+  doelen tellen mee voor het Pareto-front. Heeft het blad kosten (`K`), dan staan die er
+  al. Een uitkomst met CO₂ in de naam komt erbij als tweede doel.
+- *Ontwerpvariabelen*: invoervelden van het blad. Een getal heeft van, tot en stap; een
+  keuzelijst een rij keuzes die je aan- en uitzet. Het aantal combinaties staat erboven.
+- *Randvoorwaarden*: de grens voor de maatgevende UC van het blad, en per deel-UC (of een
+  andere uitkomst) een grens die je aan- of uitzet. Elke `UC_…` van het blad staat er al.
+- *Zoekstrategieën*: elke strategie is een rij zoekblokken: *Alles doorrekenen*,
+  *Verkennen* (willekeurige combinaties), *Genetisch algoritme* en *Patroonzoeken* (vanaf
+  de beste tot nu één stap per variabele, tot er niets beters is). Elk blok gaat verder
+  vanaf de beste combinatie tot dan. *Automatisch* kiest zelf: tot 1000 combinaties
+  alles doorrekenen, anders verkennen, genetisch zoeken en verfijnen.
+
+*Visueel* en *Code* bewerken hetzelfde model. De code is één regel per onderdeel, in de
+taal van de app; bewaard wordt het model bij het blad in de Nederlandse vorm:
+
+```
+doel min K
+doel min CO2
+variabele hoh van 300 tot 600 stap 50
+variabele sterkteklasse keuzes 1 | 2 | 3
+voorwaarde UC_doorbuiging <= 1
+voorwaarde UC_trilling <= 1 uit
+grens 1
+strategie "Snel" automatisch
+strategie "Alles"
+  rooster
+```
+
+In het Engels: `objective`, `variable … from … to … step`, `choices`, `constraint`, `off`,
+`limit`, `strategy`, `automatic`, `grid`, `explore`, `genetic`, `pattern`. Een regel die
+niet klopt, staat met zijn nummer onder de tekst en telt niet mee.
+
+**Rechts staat de uitkomst**: het hoofddoel en de eerste variabelen als kerncijfers, het
+beeld van het blad met die invoer (het parametrische beeld van een module, anders de eerste
+tekening uit de uitwerking) en elke UC als balk. Daaronder:
+
+- *Ontwerpvarianten*: vastgezette combinaties naast elkaar, met het verschil ten opzichte
+  van de eerste en de beste waarde per doel in groen. *Vergelijk uitersten* zet de beste
+  per doel erbij.
+- *Zoekverloop*: per strategie de zoekblokken, hoeveel combinaties elk vroeg en hoeveel
+  nieuw waren, en het beste doel na elke berekening.
+- *Zoekruimte*: twee variabelen tegen elkaar, de andere vast; geldig in de kleur van het
+  hoofddoel, ongeldig gearceerd, niet doorgerekend leeg.
+- *Pareto-front*: bij twee doelen elke geldige combinatie, met het front als lijn.
+
+Een klik op een cel, een punt of een kolom kiest die combinatie. *Als variant* zet hem in
+de tabel; *Overnemen in blad* zet de invoer van het blad, na bevestiging, en is ongedaan
+te maken.
+
+**Wat geldig is.** Elke combinatie rekent het blad echt door, langs dezelfde rij als de
+tabel. Een combinatie telt alleen als het blad zelf voldoet, zonder fout, elke actieve
+randvoorwaarde een getal binnen de grens heeft en het hoofddoel een getal is. Een toets
+die ontbreekt of niet rekent, telt dus nooit als voldoet. Een combinatie die al gerekend
+is, rekent niet opnieuw, ook niet in een andere strategie. *Optimum, alles doorgerekend*
+staat er alleen als een strategie elke combinatie heeft doorgerekend; anders is het de
+beste combinatie die gevonden is.
+
+De rekenkern van de optimalisatie staat in `packages/desktop/src/rekenen/optimalisatie.ts`,
+zonder React; de tab in `components/calc/varianten/optimalisatie/`.
+
 ## Controleren
 
 ```
@@ -287,3 +356,12 @@ Het model, opslaan en openen, doorrekenen met een handberekening, optimaliseren,
 genetisch algoritme op een blad met een bekende oplossing (het optimum, herhaalbaar,
 niets dubbel, niet voldoen wint nooit), het bewaren van de antwoorden van FEM Studio en
 de samenvatting op papier: een welgevormde SVG met de varianten en het optimum.
+
+```
+node scripts/check-optimalisatie.mjs
+```
+
+De optimalisatie: de tekstvorm heen en terug (ook in het Engels), de zoekruimte, het
+rooster op een blad met een bekend optimum (gevonden en bewezen), randvoorwaarden (een
+toets zonder getal is nooit geldig), de automatische strategie en het genetisch blok
+binnen 1 % van het optimum zonder iets dubbel te rekenen, het Pareto-front en afbreken.
