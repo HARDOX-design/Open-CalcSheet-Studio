@@ -344,6 +344,8 @@ export const OCSS_SCHEMAS: Record<string, IfcxSchema> = {
       opPapier: opt(JANEE),
       samenvatting: opt(JANEE),
       zoek: opt(VRIJ),
+      // Het optimalisatiemodel in zijn tekstvorm: doelen, variabelen, randvoorwaarden, strategieën.
+      optimalisatie: opt(TEKST),
       lijst: lijst(object({
         id: TEKST,
         naam: TEKST,
