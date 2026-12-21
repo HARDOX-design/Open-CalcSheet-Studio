@@ -2061,5 +2061,14 @@
     "besteDoorsnede": "Geriausias šiame pjūvyje",
     "paretoTweeNodig": "Pridėkite antrą tikslą Pareto frontui.",
     "geenBeeld": "Šiame lape nėra brėžinio."
+  },
+  "insluiten": {
+    "invoer": "Įvestis",
+    "rekentekst": "Skaičiavimo tekstas",
+    "opnieuw": "Pradėti iš naujo",
+    "opnieuwUitleg": "Grąžinti visą įvestį ir skaičiavimo tekstą į pradinę būseną",
+    "openen": "Atidaryti Open CalcSheet Studio",
+    "onbekend": "Lapo „{{naam}}“ nėra. Patikrinkite šio puslapio adresą.",
+    "projectMislukt": "Projekto įkelti nepavyko: {{fout}}"
   }
 }

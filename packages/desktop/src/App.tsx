@@ -3,7 +3,7 @@ import { useTranslation } from "react-i18next";
 import { useModuleKiezer } from "./store/moduleKiezer";
 import { moduleVan } from "./modules/modules";
 import InhoudPaneel from "./modules/InhoudPaneel";
-import i18next from "./i18n/config";
+import i18next, { taalKlaar } from "./i18n/config";
 import TitleBar from "./components/TitleBar";
 import Ribbon from "./components/ribbon/Ribbon";
 import DocumentBar from "./components/DocumentBar";
@@ -41,6 +41,9 @@ import { MarkdownBladInfo, MarkdownBron, MarkdownWeergave } from "./components/c
 import GekoppeldeBestanden from "./components/calc/GekoppeldeBestanden";
 import FeedbackDialog from "./components/FeedbackDialog";
 import { IN_WERKPLEK } from "./werkplek/werkplek";
+import { ADRES, INSLUITEN } from "./insluiten/insluiten";
+import { laadUitAdres } from "./insluiten/laden";
+import InsluitSchil from "./insluiten/InsluitSchil";
 import { CanvasBladWeergave } from "./components/calc/CanvasBladWeergave";
 import VariantenPaneel from "./components/calc/varianten/VariantenPaneel";
 import ControlePaneel, { ControleLabel } from "./components/calc/ControlePaneel";
@@ -156,8 +159,10 @@ export default function App() {
 
   useEffect(() => {
     getSetting<string>("theme", "light").then((saved) => {
-      setTheme(saved);
-      applyTheme(saved);
+      // Een ingesloten blad: het thema uit het adres, anders licht; niet de keuze van deze browser.
+      const gekozen = ADRES?.thema ? (/^(donker|dark)$/i.test(ADRES.thema) ? "dark" : "light") : INSLUITEN ? "light" : saved;
+      setTheme(gekozen);
+      applyTheme(gekozen);
     });
     void leesLetters().then(pasLettersToe);
     getSetting<string>("textSize", "standard").then(applyTextSize);
@@ -174,7 +179,7 @@ export default function App() {
       ? import("@tauri-apps/api/core").then(({ invoke }) => invoke<boolean>("toon_werkvenster"))
       : Promise.resolve(true);
     zichtbaar.then(async (tonen) => {
-      if (tonen && await welkomBijStart()) setWelkomOpen(true);
+      if (tonen && !ADRES && await welkomBijStart()) setWelkomOpen(true);
     }).catch(console.error);
     return () => window.removeEventListener("units-changed", onUnits);
   }, []);
@@ -528,6 +533,16 @@ export default function App() {
     }
   }, [laadProject, markeerOpgeslagen, addRecentFile]);
 
+  // Een blad uit het adres (insluiten/insluiten.ts): laden zodra de taal staat, want een
+  // lesblad komt in de taal van de app.
+  const [adresFout, setAdresFout] = useState<string | null>(null);
+  const laadAdres = useCallback(() => {
+    void taalKlaar.then(laadUitAdres).then(setAdresFout);
+  }, []);
+  useEffect(() => {
+    if (ADRES) laadAdres();
+  }, [laadAdres]);
+
   // Gestart met een bestand (bestandskoppeling): dat bestand openen, één keer.
   useEffect(() => {
     let afgebroken = false;
@@ -540,6 +555,15 @@ export default function App() {
       .catch((err) => console.error("Startbestand lezen mislukt:", err));
     return () => { afgebroken = true; };
   }, [handleOpenRecent]);
+
+  if (INSLUITEN) {
+    return (
+      <>
+        <InsluitSchil invoer={hasDesigner ? beeldPaneel : null} code={codePaneel} uitwerking={uitwerkingPaneel} melding={adresFout} opnieuw={laadAdres} />
+        <FemBeeldenWacht />
+      </>
+    );
+  }
 
   return (
     <>

@@ -2003,5 +2003,14 @@
     "besteDoorsnede": "Beste in deze doorsnede",
     "paretoTweeNodig": "Voeg een tweede doel toe voor het Pareto-front.",
     "geenBeeld": "Dit blad heeft geen tekening."
+  },
+  "insluiten": {
+    "invoer": "Invoer",
+    "rekentekst": "Rekentekst",
+    "opnieuw": "Opnieuw beginnen",
+    "opnieuwUitleg": "Zet alle invoer en de rekentekst terug zoals ze waren",
+    "openen": "Openen in Open CalcSheet Studio",
+    "onbekend": "Het blad \"{{naam}}\" bestaat niet. Controleer het adres van deze pagina.",
+    "projectMislukt": "Het project kon niet worden geladen: {{fout}}"
   }
 }
