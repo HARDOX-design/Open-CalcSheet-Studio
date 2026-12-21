@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+## v2026.52.0 — 2026-12-21
+
 - Een rekenblad insluiten met één regel HTML: het component `<ocs-blad voorbeeld="drijvende-woning" taal="nl">`, na het script `ocs-blad.js` van de webversie. Bij elke release staat nu ook de webversie als zip (`*_web.zip`), om zelf te hosten op bijvoorbeeld de site van een academy: uitpakken in een map, en het component wijst vanzelf naar die kopie. Zie docs/insluiten.md
 
 - Varianten: de weergave *Optimalisatie*. Links het model van het blad: doelen (de kosten als hoofddoel, andere uitkomsten zoals CO₂ voor het Pareto-front), ontwerpvariabelen uit de invoervelden, randvoorwaarden per UC en zoekstrategieën met zoekblokken (alles doorrekenen, verkennen, genetisch algoritme, patroonzoeken, of automatisch), visueel of als code. Rechts de beste combinatie met het beeld van het blad en elke UC als balk, vastgezette varianten naast elkaar, het zoekverloop per strategie, de zoekruimte en het Pareto-front. Elke combinatie rekent het blad echt door; een toets die ontbreekt telt nooit als voldoet. *Als variant* zet een combinatie in de tabel, *Overnemen in blad* zet de invoer na bevestiging. Zie docs/varianten.md
