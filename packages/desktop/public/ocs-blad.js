@@ -2,8 +2,13 @@
  * <ocs-blad>: een rekenblad van Open CalcSheet Studio in een andere website, zoals een
  * leerpagina van de academy (docs/insluiten.md).
  *
- *   <script src="https://open-calculations-studio.open-aec.com/ocs-blad.js" defer></script>
+ *   <script src="/calcsheet/ocs-blad.js" defer></script>
  *   <ocs-blad voorbeeld="drijvende-woning" taal="nl"></ocs-blad>
+ *
+ * Het script staat naast de webversie: op de website van de webversie, of in de map waar de
+ * zip uit de release is uitgepakt (hier /calcsheet/). Het adres van de website staat in
+ * docs/insluiten.md; niet hier, want dit bestand gaat ook mee in de platformbouw, en die
+ * laadt niets van een absoluut adres (check-platformbouw.mjs).
  *
  * Het element zet een frame met de webversie in de pagina, in de stand `?insluiten`: alleen
  * het blad, met de invoer en de uitwerking. De webversie komt van dezelfde plek als dit
