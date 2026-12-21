@@ -1959,5 +1959,14 @@
     "besteDoorsnede": "Best in this section",
     "paretoTweeNodig": "Add a second objective for the Pareto front.",
     "geenBeeld": "This sheet has no drawing."
+  },
+  "insluiten": {
+    "invoer": "Input",
+    "rekentekst": "Calculation text",
+    "opnieuw": "Start over",
+    "opnieuwUitleg": "Put all input and the calculation text back as they were",
+    "openen": "Open in Open CalcSheet Studio",
+    "onbekend": "The sheet \"{{naam}}\" does not exist. Check the address of this page.",
+    "projectMislukt": "The project could not be loaded: {{fout}}"
   }
 }
