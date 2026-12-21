@@ -1864,5 +1864,14 @@
     "geenDesktop": "Open FEM Studio vaizdai prieinami tik darbalaukio programoje.",
     "geenBeeld": "Open FEM Studio negrąžino vaizdo {{naam}}: {{reden}}",
     "geenModel": "Modelio {{model}} rezultatai neišsaugoti; pirmiausia apskaičiuokite modelį."
+  },
+  "insluiten": {
+    "invoer": "Įvestis",
+    "rekentekst": "Skaičiavimo tekstas",
+    "opnieuw": "Pradėti iš naujo",
+    "opnieuwUitleg": "Grąžinti visą įvestį ir skaičiavimo tekstą į pradinę būseną",
+    "openen": "Atidaryti Open CalcSheet Studio",
+    "onbekend": "Lapo „{{naam}}“ nėra. Patikrinkite šio puslapio adresą.",
+    "projectMislukt": "Projekto įkelti nepavyko: {{fout}}"
   }
 }

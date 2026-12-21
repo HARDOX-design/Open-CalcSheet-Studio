@@ -1818,5 +1818,14 @@
     "geenDesktop": "Images from Open FEM Studio are only available in the desktop app.",
     "geenBeeld": "Open FEM Studio returned no image {{naam}}: {{reden}}",
     "geenModel": "The results of the model {{model}} have not been stored; calculate the model first."
+  },
+  "insluiten": {
+    "invoer": "Input",
+    "rekentekst": "Calculation text",
+    "opnieuw": "Start over",
+    "opnieuwUitleg": "Put all input and the calculation text back as they were",
+    "openen": "Open in Open CalcSheet Studio",
+    "onbekend": "The sheet \"{{naam}}\" does not exist. Check the address of this page.",
+    "projectMislukt": "The project could not be loaded: {{fout}}"
   }
 }

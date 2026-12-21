@@ -1,0 +1,96 @@
+# Een blad insluiten in een website
+
+De webversie (https://open-calculations-studio.open-aec.com/) kan één rekenblad tonen in
+een andere website, bijvoorbeeld een leerpagina. De lezer verandert de invoer, ziet de
+uitwerking en de tekening meebewegen, en kan de rekentekst openen om te zien hoe het blad
+rekent. Er wordt niets bewaard: na herladen staat het blad er weer zoals het was.
+
+## Zo sluit je in
+
+```html
+<iframe
+  src="https://open-calculations-studio.open-aec.com/?insluiten&voorbeeld=drijvende-woning&taal=nl"
+  style="width:100%; height:760px; border:0"
+  title="Drijvende woning: diepgang en stabiliteit"
+  loading="lazy">
+</iframe>
+```
+
+## Wat het adres zegt
+
+| Deel | Betekenis |
+| --- | --- |
+| `insluiten` | Alleen het blad: invoer en uitwerking naast elkaar, op een smal scherm onder elkaar. Zonder dit deel opent de hele app met hetzelfde blad. |
+| `voorbeeld=<naam>` | Een lesblad uit `packages/desktop/src/insluiten/voorbeelden/`, in de taal van de app. Nu: `drijvende-woning`. |
+| `module=<id>` | Een module uit de app, zoals `balklaag` of `laplengte` (`templates/index.ts`). |
+| `project=<url>` | Een projectbestand van een webadres. De server van dat bestand moet CORS toestaan. |
+| `blad=<naam>` | Bij `project=`: welk blad open gaat; anders het eerste. |
+| `code=ja` | De rekentekst meteen tonen in plaats van de invoer. |
+| `taal=nl` | De taal van de app (`nl`, `en`, `lt`). Zonder: de taal van de browser. |
+| `thema=donker` | Donker thema; standaard licht. |
+
+## De knoppen
+
+- **Rekentekst / Invoer:** wisselt links tussen het invoerscherm en de code. In de code
+  verander je ook de berekening zelf.
+- **Opnieuw beginnen:** zet invoer en rekentekst terug zoals het adres ze gaf.
+- **Openen in Open CalcSheet Studio:** opent de hele webversie met hetzelfde blad, in een
+  nieuw tabblad.
+
+## Een lesblad toevoegen
+
+1. Zet de rekentekst in `insluiten/voorbeelden/<naam>.ts` en de Engelse in `<naam>.en.ts`.
+   Uitleg voor de lezer staat cursief (`'<i>…</i>`): op het scherm, niet op papier.
+2. Neem het op in `VOORBEELDEN` in `insluiten/insluiten.ts`.
+3. Schrijf een controlescript met een handberekening, zoals `scripts/check-insluiten.mjs`.
+
+Een lesblad rekent natuurkunde voor, geen toets aan een norm, tenzij het blad de norm
+noemt en de waarden daaruit komen.
+
+## Het lesblad Drijvende woning
+
+Een woning op een holle betonnen bak:
+- **Diepgang:** volgt uit de wet van Archimedes, T = W / (γ<sub>w</sub> · L · B).
+- **Aanvangsstabiliteit:** volgt uit het metacentrum, GM = KB + BM − KG, met BM = I / V.
+- **Scheefstand:** door een last op afstand e, tan φ = P · e / (W · GM). Een draaibaar 3D-model
+  (`@3d`) toont de woning zo scheef als berekend, met het water als vlak op de waterlijn. Het
+  blok kent geen draaiing: de delen zijn prisma's dwars op de lengteas, en hun punten zijn
+  met cos φ en sin φ gedraaid. Die volgen uit tan φ, zodat de hoekeenheid van de app niet
+  uitmaakt.
+- **Wapening van de bodem:** Open FEM Studio rekent die met een `@fem`-plaatmodel en het
+  drielagenmodel (`@kern … solve_native_fem`, `threeLayer`), net als de Vloer op palen. Het
+  model is de bodem als plaat, aan vier randen opgelegd op de wanden. Hij krijgt de waterdruk
+  omhoog en zijn eigen gewicht omlaag. De belastingfactoren volgen uit de gevolgklasse van
+  het project (NEN-EN 1990, 6.10a).
+- **Niet meegenomen:** de scheefstand en de inklemming in de wanden.
+- **Niet getoetst:** de eisen aan vrijboord en helling, want die verschillen per project.
+
+De doorsnede tekent de bak in het water en kantelt mee.
+
+**In de browser rekent FEM Studio niet.** Daar zegt het blad dat de wapening nog niet
+gerekend is. In de desktop-app, en in de rekendienst, staat de uitkomst er wel. Met de
+standaardinvoer (CC2, bodem 250 mm, C30/37, ø12-100) gaf FEM Studio 2026.46.3:
+- m<sub>y</sub> = −55,7 kNm/m in het midden;
+- m<sub>x</sub> = −25,0 kNm/m in het midden;
+- m<sub>xy</sub> = 24,3 kNm/m bij de hoek;
+- een benutting van de wapening van 0,73.
+
+Ter controle: een vrij opgelegde plaat met zijden 12 × 7 m heeft β ≈ 0,090. Dat geeft
+0,090 · 12,7 kN/m² · 7² ≈ 56 kNm/m, met de netto rekendruk 1,35 · (14,29 − 6,25) + 1,5 · 1,24 = 12,7 kN/m².
+
+De controle staat in `scripts/check-insluiten.mjs`: alles behalve de antwoorden van FEM
+Studio.
+
+## Code
+
+- `packages/desktop/src/insluiten/insluiten.ts`: het adres lezen en de lesbladen.
+- `insluiten/laden.ts`: het blad, de module of het project laden.
+- `insluiten/InsluitSchil.tsx`: de schil met kop en twee vakken.
+- `App.tsx` toont die schil als het adres `insluiten` bevat; `i18n/config.ts` neemt de taal
+  uit het adres.
+
+## Nog na te gaan bij de website
+
+De server van de webversie moet insluiten toestaan: geen `X-Frame-Options: DENY` of
+`SAMEORIGIN`, en geen `frame-ancestors` in de Content-Security-Policy die de leerpagina
+uitsluit.

@@ -1818,5 +1818,14 @@
     "geenDesktop": "Beelden uit Open FEM Studio zijn alleen in de desktop-app beschikbaar.",
     "geenBeeld": "Open FEM Studio gaf geen beeld {{naam}}: {{reden}}",
     "geenModel": "De uitkomsten van het model {{model}} zijn niet vastgelegd; reken het model eerst."
+  },
+  "insluiten": {
+    "invoer": "Invoer",
+    "rekentekst": "Rekentekst",
+    "opnieuw": "Opnieuw beginnen",
+    "opnieuwUitleg": "Zet alle invoer en de rekentekst terug zoals ze waren",
+    "openen": "Openen in Open CalcSheet Studio",
+    "onbekend": "Het blad \"{{naam}}\" bestaat niet. Controleer het adres van deze pagina.",
+    "projectMislukt": "Het project kon niet worden geladen: {{fout}}"
   }
 }

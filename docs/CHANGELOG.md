@@ -7,6 +7,8 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Een blad insluiten in een website: met `?insluiten` in het adres toont de webversie alleen het rekenblad, met links de invoer en rechts de uitwerking, op een smal scherm onder elkaar. Zo kan een leerpagina een werkend blad tonen waarin de lezer de invoer verandert en ziet wat er meebeweegt. Een knop toont de rekentekst, een tweede zet alles terug, een derde opent de hele app. Het adres kiest een lesblad, een module of een projectbestand en de taal. Eerste lesblad: Drijvende woning, met diepgang, stabiliteit en scheefstand, een doorsnede en een draaibaar 3D-model die meekantelen, en de wapening van de betonnen bodem door Open FEM Studio (plaatmodel en drielagenmodel; in de desktop-app, niet in de browser). Zie docs/insluiten.md
+
 ## v2026.51.0 — 2026-12-18
 
 - Voorgespannen prefab betonpaal: een begroting in een nieuwe sectie Kosten, per paal. De paal met een prijs per meter bij de schacht (220, 250 of 290), het heien per meter en het snellen van de paalkop. De prijzen zijn voorbeelden die je vervangt door die van het werk. Het totaal `K` is te kiezen als doel bij Varianten: de goedkoopste paal die voldoet.
