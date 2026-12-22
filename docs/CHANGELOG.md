@@ -7,6 +7,9 @@ en de website van OpenAEC telt en toont de opsommingen daaruit.
 
 ## Nog niet uitgebracht
 
+- Bedrijfsvloer op palen: de paal uit het funderingsadvies van Open Geotechniek Studio. Kies bij Paaldraagvermogen *uit het funderingsadvies*: het blad kiest per paalreactie de goedkoopste maat met het paalpuntniveau dat draagt, over alle sonderingen van het advies. De paallengte en de kosten volgen mee. In *Varianten* zoekt Optimaliseren zo het raster, de vloerdikte en de paal samen uit. Maat en niveau zijn ook zelf te kiezen. Dit vraagt een Geotechniek Studio met de leestool `studio_get_foundation_advice`.
+- Bedrijfsvloer op palen: het eindoordeel in het blad telt een paal zonder netto draagvermogen nu ook mee als *voldoet niet*.
+
 ## v2026.52.0 — 2026-12-21
 
 - Een rekenblad insluiten met één regel HTML: het component `<ocs-blad voorbeeld="drijvende-woning" taal="nl">`, na het script `ocs-blad.js` van de webversie. Bij elke release staat nu ook de webversie als zip (`*_web.zip`), om zelf te hosten op bijvoorbeeld de site van een academy: uitpakken in een map, en het component wijst vanzelf naar die kopie. Zie docs/insluiten.md
